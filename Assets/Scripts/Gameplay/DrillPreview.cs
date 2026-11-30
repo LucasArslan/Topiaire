@@ -25,13 +25,19 @@ namespace Topiaire.Gameplay
         private readonly List<Vector3> _v = new List<Vector3>(512);
         private readonly List<int> _i = new List<int>(768);
 
-        private void Awake()
+        private void Awake() => EnsureInitialized();
+
+        // Les champs non sérialisés sont perdus après un rechargement de domaine en Play : on les recrée à la demande.
+        private void EnsureInitialized()
         {
-            _mesh = new Mesh { name = "DrillPreview", hideFlags = HideFlags.DontSave };
-            _mesh.MarkDynamic();
-            GetComponent<MeshFilter>().sharedMesh = _mesh;
-            _renderer = GetComponent<MeshRenderer>();
-            _block = new MaterialPropertyBlock();
+            if (_mesh == null)
+            {
+                _mesh = new Mesh { name = "DrillPreview", hideFlags = HideFlags.DontSave };
+                _mesh.MarkDynamic();
+                GetComponent<MeshFilter>().sharedMesh = _mesh;
+            }
+            if (_renderer == null) _renderer = GetComponent<MeshRenderer>();
+            if (_block == null) _block = new MaterialPropertyBlock();
         }
 
         private void OnDestroy()
@@ -41,12 +47,14 @@ namespace Topiaire.Gameplay
 
         public void Hide()
         {
+            EnsureInitialized();
             _renderer.enabled = false;
             _shown = null;
         }
 
         public void Show(DrillPlan plan)
         {
+            EnsureInitialized();
             _renderer.enabled = true;
             if (ReferenceEquals(plan, _shown)) return;
             _shown = plan;
@@ -68,7 +76,6 @@ namespace Topiaire.Gameplay
             _mesh.SetTriangles(_i, 0);
             _mesh.RecalculateBounds();
 
-            if (_block == null) _block = new MaterialPropertyBlock(); // perdu après un rechargement de domaine en Play
             _block.SetColor("_BaseColor", plan.IsAccepted ? accepted : refused);
             _block.SetColor("_Color", plan.IsAccepted ? accepted : refused);
             _renderer.SetPropertyBlock(_block);

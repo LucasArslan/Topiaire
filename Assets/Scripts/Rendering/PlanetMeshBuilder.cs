@@ -154,8 +154,8 @@ namespace Topiaire.Rendering
 
         /// <summary>
         /// Anneau intérieur : sommet i décalé de −m·d·onglet, où d = min(largeur, 0,4 × épaisseur locale) ; l'épaisseur
-        /// locale est la distance au contour le long de −m (rayon contre toutes les arêtes, O(n²)) : l'ombre ne déborde
-        /// pas de l'autre côté d'une partie fine.
+        /// locale est la distance au contour le long de −m (rayon contre les arêtes proches, via une grille uniforme :
+        /// O(n) en pratique au lieu de O(n²)) : l'ombre ne déborde pas de l'autre côté d'une partie fine.
         /// </summary>
         private void AddEdgeShade(IReadOnlyList<Vector2d> contour)
         {
@@ -166,6 +166,8 @@ namespace Topiaire.Rendering
             int start = _vertices.Count;
             const float z = -0.004f;
             byte edgeAlpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(EdgeShadeAlpha) * 255f);
+            // Portée maximale du rayon : onglet ≤ 2 (1 / max(0,5 ; m·n)).
+            _edgeGrid.Build(contour, 2.5 * EdgeShadeWidth * 2.0);
             for (int i = 0; i <= n; i++)
             {
                 int k = i % n;
@@ -174,7 +176,7 @@ namespace Topiaire.Rendering
                 Vector2 m = sum.sqrMagnitude > 1e-8f ? sum.normalized : next;
                 float miter = 1f / Mathf.Max(0.5f, Vector2.Dot(m, next));
                 Vector2 p = ToVector2(contour[k]);
-                float thickness = RayToContour(contour, contour[k], new Vector2d(-m.x, -m.y), k, 2.5 * EdgeShadeWidth * miter);
+                float thickness = _edgeGrid.RayToContour(contour, contour[k], new Vector2d(-m.x, -m.y), k, 2.5 * EdgeShadeWidth * miter);
                 float d = Mathf.Min(EdgeShadeWidth * miter, 0.4f * thickness);
                 Vector2 q = p - m * d;
                 _vertices.Add(new Vector3(p.x, p.y, z));
@@ -197,30 +199,88 @@ namespace Topiaire.Rendering
             }
         }
 
-        /// <summary>Distance de <paramref name="o"/> au contour le long de <paramref name="dir"/> (arêtes voisines exclues).</summary>
-        private static float RayToContour(IReadOnlyList<Vector2d> c, Vector2d o, Vector2d dir, int vertex, double maxDist)
+        private readonly EdgeGrid _edgeGrid = new EdgeGrid();
+
+        /// <summary>
+        /// Grille uniforme des arêtes du contour, réutilisée d'un Build à l'autre. Une arête est inscrite dans toutes les
+        /// cellules que touche sa boîte englobante ; un rayon de portée L ne teste que les arêtes des cellules de sa
+        /// propre boîte. Exact : un point d'intersection à distance ≤ L est dans la boîte du rayon et sur l'arête,
+        /// donc la boîte de l'arête partage cette cellule.
+        /// </summary>
+        private sealed class EdgeGrid
         {
-            int n = c.Count;
-            double best = maxDist;
-            double reach = maxDist * maxDist;
-            for (int e = 0; e < n; e++)
+            private readonly Dictionary<long, int> _heads = new Dictionary<long, int>(1024);
+            private readonly List<int> _next = new List<int>(2048);
+            private readonly List<int> _edge = new List<int>(2048);
+            private int[] _stamp = new int[0];
+            private int _query;
+            private double _cell = 1;
+
+            private static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;
+            private int Cell(double v) => (int)System.Math.Floor(v / _cell);
+
+            public void Build(IReadOnlyList<Vector2d> c, double cellSize)
             {
-                if (e == vertex || e == (vertex + n - 1) % n) continue;
-                Vector2d a = c[e], b = c[(e + 1) % n];
-                // Arête entièrement hors de portée (test grossier par boîte) : ignorée.
-                double minX = System.Math.Min(a.X, b.X) - o.X, maxX = System.Math.Max(a.X, b.X) - o.X;
-                double minY = System.Math.Min(a.Y, b.Y) - o.Y, maxY = System.Math.Max(a.Y, b.Y) - o.Y;
-                double dx = minX > 0 ? minX : maxX < 0 ? -maxX : 0, dy = minY > 0 ? minY : maxY < 0 ? -maxY : 0;
-                if (dx * dx + dy * dy > reach) continue;
-                Vector2d ab = b - a;
-                double den = dir.Cross(ab);
-                if (System.Math.Abs(den) < 1e-12) continue;
-                Vector2d ao = a - o;
-                double t = ao.Cross(ab) / den;  // distance le long du rayon
-                double u = ao.Cross(dir) / den; // position sur l'arête
-                if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t;
+                _heads.Clear();
+                _next.Clear();
+                _edge.Clear();
+                int n = c.Count;
+                _cell = cellSize > 1e-6 ? cellSize : 1;
+                if (_stamp.Length < n) _stamp = new int[n * 2];
+                System.Array.Clear(_stamp, 0, _stamp.Length);
+                _query = 0;
+                for (int e = 0; e < n; e++)
+                {
+                    Vector2d a = c[e], b = c[(e + 1) % n];
+                    int x0 = Cell(System.Math.Min(a.X, b.X)), x1 = Cell(System.Math.Max(a.X, b.X));
+                    int y0 = Cell(System.Math.Min(a.Y, b.Y)), y1 = Cell(System.Math.Max(a.Y, b.Y));
+                    for (int x = x0; x <= x1; x++)
+                    for (int y = y0; y <= y1; y++)
+                    {
+                        long key = Key(x, y);
+                        int head = _heads.TryGetValue(key, out int h) ? h : -1;
+                        _heads[key] = _edge.Count;
+                        _edge.Add(e);
+                        _next.Add(head);
+                    }
+                }
             }
-            return (float)best;
+
+            /// <summary>Distance de <paramref name="o"/> au contour le long de <paramref name="dir"/> (arêtes voisines exclues).</summary>
+            public float RayToContour(IReadOnlyList<Vector2d> c, Vector2d o, Vector2d dir, int vertex, double maxDist)
+            {
+                int n = c.Count;
+                double best = maxDist;
+                Vector2d end = o + dir * maxDist;
+                int x0 = Cell(System.Math.Min(o.X, end.X)), x1 = Cell(System.Math.Max(o.X, end.X));
+                int y0 = Cell(System.Math.Min(o.Y, end.Y)), y1 = Cell(System.Math.Max(o.Y, end.Y));
+                if (++_query == int.MaxValue)
+                {
+                    System.Array.Clear(_stamp, 0, _stamp.Length);
+                    _query = 1;
+                }
+                int prevEdge = (vertex + n - 1) % n;
+                for (int x = x0; x <= x1; x++)
+                for (int y = y0; y <= y1; y++)
+                {
+                    if (!_heads.TryGetValue(Key(x, y), out int it)) continue;
+                    for (; it >= 0; it = _next[it])
+                    {
+                        int e = _edge[it];
+                        if (_stamp[e] == _query) continue;
+                        _stamp[e] = _query;
+                        if (e == vertex || e == prevEdge) continue;
+                        Vector2d a = c[e], ab = c[(e + 1) % n] - a;
+                        double den = dir.Cross(ab);
+                        if (System.Math.Abs(den) < 1e-12) continue;
+                        Vector2d ao = a - o;
+                        double t = ao.Cross(ab) / den;  // distance le long du rayon
+                        double u = ao.Cross(dir) / den; // position sur l'arête
+                        if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t;
+                    }
+                }
+                return (float)best;
+            }
         }
 
         /// <summary>Fragments ignorés au dernier Build (triangulation impossible) : doit rester 0.</summary>
