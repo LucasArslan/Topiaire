@@ -16,9 +16,9 @@ Licences non commerciales à éviter. L'usage d'IA générative doit d'abord êt
 
 | Nom | Auteur | Licence | Lien | Usage |
 |---|---|---|---|---|
-| _aucune pour l'instant_ | | | | |
+| Clipper2 1.5.4 (`Clipper2Lib.dll`, netstandard2.0) | Angus Johnson | Boost Software License 1.0 (`Assets/Tests/ThirdParty/Clipper2/License.txt`) | https://www.nuget.org/packages/Clipper2/1.5.4 , https://github.com/AngusJohnson/Clipper2 | Oracle des tests EditMode uniquement (CdC §1.5, étape 4). DLL réservée à l'éditeur, référencée explicitement par `Topiaire.Tests.EditMode` seulement : absente des builds. |
 
-> Clipper2 ne sera ajouté qu'en J2 (tests) / J5 (repousse), après validation par l'enseignant (CdC §12).
+> Validation de Clipper2 par l'enseignant (CdC §12) : **à obtenir** avant tout usage hors des tests (repli de J3, repousse de J5). SHA-256 de la DLL : `48c351243cdaedc28fc726ae0e4d8fdb39207556fb8caf1a6e4d0bdfe77159f4`.
 
 ## Assets (graphismes, sons, musiques, polices)
 

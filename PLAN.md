@@ -12,7 +12,7 @@ Il ne remplace pas le CdC : en cas de conflit, le CdC gagne.
 |---|---|---|---|
 | D1 | **Version d'Unity** | ✅ **Décidé (30/11/2026) : 6000.6.7f1**, la version de toute l'équipe. Ce n'est pas une LTS, alors que le CdC §0.12 en demande une. L'écart est consigné dans DECISIONS.md, à signaler à l'enseignant. | Ne pas mettre à jour Unity en cours de projet sans accord des 4 membres. |
 | D2 | **Dépôt Git de l'équipe** | Le projet n'existe qu'en local (`D:\Unity\Projets\NouveauJeu`, 1 commit). | Créer un dépôt GitHub privé `topiaire`, avec Git LFS pour textures et sons. Renommer le projet `Topiaire`. |
-| D3 | **Clipper2** | Il doit être validé par l'enseignant (CdC §12). Ce n'est pas bloquant avant J3 (tests oracle) ni J5 (repousse). | L'intégrer dès J2, **uniquement** dans l'assembly de tests, en attendant la validation. |
+| D3 | **Clipper2** | Il doit être validé par l'enseignant (CdC §12). Ce n'est pas bloquant avant J3 (tests oracle) ni J5 (repousse). | ✅ Intégré le 2026-11-30 (Clipper2 1.5.4), **uniquement** dans l'assembly de tests. Validation de l'enseignant encore à obtenir pour le jeu. |
 | D4 | **Prototype Python** | Le CdC §1.5.7 demande de reproduire son protocole (20 000 polygones). | Me fournir le script, pour porter exactement le même générateur et les mêmes filtres. |
 | D5 | **Cible x86 (32 bits)** | ✅ **Vérifié en J1 :** Windows 32 bits est supporté par 6000.6.7f1. | Basculer l'architecture en x86 au premier build (J6). |
 
@@ -79,7 +79,7 @@ Je ne déclare un jalon terminé qu'avec ses **conditions de passage** prouvées
 - **Passage :** une forme **concave** est rendue correctement, ce que je vérifie par capture d'écran, et ses tests sont verts.
 
 ### J2 — Découpe et soudure, cas simple (CdC §1, §5.2, §5.3) — ✅ terminé le 30/11/2026
-> **Fait le 2026-11-30.** 114 tests verts, 0 erreur, 0 warning. 30 200 forages aléatoires sans erreur ; aire conservée à 1e-15 près avant arrondi ; coupe + fusion en 0,36 ms pour 500 sommets. Voir GEOMETRY_REPORT.md v1. **Reste de l'étape 8 :** l'oracle Clipper2 dans les tests, en attente de D3.
+> **Fait le 2026-11-30.** 114 tests verts, 0 erreur, 0 warning. 30 200 forages aléatoires sans erreur ; aire conservée à 1e-15 près avant arrondi ; coupe + fusion en 0,36 ms pour 500 sommets. Voir GEOMETRY_REPORT.md v1. Oracle Clipper2 ajouté ensuite (tests uniquement) : 3 337 forages comparés, 0 désaccord.
 Dans l'ordre, chaque méthode avec ses tests d'abord :
 1. `DrillFrame.ToLocal` / `ToWorld`, test aller-retour.
 2. `TryFindExit` : rayon depuis E + ε·d, plus petit s positif.

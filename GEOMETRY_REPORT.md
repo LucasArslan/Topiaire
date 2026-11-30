@@ -49,9 +49,9 @@ Toute autre situation part dans `GeneralCut`, qui refuse en J2 (`ComplexCase`) e
 
 ## 3. Usages de Clipper2
 
-**Aucun** en J2, ni dans le jeu ni dans les tests. Les asmdef l'interdisent dans `Topiaire.Core` (test
-`ArchitectureTests`). L'oracle Clipper2 des tests (§1.5 étape 4) attend la validation de la bibliothèque (PLAN.md, D3)
-et l'accord pour la télécharger.
+**Aucun dans le jeu.** Clipper2 1.5.4 sert uniquement d'**oracle dans les tests** (§1.5, étape 4) :
+`ClipperOracleTests`. La DLL est réservée à l'éditeur et seule l'assembly `Topiaire.Tests.EditMode` la référence ;
+`Topiaire.Core` ne peut pas la voir (asmdef et test `ArchitectureTests`). Voir CREDITS.md et DECISIONS.md.
 
 ---
 
@@ -67,6 +67,10 @@ Snap et Clean : c'est l'effet de la grille de 0,001 et des soudures sous ε.
 | 10 000 forages enchaînés jusqu'au refus (graine 1) | 10 000 | 8 123 | TooShort 985, ComplexCase 891, NoExit 1 | 1,0e-15 | 5,4e-4 | 7,2e-5 |
 | Protocole « prototype Python » : 20 000 polygones convexes ou étoilés (graine 2026) | 20 000 | 14 239 | TooShort 2 477, ComplexCase 3 284 | 8,9e-16 | 3,1e-3 | 1,3e-4 |
 
+- **Oracle Clipper2** (5 000 formes convexes ou étoilées, graine 31) : 3 337 forages réussis comparés, **0 désaccord**.
+  Pour chacun : A = P ∩ {t < −w/2} et B = P ∩ {t > +w/2} calculés par Clipper2 sont d'un seul tenant et ont la même
+  aire que les nôtres (écart max 8,7e-6, au niveau de l'arrondi à 1e-6 de Clipper2) ; l'union translatée est un seul
+  contour, et aire(XOR avec notre fusion) ≤ 0,47 × (périmètre × grille), soit au plus 0,39 % de l'aire.
 - **Aucun** `InvalidResult`, `AreaNotConserved` ni `Overlap`, aucune exception, sur 30 200 forages.
 - Tout contour produit passe `Validate` (vérifié dans les tests après chaque succès).
 - **Critère du CdC §10** (écart < 0,01 %) :

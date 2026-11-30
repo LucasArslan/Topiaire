@@ -92,3 +92,11 @@ Le CdC ne donne pas ces valeurs. Valeurs de départ choisies, toutes réglables 
 ## 2026-11-30 — J2 : protocole « prototype Python » reconstitué
 
 - Le script d'origine n'a pas été fourni (PLAN.md, D4). Le protocole des 20 000 polygones est reconstitué dans `DrillRandomTests.PythonProtocol_TwentyThousandConvexOrStarPolygons` : moitié convexes, moitié étoilés, 3 à 29 sommets, rayon 1 à 5, graine 2026. À remplacer par le générateur d'origine s'il est fourni.
+
+## 2026-11-30 — J2 : Clipper2 comme oracle des tests
+
+- **CdC :** §1.3 (Clipper2 autorisé dans les tests), §1.5 étape 4, §12 (validation par l'enseignant).
+- **Décision :** Clipper2 **1.5.4** (NuGet, Boost 1.0) placé dans `Assets/Tests/ThirdParty/Clipper2/`, importé pour l'**éditeur seulement** et en **référence explicite** : seule l'assembly `Topiaire.Tests.EditMode` le déclare. Il n'entre dans aucun build.
+- **Version :** 1.5.4 plutôt que 2.0.0, sortie récemment avec un changement de version majeure ; à revoir si le repli de J3 en a besoin.
+- **Oracle :** même découpe et même union faites par Clipper2 dans le repère de forage. Borne de comparaison : aire(XOR) ≤ périmètre × grille, car chaque sommet arrondi se déplace d'au plus ½·grille·√2. Résultat : 0 désaccord sur 3 337 forages.
+- **Reste à faire :** obtenir la validation de l'enseignant avant d'utiliser Clipper2 dans le jeu (repli de `GeneralCut` en J3, repousse en J5).
