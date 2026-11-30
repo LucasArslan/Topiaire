@@ -37,16 +37,72 @@
 
         <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
 
-        <!-- Écran Titre -->
-        <ui:VisualElement name="title-overlay" class="modal-backdrop hidden">
-            <ui:VisualElement class="modal-panel">
-                <ui:Label text="TOPIAIRE" class="display-title" />
-                <ui:Label text="Sculptez les planètes-buissons du cosmos" class="modal-subtitle" />
-                <ui:Label name="title-stars" text="★ 0 étoiles récoltées" class="hud-badge" />
-                <ui:VisualElement class="button-column">
-                    <ui:Button name="btn-title-play" text="Jouer" class="menu-btn menu-btn-primary" />
-                    <ui:Button name="btn-title-levels" text="Sélection du niveau" class="menu-btn" />
-                    <ui:Button name="btn-title-quit" text="Quitter" class="menu-btn" />
+        <!-- Écran Titre : panneau latéral gauche (titre en haut, menus au milieu) + panneau Options à droite -->
+        <ui:VisualElement name="title-overlay" class="title-screen hidden">
+            <ui:VisualElement class="title-sidebar">
+                <ui:VisualElement class="title-brand">
+                    <ui:Label text="TOPIAIRE" class="title-game-name" />
+                    <ui:VisualElement class="title-collab-row">
+                        <ui:Label text="×" class="title-collab-x" />
+                        <ui:Label text="ESIEE PARIS" class="title-collab-name" />
+                    </ui:VisualElement>
+                    <ui:Label text="Sculptez les planètes-buissons du cosmos" class="title-tagline" />
+                </ui:VisualElement>
+                <ui:VisualElement class="title-menu">
+                    <ui:Label name="title-stars" text="★ 0 étoiles récoltées" class="hud-badge title-stars" />
+                    <ui:Button name="btn-title-play" text="Jouer" class="menu-btn menu-btn-primary title-menu-btn" />
+                    <ui:Button name="btn-title-levels" text="Sélection du niveau" class="menu-btn title-menu-btn" />
+                    <ui:Button name="btn-title-options" text="Options" class="menu-btn title-menu-btn" />
+                    <ui:Button name="btn-title-quit" text="Quitter" class="menu-btn title-menu-btn" />
+                </ui:VisualElement>
+                <ui:Label text="Projet de jeu vidéo — ESIEE Paris" class="title-footer" />
+            </ui:VisualElement>
+            <ui:VisualElement class="title-content" picking-mode="Ignore">
+                <ui:VisualElement name="title-options-panel" class="options-card hidden">
+                    <ui:Label text="OPTIONS — COMMANDES" class="modal-heading" />
+                    <ui:VisualElement class="controls-row controls-header">
+                        <ui:Label text="Action" class="controls-action" />
+                        <ui:Label text="Clavier" class="controls-key-head" />
+                        <ui:Label text="Manette" class="controls-key-head" />
+                    </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Marcher" class="controls-action" />
+                            <ui:Label text="Q / D  ou  ← / →" class="controls-key" />
+                            <ui:Label text="Stick gauche / Croix" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Forer" class="controls-action" />
+                            <ui:Label text="Espace" class="controls-key" />
+                            <ui:Label text="A / Gâchette droite" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Saut-fusée" class="controls-action" />
+                            <ui:Label text="Maj" class="controls-key" />
+                            <ui:Label text="B / LB" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Pause" class="controls-action" />
+                            <ui:Label text="Échap" class="controls-key" />
+                            <ui:Label text="Start" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Recommencer" class="controls-action" />
+                            <ui:Label text="R" class="controls-key" />
+                            <ui:Label text="Y / Select" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Passer le message du Chef" class="controls-action" />
+                            <ui:Label text="Espace / Entrée" class="controls-key" />
+                            <ui:Label text="A" class="controls-key" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="controls-row">
+                            <ui:Label text="Naviguer dans les menus" class="controls-action" />
+                            <ui:Label text="Souris  ou  Flèches + Entrée" class="controls-key" />
+                            <ui:Label text="Croix + A" class="controls-key" />
+                        </ui:VisualElement>
+                    <ui:VisualElement class="button-row">
+                        <ui:Button name="btn-options-close" text="Fermer" class="menu-btn" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

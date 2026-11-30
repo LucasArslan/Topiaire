@@ -32,6 +32,7 @@ namespace Topiaire.UI
         private VisualElement _hudLayer;
         private VisualElement _popupLayer;
         private VisualElement _titleOverlay;
+        private VisualElement _titleOptions;
         private VisualElement _levelSelectOverlay;
         private VisualElement _levelGrid;
         private VisualElement _pauseOverlay;
@@ -119,6 +120,7 @@ namespace Topiaire.UI
             _hudLayer = _root.Q<VisualElement>("hud-layer");
             _popupLayer = _root.Q<VisualElement>("popup-layer");
             _titleOverlay = _root.Q<VisualElement>("title-overlay");
+            _titleOptions = _root.Q<VisualElement>("title-options-panel");
             _levelSelectOverlay = _root.Q<VisualElement>("level-select-overlay");
             _levelGrid = _root.Q<VisualElement>("level-grid");
             _pauseOverlay = _root.Q<VisualElement>("pause-overlay");
@@ -145,6 +147,18 @@ namespace Topiaire.UI
             WireButton("btn-title-play", OnTitlePlayClicked);
             WireButton("btn-title-levels", () => { _returnToPauseFromLevels = false; ShowLevelSelect(); });
             WireButton("btn-title-quit", OnQuitClicked);
+            WireButton("btn-title-options", () =>
+            {
+                // Options : affiche (ou masque) le panneau des commandes à droite du menu.
+                bool open = _titleOptions != null && _titleOptions.ClassListContains(HiddenClass);
+                SetVisible(_titleOptions, open);
+                FocusButton(open ? "btn-options-close" : "btn-title-options");
+            });
+            WireButton("btn-options-close", () =>
+            {
+                SetVisible(_titleOptions, false);
+                FocusButton("btn-title-options");
+            });
 
             WireButton("btn-levels-back", () =>
             {
@@ -241,6 +255,7 @@ namespace Topiaire.UI
             PlayerProgress p = customProgress ?? SaveSystem.Current;
             int maxStars = Mathf.Max(levels != null ? levels.Length * 3 : 0, 18);
             if (_titleStars != null) _titleStars.text = $"★ {p.TotalStars} / {maxStars} étoiles récoltées";
+            SetVisible(_titleOptions, false);
             SetScreenVisibility(title: true);
             FocusButton("btn-title-play");
         }
