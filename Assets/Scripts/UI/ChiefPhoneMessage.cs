@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Topiaire.Gameplay;
+using Topiaire.Gameplay.Config;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,7 +11,7 @@ namespace Topiaire.UI
     /// Briefing de début de partie : un smartphone monte du bas de l'écran en vibrant, la messagerie affiche
     /// « Le Chef » en train d'écrire puis ses messages un par un (ordre : se débarrasser des aliens au plus vite),
     /// et le téléphone redescend et disparaît. Le jeu attend pendant ce temps (<see cref="GameSession.IsBriefing"/>).
-    /// Une seule fois par lancement du jeu (pas à chaque « Recommencer »). Espace / Entrée / A ou un clic : accélère,
+    /// Au début de chaque nouveau niveau (pas quand on recommence le même). Espace / Entrée / A ou un clic : accélère,
     /// puis referme.
     /// </summary>
     [DefaultExecutionOrder(60)]
@@ -31,7 +32,13 @@ namespace Topiaire.UI
         [SerializeField] private float readSeconds = 3.2f;
         [SerializeField] private float slideSeconds = 0.45f;
 
-        private static bool _shownThisRun;
+        /// <summary>Dernier niveau dont le message a été lu : le téléphone revient à chaque nouveau niveau,
+        /// mais pas quand on recommence le même (R, défaite).</summary>
+        private static LevelData _lastShownLevel;
+
+        /// <summary>Remise à zéro à chaque lancement (l'éditeur peut garder les statiques entre deux sessions Play).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _lastShownLevel = null;
 
         private enum Phase { Idle, SlideIn, Messages, Reading, SlideOut, Done }
 
@@ -50,7 +57,7 @@ namespace Topiaire.UI
 
             if (_phase == Phase.Idle)
             {
-                if (_shownThisRun || session.IsInMenu || session.State != GameSession.Outcome.Playing) return;
+                if (session.Level == _lastShownLevel || session.IsInMenu || session.State != GameSession.Outcome.Playing) return;
                 if (!Build()) return;
                 session.SetBriefing(true);
                 Enter(Phase.SlideIn);
@@ -108,7 +115,7 @@ namespace Topiaire.UI
                         _overlay.RemoveFromHierarchy();
                         session.SetBriefing(false);
                         // Marqué vu seulement une fois lu : un rechargement de scène pendant l'affichage le relance.
-                        _shownThisRun = true;
+                        _lastShownLevel = session.Level;
                         Enter(Phase.Done);
                     }
                     break;
