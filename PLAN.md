@@ -78,7 +78,8 @@ Je ne déclare un jalon terminé qu'avec ses **conditions de passage** prouvées
 7. Gizmos : sommets, indices, normales, triangles.
 - **Passage :** une forme **concave** est rendue correctement, ce que je vérifie par capture d'écran, et ses tests sont verts.
 
-### J2 — Découpe et soudure, cas simple (CdC §1, §5.2, §5.3). Priorité absolue
+### J2 — Découpe et soudure, cas simple (CdC §1, §5.2, §5.3) — ✅ terminé le 30/11/2026
+> **Fait le 2026-11-30.** 114 tests verts, 0 erreur, 0 warning. 30 200 forages aléatoires sans erreur ; aire conservée à 1e-15 près avant arrondi ; coupe + fusion en 0,36 ms pour 500 sommets. Voir GEOMETRY_REPORT.md v1. **Reste de l'étape 8 :** l'oracle Clipper2 dans les tests, en attente de D3.
 Dans l'ordre, chaque méthode avec ses tests d'abord :
 1. `DrillFrame.ToLocal` / `ToWorld`, test aller-retour.
 2. `TryFindExit` : rayon depuis E + ε·d, plus petit s positif.

@@ -98,6 +98,41 @@ namespace Topiaire.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Prépare un forage depuis un point du monde, sans rien modifier : le point d'entrée est le point du contour
+        /// le plus proche, la direction est la normale entrante de cette arête (CdC §5.2), la largeur vient du niveau.
+        /// Sert à l'aperçu de la galerie et au forage lui-même.
+        /// </summary>
+        public CutResult PreviewCut(Vector2 worldPoint)
+        {
+            if (Shape == null || level == null) return null;
+            Vector3 local = transform.InverseTransformPoint(worldPoint);
+            Polygon contour = Shape.Contour;
+            Vector2d entry = PolygonUtils.ClosestPointOnContour(contour, new Vector2d(local.x, local.y), out int edge, out _);
+            Vector2d direction = PolygonUtils.InwardNormal(contour, edge);
+            _cutter ??= new PlanetCutter();
+            return _cutter.Cut(contour, entry, direction, level.drillWidth);
+        }
+
+        /// <summary>
+        /// Forage complet (J2, sans animation) : coupe, rassemblement, remplacement du contour.
+        /// En cas de refus, l'ancien contour est conservé et la raison est renvoyée (CdC §5.5).
+        /// Les états animés (Splitting, Rejoining) et les événements arrivent en J4.
+        /// </summary>
+        public DrillRefusal TryDrill(Vector2 worldPoint)
+        {
+            CutResult cut = PreviewCut(worldPoint);
+            if (cut == null) return DrillRefusal.InvalidResult;
+            if (!cut.IsSuccess) return cut.Refusal;
+            _merger ??= new PlanetMerger();
+            MergeResult merged = _merger.Merge(cut);
+            if (!merged.IsSuccess) return merged.Refusal;
+            return TrySetContour(merged.Polygon) ? DrillRefusal.None : DrillRefusal.InvalidResult;
+        }
+
+        private PlanetCutter _cutter;
+        private PlanetMerger _merger;
+
         private void Rebuild()
         {
             if (config == null || _mesh == null || Shape == null) return;

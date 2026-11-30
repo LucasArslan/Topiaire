@@ -27,5 +27,13 @@ namespace Topiaire.Core
         /// « colinéaire » (0) de « plus petit virage possible » (1e-6). Voir DECISIONS.md.
         /// </summary>
         public const double OrientationTolerance = 0.5 * SnapGrid * SnapGrid;
+
+        /// <summary>
+        /// Seuil de longueur d'arête au carré : ε² − ½ · grille² = 3,5e-6.
+        /// Entre deux points de la grille, la longueur au carré est un multiple entier de grille² (1e-6) :
+        /// ce seuil garde exactement les arêtes ≥ ε (4e-6) et rejette les autres (≤ 3e-6), sans dépendre de
+        /// l'arrondi binaire (3.002 − 3 vaut un peu moins de 0,002 en double). Voir DECISIONS.md.
+        /// </summary>
+        public const double MinEdgeLengthSquared = Epsilon * Epsilon - 0.5 * SnapGrid * SnapGrid;
     }
 }
