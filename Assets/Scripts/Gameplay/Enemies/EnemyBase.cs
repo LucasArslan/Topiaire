@@ -25,6 +25,15 @@ namespace Topiaire.Gameplay.Enemies
 
         public float Speed => speed;
 
+        /// <summary>Sens de marche courant (+1 anti-horaire, −1 horaire), pour l'habillage 3D.</summary>
+        public float Facing => Direction;
+
+        /// <summary>Enfant animé (rebond, retournement) qui porte le modèle.</summary>
+        public Transform Visual => visual;
+
+        /// <summary>Peut-il blesser le robot en ce moment ? (lecture publique pour l'habillage).</summary>
+        public bool IsDangerousNow => IsDangerous;
+
         /// <summary>Peut-il blesser le robot en ce moment ?</summary>
         protected virtual bool IsDangerous => true;
 

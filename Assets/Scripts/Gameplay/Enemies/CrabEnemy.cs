@@ -19,6 +19,12 @@ namespace Topiaire.Gameplay.Enemies
         private bool _chasing;
         private float _pauseUntil;
 
+        /// <summary>Pause d'alerte en cours (pinces levées).</summary>
+        public bool IsAlerted => Time.time < _pauseUntil;
+
+        /// <summary>Poursuit le robot.</summary>
+        public bool IsChasing => _chasing;
+
         protected override void Start()
         {
             base.Start();

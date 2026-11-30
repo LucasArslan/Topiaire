@@ -38,7 +38,10 @@ namespace Topiaire.Gameplay
         public bool IsPaused { get; private set; }
         public bool IsInMenu { get; private set; }
         public bool IsIntroPlaying { get; private set; }
-        public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu && !IsIntroPlaying;
+
+        /// <summary>Message du Chef affiché sur le téléphone en début de partie : le jeu attend qu'il se referme.</summary>
+        public bool IsBriefing { get; private set; }
+        public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu && !IsIntroPlaying && !IsBriefing;
         public float Score { get; private set; }
         public int Drills => _drills;
         public float Elapsed => _elapsed;
@@ -109,6 +112,12 @@ namespace Topiaire.Gameplay
         public void SetIntroPlaying(bool active)
         {
             IsIntroPlaying = active;
+            if (!active) _invulnerableUntil = Time.time + 2f;
+        }
+
+        public void SetBriefing(bool active)
+        {
+            IsBriefing = active;
             if (!active) _invulnerableUntil = Time.time + 2f;
         }
 
@@ -239,7 +248,7 @@ namespace Topiaire.Gameplay
                 return;
             }
             if (Input.Keyboard("r")) Restart();
-            if (IsPaused) return;
+            if (IsPaused || IsBriefing) return;
             _elapsed += Time.deltaTime;
             if (planet != null) planet.SetHazardTime(_elapsed);
             if (level.timeLimit > 0 && _elapsed >= level.timeLimit) End(Outcome.Lost);
@@ -247,7 +256,7 @@ namespace Topiaire.Gameplay
 
         public void TogglePause()
         {
-            if (State != Outcome.Playing || IsInMenu || IsIntroPlaying) return;
+            if (State != Outcome.Playing || IsInMenu || IsIntroPlaying || IsBriefing) return;
             IsPaused = !IsPaused;
             Time.timeScale = IsPaused ? 0f : 1f;
         }
@@ -327,6 +336,15 @@ namespace Topiaire.Gameplay
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0
                 ? SceneManager.GetActiveScene().buildIndex : 0);
+        }
+
+        /// <summary>Espace / Entrée / bouton A (Sud) pressé cette frame : fait avancer un message à l'écran.</summary>
+        public static bool ContinuePressedThisFrame()
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var gp = UnityEngine.InputSystem.Gamepad.current;
+            return (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) ||
+                   (gp != null && gp.buttonSouth.wasPressedThisFrame);
         }
 
         /// <summary>Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.</summary>

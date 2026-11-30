@@ -24,6 +24,15 @@ namespace Topiaire.Gameplay.Enemies
 
         protected override bool IsDangerous => _phase == Phase.Emerged;
 
+        public bool IsAlerting => _phase == Phase.Alert;
+        public bool IsEmerged => _phase == Phase.Emerged;
+
+        /// <summary>Secondes restantes dans la phase courante.</summary>
+        public float PhaseRemaining => _phaseEnd - Time.time;
+
+        /// <summary>Bosse de terre visible sous la surface.</summary>
+        public Transform Mound => mound;
+
         protected override void Start()
         {
             base.Start();

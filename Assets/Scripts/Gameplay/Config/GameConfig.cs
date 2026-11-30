@@ -84,5 +84,9 @@ namespace Topiaire.Gameplay.Config
         [Header("Vies")]
         [Tooltip("Vies par défaut, si le niveau n'en précise pas. CdC §2.")]
         [Min(1)] public int defaultLives = 3;
+
+        [Header("Audio")]
+        [Tooltip("Volume de la musique de fond (0-1).")]
+        [Range(0f, 1f)] public float musicVolume = 0.45f;
     }
 }

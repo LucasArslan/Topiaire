@@ -18,6 +18,9 @@ namespace Topiaire.Gameplay.Enemies
         private double _travelled;
         private float _pauseUntil;
 
+        /// <summary>Arrêt en bout de tronçon.</summary>
+        public bool IsPaused => Time.time < _pauseUntil;
+
         protected override void Start()
         {
             base.Start();

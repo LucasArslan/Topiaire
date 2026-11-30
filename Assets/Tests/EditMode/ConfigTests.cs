@@ -90,5 +90,13 @@ namespace Topiaire.Tests.EditMode
             for (int i = 0; i + 1 < loaded.Length; i++)
                 Assert.That(loaded[i].nextLevel, Is.SameAs(loaded[i + 1]), "Chaînage rompu après " + ids[i]);
         }
+
+        [Test]
+        public void BackgroundMusicClip_ExistsAndIsValid()
+        {
+            var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Music/Cok Güzel.mp3");
+            Assert.That(clip, Is.Not.Null, "Assets/Audio/Music/Cok Güzel.mp3 manquant.");
+            Assert.That(clip.length, Is.GreaterThan(1f));
+        }
     }
 }
