@@ -42,6 +42,9 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Profondeur des parois extrudées h (unités). Absente du CdC, voir DECISIONS.md.")]
         [Min(0.01f)] public float wallDepth = 1f;
 
+        [Tooltip("Échelle des UV : uv = (position + uvOffset) × échelle. Absente du CdC, voir DECISIONS.md.")]
+        [Min(0.001f)] public float textureScale = 0.5f;
+
         [Tooltip("Aire en dessous de laquelle un fragment est supprimé (unités²). CdC §5.4.")]
         [Min(0f)] public float minFragmentArea = 0.01f;
 

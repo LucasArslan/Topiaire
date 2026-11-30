@@ -14,7 +14,7 @@ Il ne remplace pas le CdC : en cas de conflit, le CdC gagne.
 | D2 | **Dépôt Git de l'équipe** | Le projet n'existe qu'en local (`D:\Unity\Projets\NouveauJeu`, 1 commit). | Créer un dépôt GitHub privé `topiaire`, avec Git LFS pour textures et sons. Renommer le projet `Topiaire`. |
 | D3 | **Clipper2** | Il doit être validé par l'enseignant (CdC §12). Ce n'est pas bloquant avant J3 (tests oracle) ni J5 (repousse). | L'intégrer dès J2, **uniquement** dans l'assembly de tests, en attendant la validation. |
 | D4 | **Prototype Python** | Le CdC §1.5.7 demande de reproduire son protocole (20 000 polygones). | Me fournir le script, pour porter exactement le même générateur et les mêmes filtres. |
-| D5 | **Cible x86 (32 bits)** | Le support Windows 32 bits est à vérifier dans les Build Profiles de la version choisie. | Vérifier en J1. Si ce n'est pas disponible, prendre x86_64 et le noter dans DECISIONS.md. |
+| D5 | **Cible x86 (32 bits)** | ✅ **Vérifié en J1 :** Windows 32 bits est supporté par 6000.6.7f1. | Basculer l'architecture en x86 au premier build (J6). |
 
 ---
 
@@ -60,7 +60,7 @@ Je ne déclare un jalon terminé qu'avec ses **conditions de passage** prouvées
 
 ## 3. Jalons
 
-### J0 — Mise en place (½ séance)
+### J0 — Mise en place (½ séance) — ✅ terminé le 30/11/2026
 - Appliquer D1 (version d'Unity), D2 (dépôt Git), renommage en `Topiaire`.
 - Ajouter le paquet `com.unity.test-framework`, créer l'arborescence et les asmdef ci-dessus.
 - Créer `GameConfig` (ScriptableObject) et le squelette de `LevelData`, plus DECISIONS.md, CREDITS.md et GEOMETRY_REPORT.md vides.
@@ -68,7 +68,7 @@ Je ne déclare un jalon terminé qu'avec ses **conditions de passage** prouvées
 - Ajouter un test d'architecture : Core n'a pas de référence à UnityEngine ni à Clipper2.
 - **Passage :** le projet compile, le test d'architecture est vert, le dépôt est partagé.
 
-### J1 — Polygone affiché (CdC §5.1, §5.4)
+### J1 — Polygone affiché (CdC §5.1, §5.4) — ✅ terminé le 30/11/2026
 1. `Vector2d`, `GeometryConstants` (ε = 0,002 ; grille = 0,001 ; tolérance = 0,01 %), `Snap`.
 2. Prédicats testés isolément : orientation, aire signée, point dans polygone, intersection segment-segment.
 3. `PolygonUtils.Validate`, avec les 5 invariants de §5.1.

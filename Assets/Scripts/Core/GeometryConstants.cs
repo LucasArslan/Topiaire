@@ -14,7 +14,18 @@ namespace Topiaire.Core
         /// <summary>Pas de la grille d'arrondi des sommets en sortie de chaque opération (unités).</summary>
         public const double SnapGrid = 0.001;
 
+        /// <summary>Inverse exact de <see cref="SnapGrid"/> : Snap(x) = round(x · 1000) / 1000.</summary>
+        public const double InverseSnapGrid = 1000.0;
+
         /// <summary>Tolérance relative de conservation d'aire : 0,01 % = 1e-4.</summary>
         public const double AreaTolerance = 1e-4;
+
+        /// <summary>
+        /// Seuil sous lequel un produit vectoriel est considéré comme nul : ½ · grille² = 5e-7.
+        /// Pour des points sur la grille, le produit vectoriel exact est un multiple entier de grille² (1e-6) ;
+        /// l'erreur d'arrondi binaire (~1e-14) est très inférieure à ce seuil. On distingue donc exactement
+        /// « colinéaire » (0) de « plus petit virage possible » (1e-6). Voir DECISIONS.md.
+        /// </summary>
+        public const double OrientationTolerance = 0.5 * SnapGrid * SnapGrid;
     }
 }
