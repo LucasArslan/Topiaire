@@ -1,0 +1,14 @@
+{
+    "name": "Topiaire.Gameplay",
+    "rootNamespace": "Topiaire.Gameplay",
+    "references": ["Topiaire.Core", "Topiaire.Rendering", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
