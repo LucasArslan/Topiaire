@@ -73,6 +73,12 @@ namespace Topiaire.Gameplay
         /// <summary>Position courante du noyau (repère de la planète), si le niveau en a un. Suit les forages.</summary>
         public Vector2d? CorePoint { get; private set; }
 
+        /// <summary>Le niveau avait un noyau et il a été détruit par un forage (objectif Cœur perdu).</summary>
+        public bool CoreLost { get; private set; }
+
+        /// <summary>Objectifs du niveau (CdC §3), reconstruits à chaque chargement du niveau.</summary>
+        public ObjectiveSet Objectives { get; private set; }
+
         /// <summary>
         /// Repli booléen (CdC §1.3, étape 3). Null dans le jeu tant que Clipper2 n'est pas validé par l'enseignant :
         /// les cas concernés sont alors refusés. Les tests et l'éditeur peuvent le fournir.
@@ -129,6 +135,8 @@ namespace Topiaire.Gameplay
             foreach (Vector2 v in level.initialContour)
                 points.Add(PolygonUtils.Snap(new Vector2d(v.x, v.y)));
             CorePoint = level.hasCore ? new Vector2d(level.coreAnchor.x, level.coreAnchor.y) : (Vector2d?)null;
+            CoreLost = false;
+            Objectives = LevelObjectives.Build(level, config);
             LastDrill = null;
             return TrySetContour(new Polygon(points));
         }
@@ -198,7 +206,11 @@ namespace Topiaire.Gameplay
                 };
                 using (CutMarker.Auto()) plan.Cut = _cutter.Cut(plan.Before, entry, direction, width, _settings);
                 plan.Refusal = plan.Cut.Refusal;
-                if (plan.Cut.IsSuccess)
+                CoreObjective coreRule = Objectives?.Core;
+                if (plan.Cut.IsSuccess && CorePoint.HasValue && coreRule != null &&
+                    !coreRule.GalleryClearsCore(entry, direction, width, plan.Cut.SExit, CorePoint.Value))
+                    plan.Refusal = DrillRefusal.CoreTooClose;
+                if (plan.Refusal == DrillRefusal.None)
                 {
                     using (MergeMarker.Auto()) plan.Merge = _merger.Merge(plan.Cut);
                     plan.Refusal = plan.Merge.Refusal;
@@ -223,8 +235,15 @@ namespace Topiaire.Gameplay
                 Shape.Replace(next);
                 using (FragmentsMarker.Auto())
                     _fragments.ApplyDrill(plan.Cut, plan.Merge, next, config.minFragmentArea, config.maxFragments);
-                if (CorePoint.HasValue && AnchorTransfer.Transfer(CorePoint.Value, plan.Cut, plan.Merge, out Vector2d core))
-                    CorePoint = core;
+                if (CorePoint.HasValue)
+                {
+                    if (AnchorTransfer.Transfer(CorePoint.Value, plan.Cut, plan.Merge, out Vector2d core)) CorePoint = core;
+                    else
+                    {
+                        CorePoint = null; // détruit par la galerie
+                        CoreLost = true;
+                    }
+                }
                 Rebuild();
             }
             LastDrill = plan;
@@ -241,6 +260,7 @@ namespace Topiaire.Gameplay
             if (plan == null || !TrySetContour(plan.Before)) return false;
             if (plan.FragmentsBefore != null) _fragments.CopyFrom(plan.FragmentsBefore);
             CorePoint = plan.CoreBefore;
+            if (CorePoint.HasValue) CoreLost = false;
             Rebuild();
             return true;
         }

@@ -28,6 +28,8 @@ namespace Topiaire.Core
         CoreEjected,
         /// <summary>La galerie détruirait toute la planète.</summary>
         NothingLeft,
+        /// <summary>La galerie passe à moins de la marge de sécurité du noyau (objectif Cœur, CdC §3.2).</summary>
+        CoreTooClose,
     }
 
     /// <summary>Forme du résultat d'une coupe réussie.</summary>

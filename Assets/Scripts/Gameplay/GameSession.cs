@@ -37,21 +37,20 @@ namespace Topiaire.Gameplay
         public int Drills => _drills;
         public bool IsInvulnerable => Time.time < _invulnerableUntil;
 
-        /// <summary>Pourcentage de l'aire initiale détruit (peut baisser avec la repousse).</summary>
-        public float DestroyedPercent =>
-            _initialArea > 0 && planet.Shape != null
-                ? (float)(100.0 * (_initialArea - Predicates.SignedArea(planet.Shape.Contour)) / _initialArea)
-                : 0f;
+        /// <summary>État lu par les objectifs (CdC §3) : aires initiale et courante, noyau.</summary>
+        private ObjectiveState ObjectiveState =>
+            new ObjectiveState(_initialArea, planet.Shape != null ? Predicates.SignedArea(planet.Shape.Contour) : _initialArea,
+                               !planet.CoreLost);
 
-        public float TargetPercent
-        {
-            get
-            {
-                foreach (ObjectiveDefinition o in level.objectives)
-                    if (o.type == ObjectiveType.Percent || o.type == ObjectiveType.Core) return o.targetDestroyedPercent;
-                return 40f;
-            }
-        }
+        /// <summary>Pourcentage de l'aire initiale détruit (peut baisser avec la repousse).</summary>
+        public float DestroyedPercent => planet.Shape != null ? (float)ObjectiveState.DestroyedPercent : 0f;
+
+        /// <summary>Plus grand pourcentage demandé par les objectifs du niveau (affichage).</summary>
+        public float TargetPercent =>
+            planet.Objectives != null ? (float)planet.Objectives.TargetPercent : LevelObjectives.DefaultTargetPercent;
+
+        /// <summary>Avancement de l'objectif le moins avancé, dans [0, 1].</summary>
+        public float ObjectiveProgress => planet.Objectives != null ? (float)planet.Objectives.Progress(ObjectiveState) : 0f;
 
         public event Action<int> LivesChanged;
         public event Action<Outcome> Ended;
@@ -194,7 +193,16 @@ namespace Topiaire.Gameplay
             // La session est abonnée avant les ennemis (créés dans son Start) : remise à zéro puis combo.
             _swallowedThisDrill = 0;
             Score += (float)(plan.Cut.AreaBefore - Predicates.SignedArea(plan.Merge.Polygon)) * 10f;
-            if (State == Outcome.Playing && DestroyedPercent >= TargetPercent) End(Outcome.Won);
+            CheckObjectives();
+        }
+
+        /// <summary>Victoire quand tous les objectifs sont satisfaits, défaite dès que l'un échoue (CdC §3).</summary>
+        private void CheckObjectives()
+        {
+            if (State != Outcome.Playing || planet.Objectives == null) return;
+            ObjectiveState s = ObjectiveState;
+            if (planet.Objectives.IsFailed(s)) End(Outcome.Lost);
+            else if (planet.Objectives.IsSatisfied(s)) End(Outcome.Won);
         }
 
         private void End(Outcome outcome)
