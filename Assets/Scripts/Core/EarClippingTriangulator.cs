@@ -18,6 +18,7 @@ namespace Topiaire.Core
     {
         private int[] _prev = new int[0];
         private int[] _next = new int[0];
+        private Vector2d[] _pts = new Vector2d[0];
 
         /// <summary>
         /// Triangule un contour anti-horaire valide (voir <see cref="PolygonUtils.Validate"/>).
@@ -34,6 +35,7 @@ namespace Topiaire.Core
             EnsureCapacity(n);
             for (int i = 0; i < n; i++)
             {
+                _pts[i] = p[i];
                 _prev[i] = i == 0 ? n - 1 : i - 1;
                 _next[i] = i == n - 1 ? 0 : i + 1;
             }
@@ -44,7 +46,7 @@ namespace Topiaire.Core
 
             while (remaining > 3)
             {
-                if (IsEar(p, current))
+                if (IsEar(current))
                 {
                     int a = _prev[current], c = _next[current];
                     triangles.Add(a);
@@ -73,7 +75,7 @@ namespace Topiaire.Core
 
             // Dernier triangle : il doit être non dégénéré et anti-horaire.
             int la = _prev[current], lc = _next[current];
-            if (Predicates.OrientationSign(p[la], p[current], p[lc]) <= 0)
+            if (Predicates.OrientationSign(_pts[la], _pts[current], _pts[lc]) <= 0)
             {
                 triangles.Clear();
                 return false;
@@ -88,17 +90,24 @@ namespace Topiaire.Core
         /// b est une oreille si a → b → c tourne à gauche (strictement) et si aucun des autres sommets
         /// encore présents n'est dans le triangle abc, bord compris.
         /// </summary>
-        private bool IsEar(IReadOnlyList<Vector2d> p, int b)
+        private bool IsEar(int b)
         {
             int ia = _prev[b], ic = _next[b];
-            Vector2d a = p[ia], vb = p[b], c = p[ic];
+            Vector2d a = _pts[ia], vb = _pts[b], c = _pts[ic];
 
             if (Predicates.OrientationSign(a, vb, c) <= 0) return false;
 
-            // Parcourt les autres sommets encore présents : de c+1 jusqu'à a exclu.
+            double minX = a.X < vb.X ? (a.X < c.X ? a.X : c.X) : (vb.X < c.X ? vb.X : c.X);
+            double maxX = a.X > vb.X ? (a.X > c.X ? a.X : c.X) : (vb.X > c.X ? vb.X : c.X);
+            double minY = a.Y < vb.Y ? (a.Y < c.Y ? a.Y : c.Y) : (vb.Y < c.Y ? vb.Y : c.Y);
+            double maxY = a.Y > vb.Y ? (a.Y > c.Y ? a.Y : c.Y) : (vb.Y > c.Y ? vb.Y : c.Y);
+
+            // Parcourt les autres sommets encore présents : de c+1 jusqu'à a exclu, avec rejet rapide par boîte englobante.
             for (int j = _next[ic]; j != ia; j = _next[j])
             {
-                if (Predicates.PointInTriangle(p[j], a, vb, c)) return false;
+                Vector2d pj = _pts[j];
+                if (pj.X < minX || pj.X > maxX || pj.Y < minY || pj.Y > maxY) continue;
+                if (Predicates.PointInTriangle(pj, a, vb, c)) return false;
             }
             return true;
         }
@@ -109,6 +118,7 @@ namespace Topiaire.Core
             int size = System.Math.Max(n, _prev.Length * 2);
             _prev = new int[size];
             _next = new int[size];
+            _pts = new Vector2d[size];
         }
     }
 }

@@ -58,6 +58,9 @@ namespace Topiaire.Gameplay
         private PlanetMeshBuilder _builder;
         private Mesh _mesh;
         private PolygonCollider2D _collider;
+        private MeshRenderer _meshRenderer;
+        private MaterialPropertyBlock _planetBlock;
+        private static readonly int PlanetCenterRadiusId = Shader.PropertyToID("_PlanetCenterRadius");
         private readonly List<Vector2> _colliderPath = new List<Vector2>(512);
         private readonly FragmentSet _fragments = new FragmentSet();
         private readonly DrillSettings _settings = new DrillSettings();
@@ -113,6 +116,9 @@ namespace Topiaire.Gameplay
 
         /// <summary>Après chaque repousse appliquée : (ancien contour, nouveau contour).</summary>
         public event Action<Polygon, Polygon> ContourGrew;
+
+        /// <summary>Après chaque reconstruction du mesh (édition et jeu).</summary>
+        public event Action Rebuilt;
 
         private void OnEnable()
         {
@@ -474,6 +480,17 @@ namespace Topiaire.Gameplay
                 _collider.pathCount = 1;
                 _collider.SetPath(0, _colliderPath);
             }
+
+            _meshRenderer ??= GetComponent<MeshRenderer>();
+            if (_meshRenderer != null)
+            {
+                _planetBlock ??= new MaterialPropertyBlock();
+                Bounds b = _mesh.bounds;
+                float radius = Mathf.Max(1f, Mathf.Max(b.extents.x, b.extents.y));
+                _planetBlock.SetVector(PlanetCenterRadiusId, new Vector4(b.center.x, b.center.y, radius, 0f));
+                _meshRenderer.SetPropertyBlock(_planetBlock);
+            }
+            Rebuilt?.Invoke();
         }
 
         private void OnDrawGizmos()

@@ -1,4 +1,4 @@
-﻿using Topiaire.Core;
+using Topiaire.Core;
 using Topiaire.Rendering;
 using UnityEngine;
 using UnityEngine.InputSystem;

@@ -28,6 +28,8 @@ MonoBehaviour:
   wallDepth: 2.2
   bevelWidth: 0.32
   bevelSegments: 4
+  edgeShadeWidth: 0.85
+  edgeShadeAlpha: 0.26
   textureScale: 0.2
   minFragmentArea: 0.01
   maxFragments: 150
