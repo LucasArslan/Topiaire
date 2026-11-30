@@ -92,7 +92,8 @@ Dans l'ordre, chaque méthode avec ses tests d'abord :
 9. Brancher un forage de debug dans la scène : clic, puis coupe, puis fusion, puis reconstruction du mesh.
 - **Passage :** 100 forages sans erreur sur une forme convexe ; aucune référence à Clipper2 dans le code de jeu (garanti par les asmdef) ; **GEOMETRY_REPORT.md v1**.
 
-### J3 — Cas limites, fragments UV, animation (CdC §5.4 à §5.6)
+### J3 — Cas limites, fragments UV, animation (CdC §5.4 à §5.6) — ✅ terminé le 30/11/2026
+> **Fait le 2026-11-30.** `GeneralCut` maison, 10 tests du tableau §5.5 verts (`EdgeCaseTableTests`), `LineSplitter` + `FragmentSet` avec UV et cicatrices, `DrillStateMachine` + `DrillSequence`, `AnchorTransfer`, 10 000 forages enchaînés + protocole 20 000 polygones, oracle Clipper2 sur 4 128 forages (dont 801 complexes, 0 désaccord), forage complet 500 sommets à **3,83 ms** (< 4 ms), **GEOMETRY_REPORT.md v2**.
 1. `GeneralCut` en version maison simple (§1.3, étape 2), puis le repli Clipper2 derrière `IPolygonBooleanOps`, journalisé dans DECISIONS.md.
 2. `ResolveOverlap`, éjection des petits éclats, « morceaux qui ne se touchent plus », poche comblée.
 3. **Un test de régression nommé par ligne du tableau §5.5**, soit 10 tests.
@@ -103,7 +104,8 @@ Dans l'ordre, chaque méthode avec ses tests d'abord :
 8. Mode debug : rejouer le dernier forage.
 - **Passage :** tous les critères géométriques de §10 sont validés, chiffres à l'appui ; **GEOMETRY_REPORT.md v2**.
 
-### J4 — Partie jouable (CdC §2, §3.1, §3.2)
+### J4 — Partie jouable (CdC §2, §3.1, §3.2) — ✅ terminé le 30/11/2026
+> **Fait le 2026-11-30.** 173 tests EditMode verts. Joueur (marche, saut-fusée, forage avec aperçu pointillé), 3 ennemis (crabe, patrouilleur, fouisseur), score et combos, vies et invulnérabilité, étoiles, `PercentObjective` et `CoreObjective` dans `Core`, niveaux 1-1 et 1-2 enchaînés, rendu 2,5D (biseau, ombre de bord, post-traitement).
 - `PlayerController` en abscisse curviligne, `DrillController` avec un aperçu pointillé rouge ou blanc et toutes les règles de refus de §2.
 - `GameEvents` (Observer) et les 10 événements de §7.
 - Un ennemi « crabe » lent, les vies (3), l'invulnérabilité, le saut-fusée.

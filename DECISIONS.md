@@ -98,5 +98,26 @@ Le CdC ne donne pas ces valeurs. Valeurs de départ choisies, toutes réglables 
 - **CdC :** §1.3 (Clipper2 autorisé dans les tests), §1.5 étape 4, §12 (validation par l'enseignant).
 - **Décision :** Clipper2 **1.5.4** (NuGet, Boost 1.0) placé dans `Assets/Tests/ThirdParty/Clipper2/`, importé pour l'**éditeur seulement** et en **référence explicite** : seule l'assembly `Topiaire.Tests.EditMode` le déclare. Il n'entre dans aucun build.
 - **Version :** 1.5.4 plutôt que 2.0.0, sortie récemment avec un changement de version majeure ; à revoir si le repli de J3 en a besoin.
-- **Oracle :** même découpe et même union faites par Clipper2 dans le repère de forage. Borne de comparaison : aire(XOR) ≤ périmètre × grille, car chaque sommet arrondi se déplace d'au plus ½·grille·√2. Résultat : 0 désaccord sur 3 337 forages.
-- **Reste à faire :** obtenir la validation de l'enseignant avant d'utiliser Clipper2 dans le jeu (repli de `GeneralCut` en J3, repousse en J5).
+- **Oracle :** même découpe et même union faites par Clipper2 dans le repère de forage. Borne de comparaison : aire(XOR) ≤ périmètre × grille, car chaque sommet arrondi se déplace d'au plus ½·grille·√2. Résultat : 0 désaccord sur 3 337 forages (puis 4 128 forages dont 801 cas complexes en J3).
+- **Reste à faire :** obtenir la validation de l'enseignant avant d'activer Clipper2 dans les builds du jeu (repli de `GeneralCut` / `ResolveOverlap`, repousse en J5, IoU en J6).
+
+## 2026-11-30 — J3 : `GeneralCut` maison et isolation de `Topiaire.Core.Boolean`
+
+- **CdC :** §1.3 (étapes 2 et 3), §5.5 (10 cas limites), §12 (validation de Clipper2).
+- **Décision :** `PlanetCutter.GeneralCut` résout en C# pur (sans Clipper2) les formes concaves à multiples intersections, les entailles, les forages rasants et la séparation en 3 morceaux ou plus en parcourant la composante connexe M* de P ∩ {|t| ≤ w/2} contenant [E, X]. Seuls deux sous-cas passent par l'interface `IPolygonBooleanOps` : (1) M* déborde longitudinalement au-delà de s ∈ [−w, sExit + w] ; (2) `ResolveOverlap` quand deux bras concaves se chevauchent après translation ±w/2·t̂.
+- **Isolation :** `ClipperBooleanOps` vit dans `Topiaire.Core.Boolean` avec `includePlatforms: ["Editor"]`. Tant que la validation enseignant n'est pas acquise, aucun binaire Clipper2 n'entre dans un build joueur ; si `Fallback == null`, ces deux sous-cas renvoient un refus propre (`ComplexCase` / `Overlap`) en conservant l'ancien contour.
+
+## 2026-11-30 — J4 : valeurs de gameplay, rendu 2,5D et HUD provisoire
+
+- **Valeurs ajoutées dans `GameConfig` / composants (absentes du CdC, réglables sans recompiler) :**
+  - durées d'animation du forage : `drillingDuration = 0,30 s`, `splittingDuration = 0,15 s`, `closingDuration = 0,25 s` ;
+  - seuil d'éclat `splinterArea = 0,05` unité², secousse caméra `impactShakeAmplitude = 0,12`, `impactShakeDuration = 0,15 s` ;
+  - rendu 2,5D : bord arrondi `bevelWidth = 0,32` (`bevelSegments = 6`), ombre de bord `edgeShadeWidth = 0,7`, cicatrice `scarWidth = 0,05`.
+- **Performance du rendu (< 4 ms pour 500 sommets, CdC §10) :** `RecalculateNormals`/`RecalculateTangents` ont été remplacés par des normales et tangentes analytiques, et `RayToContour` (ombre de bord) interroge une grille uniforme d'arêtes (`EdgeGrid`, O(n) au lieu de O(n²)). Médiane mesurée sur 500 sommets : **3,83 ms** tout compris (dont 1,17 ms pour le mesh).
+- **HUD provisoire :** `GameSession` affiche l'état de la partie en IMGUI en J4 afin de valider immédiatement la boucle de jeu complète ; le remplacement par **UI Toolkit** est planifié en J5.
+
+## 2026-11-30 — J4 : `PercentObjective` et `CoreObjective` dans `Topiaire.Core`
+
+- **CdC :** §3.1 (`PercentObjective`), §3.2 (`CoreObjective`, marge `coreMargin`), §0.2 (logique testable dans `Core`).
+- **Décision :** `LevelObjective`, `PercentObjective`, `CoreObjective`, `ObjectiveState` et `ObjectiveSet` sont dans `Topiaire.Core` (sans `UnityEngine`). `CoreObjective.GalleryClearsCore` calcule la distance exacte du noyau au rectangle de la galerie dans le repère de forage ; un forage qui entre dans `coreMargin` est refusé avec `DrillRefusal.CoreTooClose` avant la fusion. `LevelObjectives` traduit `LevelData` en `ObjectiveSet` au chargement du niveau.
+
