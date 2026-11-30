@@ -94,9 +94,9 @@ namespace Topiaire.Gameplay
                 var src = go.AddComponent<GrowthSource>();
                 src.Setup(planet, new Core.EdgeAnchor(def.anchor.edgeIndex, def.anchor.t), def.intervalOverride);
             }
-            if (level.hazardZones.Count > 0 || level.armoredZones.Count > 0)
+            if (level.hasCore || level.hazardZones.Count > 0 || level.armoredZones.Count > 0)
             {
-                var hzGo = new GameObject("HazardZones");
+                var hzGo = new GameObject("PlanetOverlays");
                 hzGo.AddComponent<HazardZoneRenderer>().Attach(planet);
             }
         }
@@ -233,7 +233,16 @@ namespace Topiaire.Gameplay
         {
             if (State != Outcome.Playing) return;
             State = outcome;
-            if (outcome == Outcome.Won && level.timeLimit > 0) Score += Mathf.Max(0f, level.timeLimit - _elapsed) * 5f;
+            if (outcome == Outcome.Won && level != null)
+            {
+                if (level.timeLimit > 0) Score += Mathf.Max(0f, level.timeLimit - _elapsed) * 5f;
+                if (Application.isPlaying)
+                {
+                    PlayerProgress progress = SaveSystem.Current;
+                    progress.RecordVictory(level.levelId, Stars, Score, level.nextLevel != null ? level.nextLevel.levelId : null);
+                    SaveSystem.Save(progress);
+                }
+            }
             Ended?.Invoke(outcome);
         }
 
@@ -323,18 +332,23 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Touches système hors des actions de jeu (recommencer).</summary>
+        /// <summary>Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.</summary>
         private static class Input
         {
             public static bool Keyboard(string key)
             {
                 var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb == null) return false;
+                var gp = UnityEngine.InputSystem.Gamepad.current;
                 switch (key)
                 {
-                    case "r": return kb.rKey.wasPressedThisFrame;
-                    case "enter": return kb.enterKey.wasPressedThisFrame;
-                    default: return false;
+                    case "r":
+                        return (kb != null && kb.rKey.wasPressedThisFrame) ||
+                               (gp != null && (gp.buttonNorth.wasPressedThisFrame || gp.selectButton.wasPressedThisFrame));
+                    case "enter":
+                        return (kb != null && kb.enterKey.wasPressedThisFrame) ||
+                               (gp != null && gp.buttonSouth.wasPressedThisFrame);
+                    default:
+                        return false;
                 }
             }
         }

@@ -92,6 +92,14 @@ namespace Topiaire.Gameplay
                 }
             }
 
+            if (_planet.CorePoint.HasValue)
+            {
+                Vector2 center = PlanetMeshBuilder.ToVector2(_planet.CorePoint.Value);
+                float margin = _planet.Config != null ? _planet.Config.coreMargin : 0.6f;
+                AddDisc(center, 0.22f, new Color32(255, 215, 70, 250), Z - 0.005f);
+                if (margin > 0.05f) AddRing(center, margin, 0.05f, new Color32(255, 220, 100, 110), Z - 0.004f);
+            }
+
             _mesh.Clear();
             if (_vertices.Count == 0) return;
             _mesh.SetVertices(_vertices);
@@ -141,6 +149,47 @@ namespace Topiaire.Gameplay
             _indices.Add(i0); _indices.Add(i2); _indices.Add(i3);
             _indices.Add(i0); _indices.Add(i2); _indices.Add(i1);
             _indices.Add(i0); _indices.Add(i3); _indices.Add(i2);
+        }
+
+        private void AddDisc(Vector2 center, float radius, Color32 color, float z)
+        {
+            const int segs = 16;
+            int cIdx = _vertices.Count;
+            _vertices.Add(new Vector3(center.x, center.y, z));
+            _colors.Add(color);
+            for (int i = 0; i < segs; i++)
+            {
+                float a = i * Mathf.PI * 2f / segs;
+                _vertices.Add(new Vector3(center.x + Mathf.Cos(a) * radius, center.y + Mathf.Sin(a) * radius, z));
+                _colors.Add(color);
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int i1 = cIdx + 1 + i, i2 = cIdx + 1 + (i + 1) % segs;
+                _indices.Add(cIdx); _indices.Add(i2); _indices.Add(i1);
+                _indices.Add(cIdx); _indices.Add(i1); _indices.Add(i2);
+            }
+        }
+
+        private void AddRing(Vector2 center, float radius, float thickness, Color32 color, float z)
+        {
+            const int segs = 28;
+            float rIn = Mathf.Max(0.01f, radius - thickness * 0.5f), rOut = radius + thickness * 0.5f;
+            int start = _vertices.Count;
+            for (int i = 0; i <= segs; i++)
+            {
+                float a = i * Mathf.PI * 2f / segs;
+                Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                _vertices.Add(new Vector3(center.x + d.x * rIn, center.y + d.y * rIn, z));
+                _vertices.Add(new Vector3(center.x + d.x * rOut, center.y + d.y * rOut, z));
+                _colors.Add(color);
+                _colors.Add(color);
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int b0 = start + 2 * i, b1 = b0 + 2;
+                AddDoubleSidedQuad(b0, b1, b1 + 1, b0 + 1);
+            }
         }
     }
 }
