@@ -1,22 +1,54 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using Topiaire.Core;
 using Topiaire.Gameplay.Config;
 using Topiaire.Rendering;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
     /// <summary>
+    /// Un forage calculé d'un seul coup (CdC §5.6 : « la géométrie finale est calculée d'un seul coup à la fin du
+    /// forage ; l'animation ne fait que la montrer »). Contient le contour d'avant, les entrées et les résultats.
+    /// </summary>
+    public sealed class DrillPlan
+    {
+        public Polygon Before;
+        public Vector2d Entry, Direction;
+        public double Width;
+        public CutResult Cut;
+        public MergeResult Merge;
+        public DrillRefusal Refusal;
+        public bool IsAccepted => Refusal == DrillRefusal.None;
+
+        /// <summary>État d'avant le forage (rejouer en debug) : noyau, et fragments au moment de l'application.</summary>
+        public Vector2d? CoreBefore;
+        public FragmentSet FragmentsBefore;
+    }
+
+    /// <summary>
     /// La planète-buisson : possède la forme (<see cref="PlanetShape"/>, seule source de vérité) et
     /// reconstruit le Mesh et le PolygonCollider2D depuis elle, jamais l'inverse (CdC §0.4, §5.1).
     /// Fonctionne aussi en mode édition pour voir la forme du niveau sans lancer le jeu.
-    /// J1 : chargement depuis le LevelData et affichage. Forage et événements arrivent en J2 et J4.
+    /// J3 : fragments de texture, cicatrices, forage en deux temps (<see cref="PlanDrill(Vector2)"/> puis
+    /// <see cref="ApplyDrill"/>) pour l'animation, objets ancrés prévenus par <see cref="Drilled"/>.
     /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(PolygonCollider2D))]
     public sealed class Planet : MonoBehaviour
     {
+        private static readonly ProfilerMarker DrillMarker = new ProfilerMarker("Topiaire.Drill");
+        private static readonly ProfilerMarker CutMarker = new ProfilerMarker("Topiaire.Drill.Cut");
+        private static readonly ProfilerMarker MergeMarker = new ProfilerMarker("Topiaire.Drill.Merge");
+        private static readonly ProfilerMarker ApplyMarker = new ProfilerMarker("Topiaire.Drill.Apply");
+        private static readonly ProfilerMarker FragmentsMarker = new ProfilerMarker("Topiaire.Drill.Fragments");
+        private static readonly ProfilerMarker MeshMarker = new ProfilerMarker("Topiaire.Drill.Mesh");
+        private static readonly ProfilerMarker ColliderMarker = new ProfilerMarker("Topiaire.Drill.Collider");
+
         [SerializeField] private GameConfig config;
         [SerializeField] private LevelData level;
 
@@ -26,12 +58,32 @@ namespace Topiaire.Gameplay
         private PlanetMeshBuilder _builder;
         private Mesh _mesh;
         private readonly List<Vector2> _colliderPath = new List<Vector2>(512);
+        private readonly FragmentSet _fragments = new FragmentSet();
+        private readonly DrillSettings _settings = new DrillSettings();
+        private PlanetCutter _cutter;
+        private PlanetMerger _merger;
 
         /// <summary>Forme courante ; null tant qu'aucun contour valide n'a été chargé.</summary>
         public PlanetShape Shape { get; private set; }
 
         public GameConfig Config => config;
         public LevelData Level => level;
+        public FragmentSet Fragments => _fragments;
+
+        /// <summary>Position courante du noyau (repère de la planète), si le niveau en a un. Suit les forages.</summary>
+        public Vector2d? CorePoint { get; private set; }
+
+        /// <summary>
+        /// Repli booléen (CdC §1.3, étape 3). Null dans le jeu tant que Clipper2 n'est pas validé par l'enseignant :
+        /// les cas concernés sont alors refusés. Les tests et l'éditeur peuvent le fournir.
+        /// </summary>
+        public IPolygonBooleanOps BooleanOps { get; set; }
+
+        /// <summary>Dernier forage accepté (rejouable en debug).</summary>
+        public DrillPlan LastDrill { get; private set; }
+
+        /// <summary>Après chaque forage appliqué : les objets ancrés se transfèrent sur le nouveau contour.</summary>
+        public event Action<DrillPlan> Drilled;
 
         private void OnEnable()
         {
@@ -76,11 +128,13 @@ namespace Topiaire.Gameplay
             var points = new List<Vector2d>(level.initialContour.Count);
             foreach (Vector2 v in level.initialContour)
                 points.Add(PolygonUtils.Snap(new Vector2d(v.x, v.y)));
+            CorePoint = level.hasCore ? new Vector2d(level.coreAnchor.x, level.coreAnchor.y) : (Vector2d?)null;
+            LastDrill = null;
             return TrySetContour(new Polygon(points));
         }
 
         /// <summary>
-        /// Remplace le contour s'il est valide et reconstruit mesh et collider.
+        /// Remplace le contour s'il est valide et reconstruit mesh et collider ; les fragments repartent d'un seul.
         /// Sinon : message d'erreur, ancien contour conservé, renvoie false.
         /// </summary>
         public bool TrySetContour(Polygon contour)
@@ -94,62 +148,167 @@ namespace Topiaire.Gameplay
 
             if (Shape == null) Shape = new PlanetShape(contour);
             else Shape.Replace(contour);
+            _fragments.Reset(contour);
             Rebuild();
             return true;
         }
 
+        // ---------- Forage ----------
+
         /// <summary>
-        /// Prépare un forage depuis un point du monde, sans rien modifier : le point d'entrée est le point du contour
-        /// le plus proche, la direction est la normale entrante de cette arête (CdC §5.2), la largeur vient du niveau.
-        /// Sert à l'aperçu de la galerie et au forage lui-même.
+        /// Point d'entrée et direction d'un forage depuis un point du monde : point du contour le plus proche,
+        /// normale entrante de cette arête (CdC §5.2).
         /// </summary>
-        public CutResult PreviewCut(Vector2 worldPoint)
+        public bool EntryFromWorld(Vector2 worldPoint, out Vector2d entry, out Vector2d direction)
         {
-            if (Shape == null || level == null) return null;
+            entry = direction = default;
+            if (Shape == null) return false;
             Vector3 local = transform.InverseTransformPoint(worldPoint);
             Polygon contour = Shape.Contour;
-            Vector2d entry = PolygonUtils.ClosestPointOnContour(contour, new Vector2d(local.x, local.y), out int edge, out _);
-            Vector2d direction = PolygonUtils.InwardNormal(contour, edge);
-            _cutter ??= new PlanetCutter();
-            return _cutter.Cut(contour, entry, direction, level.drillWidth);
+            entry = PolygonUtils.ClosestPointOnContour(contour, new Vector2d(local.x, local.y), out int edge, out _);
+            direction = PolygonUtils.InwardNormal(contour, edge);
+            return true;
+        }
+
+        /// <summary>Calcule un forage depuis un point du monde, sans rien modifier.</summary>
+        public DrillPlan PlanDrill(Vector2 worldPoint)
+        {
+            if (!EntryFromWorld(worldPoint, out Vector2d entry, out Vector2d direction) || level == null) return null;
+            return PlanDrill(entry, direction, level.drillWidth);
         }
 
         /// <summary>
-        /// Forage complet (J2, sans animation) : coupe, rassemblement, remplacement du contour.
-        /// En cas de refus, l'ancien contour est conservé et la raison est renvoyée (CdC §5.5).
-        /// Les états animés (Splitting, Rejoining) et les événements arrivent en J4.
+        /// Calcule un forage complet (coupe et rassemblement) sans rien modifier. Un résultat invalide est journalisé
+        /// avec ses entrées, pour être rejoué en test (CdC §5.5).
         /// </summary>
-        public DrillRefusal TryDrill(Vector2 worldPoint)
+        public DrillPlan PlanDrill(Vector2d entry, Vector2d direction, double width)
         {
-            CutResult cut = PreviewCut(worldPoint);
-            if (cut == null) return DrillRefusal.InvalidResult;
-            if (!cut.IsSuccess) return cut.Refusal;
-            _merger ??= new PlanetMerger();
-            MergeResult merged = _merger.Merge(cut);
-            if (!merged.IsSuccess) return merged.Refusal;
-            return TrySetContour(merged.Polygon) ? DrillRefusal.None : DrillRefusal.InvalidResult;
+            if (Shape == null) return null;
+            using (DrillMarker.Auto())
+            {
+                _cutter ??= new PlanetCutter();
+                _merger ??= new PlanetMerger();
+                _settings.SplinterArea = config != null ? config.splinterArea : DrillSettings.Default.SplinterArea;
+                _settings.ProtectedPoint = CorePoint;
+                _settings.Fallback = BooleanOps;
+
+                var plan = new DrillPlan
+                {
+                    Before = Shape.Contour, Entry = entry, Direction = direction, Width = width, CoreBefore = CorePoint,
+                };
+                using (CutMarker.Auto()) plan.Cut = _cutter.Cut(plan.Before, entry, direction, width, _settings);
+                plan.Refusal = plan.Cut.Refusal;
+                if (plan.Cut.IsSuccess)
+                {
+                    using (MergeMarker.Auto()) plan.Merge = _merger.Merge(plan.Cut);
+                    plan.Refusal = plan.Merge.Refusal;
+                }
+                if (plan.Refusal == DrillRefusal.InvalidResult || plan.Refusal == DrillRefusal.AreaNotConserved)
+                    Debug.LogWarning("[Planet] Forage annulé (" + plan.Refusal + "), ancien contour conservé. Entrées : " + Describe(plan), this);
+                return plan;
+            }
         }
 
-        private PlanetCutter _cutter;
-        private PlanetMerger _merger;
+        /// <summary>
+        /// Applique un forage accepté : nouveau contour, fragments, mesh, collider, noyau ; puis prévient les objets
+        /// ancrés (<see cref="Drilled"/>). Renvoie false si le plan n'est pas applicable (refusé, ou contour changé).
+        /// </summary>
+        public bool ApplyDrill(DrillPlan plan)
+        {
+            if (plan == null || !plan.IsAccepted || Shape == null || !ReferenceEquals(plan.Before, Shape.Contour)) return false;
+            using (ApplyMarker.Auto())
+            {
+                plan.FragmentsBefore = _fragments.Clone();
+                Polygon next = plan.Merge.Polygon;
+                Shape.Replace(next);
+                using (FragmentsMarker.Auto())
+                    _fragments.ApplyDrill(plan.Cut, plan.Merge, next, config.minFragmentArea, config.maxFragments);
+                if (CorePoint.HasValue && AnchorTransfer.Transfer(CorePoint.Value, plan.Cut, plan.Merge, out Vector2d core))
+                    CorePoint = core;
+                Rebuild();
+            }
+            LastDrill = plan;
+            Drilled?.Invoke(plan);
+            return true;
+        }
+
+        /// <summary>
+        /// Debug : remet la planète dans l'état d'avant <paramref name="plan"/> (contour, fragments, noyau), pour
+        /// rejouer ce forage. Les objets ancrés ne sont pas restaurés.
+        /// </summary>
+        public bool Restore(DrillPlan plan)
+        {
+            if (plan == null || !TrySetContour(plan.Before)) return false;
+            if (plan.FragmentsBefore != null) _fragments.CopyFrom(plan.FragmentsBefore);
+            CorePoint = plan.CoreBefore;
+            Rebuild();
+            return true;
+        }
+
+        /// <summary>Forage immédiat, sans animation (debug, tests). Renvoie la raison du refus, ou None.</summary>
+        public DrillRefusal TryDrill(Vector2 worldPoint)
+        {
+            DrillPlan plan = PlanDrill(worldPoint);
+            if (plan == null) return DrillRefusal.InvalidResult;
+            if (plan.IsAccepted) ApplyDrill(plan);
+            return plan.Refusal;
+        }
+
+        /// <summary>Aperçu de la galerie (Gizmos de debug) : la coupe seule.</summary>
+        public CutResult PreviewCut(Vector2 worldPoint)
+        {
+            if (!EntryFromWorld(worldPoint, out Vector2d entry, out Vector2d direction) || level == null) return null;
+            _cutter ??= new PlanetCutter();
+            _settings.SplinterArea = config != null ? config.splinterArea : DrillSettings.Default.SplinterArea;
+            _settings.ProtectedPoint = CorePoint;
+            _settings.Fallback = BooleanOps;
+            return _cutter.Cut(Shape.Contour, entry, direction, level.drillWidth, _settings);
+        }
+
+        /// <summary>Entrées d'un forage, rejouables : « w=… E=x,y d=x,y P=x,y,x,y… » (culture invariante).</summary>
+        public static string Describe(DrillPlan plan)
+        {
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            var sb = new StringBuilder();
+            sb.Append("w=").Append(plan.Width.ToString("R", inv))
+              .Append(" E=").Append(plan.Entry.X.ToString("R", inv)).Append(',').Append(plan.Entry.Y.ToString("R", inv))
+              .Append(" d=").Append(plan.Direction.X.ToString("R", inv)).Append(',').Append(plan.Direction.Y.ToString("R", inv))
+              .Append(" P=");
+            for (int i = 0; i < plan.Before.Count; i++)
+                sb.Append(i > 0 ? "," : "").Append(plan.Before[i].X.ToString("R", inv)).Append(',').Append(plan.Before[i].Y.ToString("R", inv));
+            return sb.ToString();
+        }
 
         private void Rebuild()
         {
             if (config == null || _mesh == null || Shape == null) return;
             Polygon contour = Shape.Contour;
+            _builder.BevelWidth = config.bevelWidth;
+            _builder.BevelSegments = config.bevelSegments;
+            _builder.EdgeShadeWidth = config.edgeShadeWidth;
+            _builder.EdgeShadeAlpha = config.edgeShadeAlpha;
 
-            if (!_builder.Build(_mesh, contour, Vector2.zero, config.textureScale, config.wallDepth))
+            bool built;
+            using (MeshMarker.Auto())
+                built = _builder.Build(_mesh, _fragments, contour, config.textureScale, config.wallDepth, config.scarWidth);
+            if (!built)
             {
                 // Ne doit pas arriver pour un contour validé : c'est un défaut de l'algorithme à corriger.
-                Debug.LogError("[Planet] Échec de triangulation d'un contour valide (" + contour.Count + " sommets).", this);
+                Debug.LogError("[Planet] Échec de construction du mesh (" + contour.Count + " sommets, " +
+                               _fragments.Fragments.Count + " fragments).", this);
                 return;
             }
+            if (_builder.LastSkippedFragments > 0)
+                Debug.LogWarning("[Planet] " + _builder.LastSkippedFragments + " fragment(s) non triangulé(s).", this);
 
-            _colliderPath.Clear();
-            for (int i = 0; i < contour.Count; i++) _colliderPath.Add(PlanetMeshBuilder.ToVector2(contour[i]));
-            var col = GetComponent<PolygonCollider2D>();
-            col.pathCount = 1;
-            col.SetPath(0, _colliderPath);
+            using (ColliderMarker.Auto())
+            {
+                _colliderPath.Clear();
+                for (int i = 0; i < contour.Count; i++) _colliderPath.Add(PlanetMeshBuilder.ToVector2(contour[i]));
+                var col = GetComponent<PolygonCollider2D>();
+                col.pathCount = 1;
+                col.SetPath(0, _colliderPath);
+            }
         }
 
         private void OnDrawGizmos()

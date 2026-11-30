@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4194cfef3ede447b0d8e33ca2c2b0f, type: 3}
+  m_Name: Level_1-1
+  m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.Config.LevelData
+  levelId: 1-1
+  displayName: "Lune d'entra\xEEnement"
+  initialContour:
+  - {x: 5.216, y: 0}
+  - {x: 5.152, y: 0.678}
+  - {x: 4.979, y: 1.334}
+  - {x: 4.768, y: 1.975}
+  - {x: 4.542, y: 2.622}
+  - {x: 4.271, y: 3.278}
+  - {x: 3.896, y: 3.896}
+  - {x: 3.37, y: 4.391}
+  - {x: 2.7, y: 4.676}
+  - {x: 1.951, y: 4.711}
+  - {x: 1.216, y: 4.537}
+  - {x: 0.563, y: 4.273}
+  - {x: 0, y: 4.063}
+  - {x: -0.528, y: 4.012}
+  - {x: -1.108, y: 4.134}
+  - {x: -1.798, y: 4.342}
+  - {x: -2.592, y: 4.489}
+  - {x: -3.404, y: 4.436}
+  - {x: -4.112, y: 4.112}
+  - {x: -4.611, y: 3.538}
+  - {x: -4.866, y: 2.809}
+  - {x: -4.921, y: 2.038}
+  - {x: -4.871, y: 1.305}
+  - {x: -4.812, y: 0.633}
+  - {x: -4.784, y: 0}
+  - {x: -4.763, y: -0.627}
+  - {x: -4.68, y: -1.254}
+  - {x: -4.471, y: -1.852}
+  - {x: -4.118, y: -2.378}
+  - {x: -3.662, y: -2.81}
+  - {x: -3.175, y: -3.175}
+  - {x: -2.718, y: -3.542}
+  - {x: -2.3, y: -3.984}
+  - {x: -1.876, y: -4.528}
+  - {x: -1.372, y: -5.122}
+  - {x: -0.743, y: -5.641}
+  - {x: -0, y: -5.937}
+  - {x: 0.777, y: -5.902}
+  - {x: 1.48, y: -5.525}
+  - {x: 2.028, y: -4.897}
+  - {x: 2.408, y: -4.171}
+  - {x: 2.684, y: -3.497}
+  - {x: 2.959, y: -2.959}
+  - {x: 3.322, y: -2.549}
+  - {x: 3.794, y: -2.191}
+  - {x: 4.318, y: -1.789}
+  - {x: 4.788, y: -1.283}
+  - {x: 5.103, y: -0.672}
+  drillWidth: 0.6
+  lives: 3
+  timeLimit: 0
+  objectives:
+  - type: 0
+    targetDestroyedPercent: 40
+    iouThreshold: 0.9
+    holdSeconds: 3
+  hasCore: 0
+  coreAnchor: {x: 0, y: 0}
+  corePolygon: []
+  silhouette: []
+  growthSources: []
+  diffuseGrowth: 0
+  hazardZones: []
+  armoredZones: []
+  enemies:
+  - kind: 0
+    anchor:
+      edgeIndex: 30
+      t: 0.5
+    underground: 0
+    speed: 0.8
+  gems: []
+  nextLevel: {fileID: 11400000, guid: be3e2847c1000fa4ea866aa45ff9b585, type: 2}
+  starMaxDrills: 8
+  starTargetTime: 0

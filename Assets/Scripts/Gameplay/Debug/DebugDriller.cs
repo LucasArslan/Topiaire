@@ -9,11 +9,14 @@ namespace Topiaire.Gameplay.DebugTools
     /// Outil de test du forage (J2) : clic gauche sur la planète en jeu = forage au point du contour le plus proche.
     /// Aperçu de la galerie en Gizmos sous la souris (vert si le forage est accepté, rouge sinon, avec la raison).
     /// Menu contextuel « Forer au hasard » pour tester en mode édition. À retirer de la scène de jeu en J4.
+    /// J3 : si la planète a une <see cref="DrillSequence"/>, le forage est animé en Play mode ; menu
+    /// « Rejouer le dernier forage » (remet l'état d'avant, journalise les entrées et refait le forage).
     /// </summary>
     [ExecuteAlways]
     public sealed class DebugDriller : MonoBehaviour
     {
         [SerializeField] private Planet planet;
+        [SerializeField] private DrillSequence sequence;
         [SerializeField] private Camera viewCamera;
         [SerializeField] private int randomSeed = 1;
 
@@ -27,7 +30,11 @@ namespace Topiaire.Gameplay.DebugTools
 
         public int SuccessfulDrills { get; private set; }
 
-        private void Reset() => planet = GetComponent<Planet>();
+        private void Reset()
+        {
+            planet = GetComponent<Planet>();
+            sequence = GetComponent<DrillSequence>();
+        }
 
         private void Update()
         {
@@ -48,12 +55,17 @@ namespace Topiaire.Gameplay.DebugTools
         /// <summary>Fore depuis un point du monde et journalise le résultat.</summary>
         public DrillRefusal Drill(Vector2 worldPoint)
         {
-            LastResult = planet.TryDrill(worldPoint);
+            if (sequence != null && sequence.IsBusy) return LastResult;
+            if (sequence != null)
+            {
+                sequence.Drill(worldPoint);
+                LastResult = sequence.LastRefusal;
+            }
+            else LastResult = planet.TryDrill(worldPoint);
             if (LastResult == DrillRefusal.None)
             {
                 SuccessfulDrills++;
-                UnityEngine.Debug.Log("[DebugDriller] Forage réussi : " + planet.Shape.Contour.Count + " sommets, aire " +
-                                      Predicates.SignedArea(planet.Shape.Contour).ToString("F3"), this);
+                UnityEngine.Debug.Log("[DebugDriller] Forage accepté.", this);
             }
             else
             {
@@ -73,6 +85,23 @@ namespace Topiaire.Gameplay.DebugTools
             Vector2d local = a + (b - a) * (0.2 + 0.6 * _rng.NextDouble());
             Vector3 world = planet.transform.TransformPoint(PlanetMeshBuilder.ToVector2(local));
             Drill(world);
+        }
+
+        [ContextMenu("Rejouer le dernier forage")]
+        public void ReplayLastDrill()
+        {
+            DrillPlan last = planet != null ? planet.LastDrill : null;
+            if (last == null || (sequence != null && sequence.IsBusy))
+            {
+                UnityEngine.Debug.Log("[DebugDriller] Aucun forage à rejouer.", this);
+                return;
+            }
+            UnityEngine.Debug.Log("[DebugDriller] Rejoue : " + Planet.Describe(last), this);
+            planet.Restore(last);
+            DrillPlan again = planet.PlanDrill(last.Entry, last.Direction, last.Width);
+            if (sequence != null) sequence.Run(again);
+            else if (again.IsAccepted) planet.ApplyDrill(again);
+            LastResult = again.Refusal;
         }
 
         [ContextMenu("Recharger la forme du niveau")]

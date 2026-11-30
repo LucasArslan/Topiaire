@@ -50,6 +50,10 @@ namespace Topiaire.Gameplay.Config
         public List<EnemyDefinition> enemies = new List<EnemyDefinition>();
         public List<EdgeAnchor> gems = new List<EdgeAnchor>();
 
+        [Header("Enchaînement")]
+        [Tooltip("Niveau proposé après la victoire (Entrée). Vide : dernier niveau.")]
+        public LevelData nextLevel;
+
         [Header("Étoiles (CdC §2)")]
         [Tooltip("3e étoile : réussir en au plus N forages (0 = critère non utilisé).")]
         [Min(0)] public int starMaxDrills;
@@ -112,7 +116,7 @@ namespace Topiaire.Gameplay.Config
         [Min(0f)] public float endArcLength;
     }
 
-    public enum EnemyKind { SlowCrab, Patroller }
+    public enum EnemyKind { SlowCrab, Patroller, Burrower }
 
     [Serializable]
     public sealed class EnemyDefinition

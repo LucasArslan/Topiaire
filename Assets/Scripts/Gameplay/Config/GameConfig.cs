@@ -21,6 +21,21 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Durée du glissement des deux morceaux en phase Closing (s). CdC §5.6.")]
         [Min(0.01f)] public float closingDuration = 0.25f;
 
+        [Tooltip("Durée de la plongée du robot dans la galerie (s), en attendant le robot (J4). Absente du CdC, voir DECISIONS.md.")]
+        [Min(0f)] public float drillingDuration = 0.3f;
+
+        [Tooltip("Durée de l'explosion de la galerie, morceaux immobiles (s). Absente du CdC, voir DECISIONS.md.")]
+        [Min(0f)] public float splittingDuration = 0.15f;
+
+        [Tooltip("Un morceau plus petit est un éclat, éjecté et détruit (unités²). CdC §5.5, forage rasant ; valeur absente du CdC.")]
+        [Min(0f)] public float splinterArea = 0.05f;
+
+        [Tooltip("Amplitude de la secousse caméra à l'impact (unités). CdC §5.6 ; valeur absente du CdC.")]
+        [Min(0f)] public float impactShakeAmplitude = 0.12f;
+
+        [Tooltip("Durée de la secousse caméra à l'impact (s). Valeur absente du CdC.")]
+        [Min(0f)] public float impactShakeDuration = 0.15f;
+
         [Header("Noyau")]
         [Tooltip("Marge de sécurité autour du noyau (unités). CdC §3.2.")]
         [Min(0f)] public float coreMargin = 0.6f;
@@ -42,6 +57,18 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Profondeur des parois extrudées h (unités). Absente du CdC, voir DECISIONS.md.")]
         [Min(0.01f)] public float wallDepth = 1f;
 
+        [Tooltip("Bord arrondi de la planète (unités), purement visuel : 0 = parois droites. Absent du CdC, voir DECISIONS.md.")]
+        [Min(0f)] public float bevelWidth = 0.22f;
+
+        [Tooltip("Segments du bord arrondi.")]
+        [Range(1, 8)] public int bevelSegments = 4;
+
+        [Tooltip("Ombre de bord vers l'intérieur de la face (unités), effet bombé. 0 = aucune. Visuel, absent du CdC.")]
+        [Min(0f)] public float edgeShadeWidth = 0.7f;
+
+        [Tooltip("Opacité de l'ombre de bord au contour.")]
+        [Range(0f, 1f)] public float edgeShadeAlpha = 0.6f;
+
         [Tooltip("Échelle des UV : uv = (position + uvOffset) × échelle. Absente du CdC, voir DECISIONS.md.")]
         [Min(0.001f)] public float textureScale = 0.5f;
 
@@ -50,6 +77,9 @@ namespace Topiaire.Gameplay.Config
 
         [Tooltip("Nombre de fragments au-delà duquel on consolide. CdC §5.4.")]
         [Min(1)] public int maxFragments = 150;
+
+        [Tooltip("Largeur de la ligne de cicatrice le long de la greffe (unités). CdC §5.4 ; valeur absente du CdC.")]
+        [Min(0f)] public float scarWidth = 0.05f;
 
         [Header("Vies")]
         [Tooltip("Vies par défaut, si le niveau n'en précise pas. CdC §2.")]

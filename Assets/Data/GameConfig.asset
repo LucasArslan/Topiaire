@@ -15,12 +15,21 @@ MonoBehaviour:
   walkSpeed: 3
   invulnerabilityDuration: 1.5
   closingDuration: 0.25
+  drillingDuration: 0.3
+  splittingDuration: 0.15
+  splinterArea: 0.05
+  impactShakeAmplitude: 0.12
+  impactShakeDuration: 0.15
   coreMargin: 0.6
   growthInterval: 8
   growthAnnounceDelay: 1
   budSize: 0.4
   diffuseGrowthDelta: 0.05
-  wallDepth: 1
+  wallDepth: 2.2
+  bevelWidth: 0.32
+  bevelSegments: 6
+  textureScale: 0.2
   minFragmentArea: 0.01
   maxFragments: 150
+  scarWidth: 0.05
   defaultLives: 3
