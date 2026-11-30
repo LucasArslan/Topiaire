@@ -11,6 +11,7 @@ namespace Topiaire.Gameplay
     public sealed class CameraParallaxRig : MonoBehaviour
     {
         [SerializeField] private PlayerController player;
+        [SerializeField] private DropshipIntro dropship;
         [SerializeField] private float maxYawDegrees = 5.2f;
         [SerializeField] private float maxPitchDegrees = 3.6f;
         [SerializeField] private float positionFollow = 0.22f;
@@ -19,6 +20,7 @@ namespace Topiaire.Gameplay
         private void Start()
         {
             if (player == null) player = FindAnyObjectByType<PlayerController>();
+            if (dropship == null) dropship = FindAnyObjectByType<DropshipIntro>();
         }
 
         private void LateUpdate()
@@ -31,6 +33,13 @@ namespace Topiaire.Gameplay
             {
                 float t = Time.unscaledTime * 0.55f;
                 targetRot = Quaternion.Euler(Mathf.Sin(t * 0.8f) * 2.6f, Mathf.Cos(t) * 4.2f, 0f);
+            }
+            else if (dropship != null && dropship.IsDelivering)
+            {
+                Vector3 sp = dropship.ShipWorldPosition;
+                Vector2 clamped = Vector2.ClampMagnitude(new Vector2(sp.x, sp.y) / 9f, 1f);
+                targetPos = new Vector3(clamped.x * positionFollow * 3.2f, clamped.y * positionFollow * 2.4f, 0f);
+                targetRot = Quaternion.Euler(-clamped.y * maxPitchDegrees, clamped.x * maxYawDegrees, 0f);
             }
             else if (player != null)
             {

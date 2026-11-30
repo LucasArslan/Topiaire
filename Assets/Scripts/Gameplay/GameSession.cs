@@ -37,7 +37,8 @@ namespace Topiaire.Gameplay
         public Outcome State { get; private set; } = Outcome.Playing;
         public bool IsPaused { get; private set; }
         public bool IsInMenu { get; private set; }
-        public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu;
+        public bool IsIntroPlaying { get; private set; }
+        public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu && !IsIntroPlaying;
         public float Score { get; private set; }
         public int Drills => _drills;
         public float Elapsed => _elapsed;
@@ -101,6 +102,14 @@ namespace Topiaire.Gameplay
             IsPaused = false;
             Time.timeScale = 1f;
             _invulnerableUntil = Time.time + 2f;
+            DropshipIntro intro = FindAnyObjectByType<DropshipIntro>();
+            if (intro != null) intro.Begin();
+        }
+
+        public void SetIntroPlaying(bool active)
+        {
+            IsIntroPlaying = active;
+            if (!active) _invulnerableUntil = Time.time + 2f;
         }
 
         public void OpenMenuOverlay()
@@ -238,7 +247,7 @@ namespace Topiaire.Gameplay
 
         public void TogglePause()
         {
-            if (State != Outcome.Playing || IsInMenu) return;
+            if (State != Outcome.Playing || IsInMenu || IsIntroPlaying) return;
             IsPaused = !IsPaused;
             Time.timeScale = IsPaused ? 0f : 1f;
         }

@@ -483,6 +483,56 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 233480815}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &248077383
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 248077385}
+  - component: {fileID: 248077384}
+  m_Layer: 0
+  m_Name: DropshipIntro
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &248077384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248077383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a528c4ae0dd80e845a30b87c4e9006b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.DropshipIntro
+  planet: {fileID: 1928983052}
+  player: {fileID: 1202039541}
+  cameraShake: {fileID: 1938468184}
+  swoopDuration: 0.68
+  dropDuration: 0.57
+  departDuration: 0.7
+--- !u!4 &248077385
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248077383}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &265987639
 GameObject:
   m_ObjectHideFlags: 0
@@ -603,6 +653,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.CameraParallaxRig
   player: {fileID: 1202039541}
+  dropship: {fileID: 248077384}
   maxYawDegrees: 5.2
   maxPitchDegrees: 3.6
   positionFollow: 0.22
@@ -3705,3 +3756,4 @@ SceneRoots:
   - {fileID: 1516627074}
   - {fileID: 1395723727}
   - {fileID: 275771817}
+  - {fileID: 248077385}
