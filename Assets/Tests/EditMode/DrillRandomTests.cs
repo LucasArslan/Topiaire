@@ -17,6 +17,15 @@ namespace Topiaire.Tests.EditMode
     {
         private readonly PlanetCutter _cutter = new PlanetCutter();
         private readonly PlanetMerger _merger = new PlanetMerger();
+        private DrillSettings _settings; // null : réglages par défaut, sans repli
+        private string _statsSuffix = "";
+
+        [TearDown]
+        public void ResetSettings()
+        {
+            _settings = null;
+            _statsSuffix = "";
+        }
 
         /// <summary>Statistiques d'une série de forages.</summary>
         private sealed class Stats
@@ -25,6 +34,8 @@ namespace Topiaire.Tests.EditMode
             public readonly Dictionary<DrillRefusal, int> Refusals = new Dictionary<DrillRefusal, int>();
             public double MaxRawRelativeError, MaxFinalRelativeError, SumFinalRelativeError;
             public int MaxVertices;
+            public int SimpleOverlaps, GeneralCuts, Notches, Rejoined, FallbackUses, Debris;
+            public readonly SortedDictionary<string, int> ComplexReasons = new SortedDictionary<string, int>();
 
             public void Refuse(DrillRefusal r)
             {
@@ -47,6 +58,10 @@ namespace Topiaire.Tests.EditMode
                 sb.AppendLine("écart d'aire final moyen               : " +
                               (Successes > 0 ? SumFinalRelativeError / Successes : 0).ToString("E2", CultureInfo.InvariantCulture));
                 sb.AppendLine("sommets max                            : " + MaxVertices);
+                if (GeneralCuts > 0 || Notches > 0)
+                    sb.AppendLine("GeneralCut : " + GeneralCuts + " ; entailles / éjections sans rassemblement : " + Notches +
+                                  " ; rassemblements : " + Rejoined + " ; repli Clipper2 : " + FallbackUses + " ; débris éjectés : " + Debris);
+                foreach (var kv in ComplexReasons) sb.AppendLine("  ComplexCase — " + kv.Key + " : " + kv.Value);
                 return sb.ToString();
             }
         }
@@ -110,21 +125,32 @@ namespace Topiaire.Tests.EditMode
         private Polygon DrillAndCheck(Polygon p, Vector2d entry, Vector2d direction, double w, Stats s)
         {
             s.Attempts++;
-            var cut = _cutter.Cut(p, entry, direction, w);
+            var cut = _cutter.Cut(p, entry, direction, w, _settings);
             if (!cut.IsSuccess)
             {
+                if (cut.Refusal == DrillRefusal.ComplexCase)
+                {
+                    string reason = _cutter.LastComplexReason ?? "?";
+                    s.ComplexReasons.TryGetValue(reason, out int count);
+                    s.ComplexReasons[reason] = count + 1;
+                }
                 s.Refuse(cut.Refusal);
                 return null;
             }
 
             Assert.That(cut.AreaA, Is.GreaterThan(0));
-            Assert.That(cut.AreaB, Is.GreaterThan(0));
+            if (cut.Kind == CutKind.Split) Assert.That(cut.AreaB, Is.GreaterThan(0));
             Assert.That(cut.DestroyedArea, Is.GreaterThan(0), "la galerie retire de la matière");
+            if (cut.FromGeneralCut) s.GeneralCuts++;
 
             var m = _merger.Merge(cut);
             if (!m.IsSuccess)
             {
-                if (m.Refusal == DrillRefusal.Overlap) LogFailure(p, entry, direction, w, m.Refusal);
+                if (m.Refusal == DrillRefusal.Overlap && !cut.FromGeneralCut)
+                {
+                    s.SimpleOverlaps++;
+                    LogFailure(p, entry, direction, w, m.Refusal);
+                }
                 s.Refuse(m.Refusal);
                 return null;
             }
@@ -137,6 +163,9 @@ namespace Topiaire.Tests.EditMode
             s.MaxFinalRelativeError = Math.Max(s.MaxFinalRelativeError, finalError);
             s.SumFinalRelativeError += finalError;
             s.MaxVertices = Math.Max(s.MaxVertices, m.Polygon.Count);
+            if (m.Rejoined) s.Rejoined++; else s.Notches++;
+            if (m.UsedFallback || cut.UsedFallback) s.FallbackUses++;
+            s.Debris += m.Ejected.Count;
             s.Successes++;
             return m.Polygon;
         }
@@ -221,7 +250,7 @@ namespace Topiaire.Tests.EditMode
                 longest = Math.Max(longest, length);
             }
             Assert.That(s.Count(DrillRefusal.AreaNotConserved), Is.Zero);
-            WriteStats("Chained10000", s.Format("10 000 forages enchaînés jusqu'au refus (graine 1)") +
+            WriteStats("Chained10000" + _statsSuffix, s.Format("10 000 forages enchaînés jusqu'au refus (graine 1)") +
                                         "chaînes : " + chains + ", plus longue : " + longest + " forages réussis\n");
         }
 
@@ -248,10 +277,30 @@ namespace Topiaire.Tests.EditMode
                 RandomEntry(rng, p, out var e, out var d);
                 DrillAndCheck(p, e, d, 0.1 + 0.4 * rng.NextDouble(), s);
             }
-            Assert.That(s.Count(DrillRefusal.Overlap), Is.Zero, "aucun chevauchement dans le cas simple");
+            Assert.That(s.SimpleOverlaps, Is.Zero, "aucun chevauchement dans le cas simple");
             Assert.That(s.Count(DrillRefusal.AreaNotConserved), Is.Zero);
-            WriteStats("PythonProtocol20000", s.Format("Protocole « prototype Python » reconstitué : 20 000 polygones convexes ou étoilés (graine 2026)") +
+            WriteStats("PythonProtocol20000" + _statsSuffix, s.Format("Protocole « prototype Python » reconstitué : 20 000 polygones convexes ou étoilés (graine 2026)") +
                                                "formes écartées avant forage (invalides après arrondi) : " + discarded + "\n");
+        }
+
+        // ---------- J3 : mêmes séries avec le repli Clipper2 (CdC §1.3, étape 3) ----------
+
+        [Test]
+        [Category("Long")]
+        public void J3_TenThousandChainedDrills_WithClipperFallback()
+        {
+            _settings = new DrillSettings { Fallback = new Topiaire.Core.Boolean.ClipperBooleanOps() };
+            _statsSuffix = "_Fallback";
+            TenThousandChainedDrills_UntilRefusal_NoInvariantViolated();
+        }
+
+        [Test]
+        [Category("Long")]
+        public void J3_PythonProtocol_WithClipperFallback()
+        {
+            _settings = new DrillSettings { Fallback = new Topiaire.Core.Boolean.ClipperBooleanOps() };
+            _statsSuffix = "_Fallback";
+            PythonProtocol_TwentyThousandConvexOrStarPolygons();
         }
 
         // ---------- Mesure de temps (indicative ; mesure officielle au Profiler en J3) ----------

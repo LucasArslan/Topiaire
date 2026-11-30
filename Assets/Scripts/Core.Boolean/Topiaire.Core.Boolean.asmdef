@@ -1,0 +1,14 @@
+{
+    "name": "Topiaire.Core.Boolean",
+    "rootNamespace": "Topiaire.Core.Boolean",
+    "references": ["Topiaire.Core"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["Clipper2Lib.dll"],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

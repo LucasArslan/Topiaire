@@ -77,14 +77,6 @@ namespace Topiaire.Tests.EditMode
         }
 
         [Test]
-        public void Cut_MoreThanTwoCrossingsIsAComplexCase()
-        {
-            // Le peigne : chaque droite de coupe traverse les 4 dents (8 intersections). Traité en J3 (GeneralCut).
-            var c = _cutter.Cut(new Polygon(TestShapes.Comb(4)), V(0, 2), V(1, 0), 0.5);
-            Assert.That(c.Refusal, Is.EqualTo(DrillRefusal.ComplexCase));
-        }
-
-        [Test]
         public void Cut_InvalidWidthIsAProgrammingError()
         {
             var sq = new Polygon(TestShapes.Square(4));
@@ -136,18 +128,6 @@ namespace Topiaire.Tests.EditMode
             Assert.That(m.IsSuccess, Is.True, m.Refusal.ToString());
             Assert.That(PolygonUtils.Validate(m.Polygon).IsValid, Is.True);
             Assert.That(m.Polygon.Count, Is.LessThanOrEqualTo(5));
-        }
-
-        [Test]
-        public void Merge_RefusedWhenThePiecesNoLongerTouch()
-        {
-            // Parallélogramme très incliné : les cordes [−0,6 ; 0,4] et [0,6 ; 1,6] ne se recouvrent pas.
-            var p = new Polygon(TestShapes.Poly(0, 0, 1, 0, 13, 4, 12, 4));
-            var c = _cutter.Cut(p, V(6, 2), V(1, 0), 0.4);
-            Assert.That(c.IsSuccess, Is.True, c.Refusal.ToString());
-            var m = _merger.Merge(c);
-            Assert.That(m.Refusal, Is.EqualTo(DrillRefusal.PiecesDisconnected));
-            Assert.That(m.Polygon, Is.Null);
         }
 
         [Test]

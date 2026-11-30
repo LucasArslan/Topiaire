@@ -56,7 +56,7 @@ namespace Topiaire.Tests.EditMode
 
         private sealed class OracleStats
         {
-            public int Drills, Compared;
+            public int Drills, Compared, GeneralCompared;
             public double MaxPieceAreaError, MaxXorOverBound, MaxXorRelative;
         }
 
@@ -75,6 +75,12 @@ namespace Topiaire.Tests.EditMode
             PathsD subject = One(ToPath(local));
             const double big = 1e4;
 
+            if (cut.FromGeneralCut || cut.Kind == CutKind.Notch)
+            {
+                CompareGeneral(cut, subject, local, w, big, st);
+                return true;
+            }
+
             PathsD a = Clipper.Intersect(subject, One(Rect(-big, -big, big, -w / 2)), FillRule.NonZero, Precision);
             PathsD b = Clipper.Intersect(subject, One(Rect(-big, w / 2, big, big)), FillRule.NonZero, Precision);
             Assert.That(a.Count, Is.EqualTo(1), "cas simple : A est d'un seul tenant");
@@ -86,6 +92,8 @@ namespace Topiaire.Tests.EditMode
             Assert.That(errA, Is.LessThan(pieceTolerance), "aire(A) maison vs Clipper2");
             Assert.That(errB, Is.LessThan(pieceTolerance), "aire(B) maison vs Clipper2");
             st.MaxPieceAreaError = Math.Max(st.MaxPieceAreaError, Math.Max(errA, errB));
+
+            if (!merged.Rejoined) return true; // morceaux déconnectés : le plus petit est éjecté, rien à unir
 
             PathsD union = Clipper.Union(Clipper.TranslatePaths(a, 0, w / 2), Clipper.TranslatePaths(b, 0, -w / 2),
                                          FillRule.NonZero, Precision);
@@ -99,6 +107,74 @@ namespace Topiaire.Tests.EditMode
             st.MaxXorOverBound = Math.Max(st.MaxXorOverBound, xor / bound);
             st.MaxXorRelative = Math.Max(st.MaxXorRelative, xor / Clipper.Area(union));
             return true;
+        }
+
+        /// <summary>
+        /// Oracle des cas complexes (GeneralCut, entailles, éjections) : Clipper2 calcule M* (composante de P ∩ bande
+        /// qui contient le milieu de la galerie), puis P − M*. Mêmes aires détruites, même nombre de morceaux, mêmes
+        /// aires de morceaux (gardés + éjectés), triées.
+        /// </summary>
+        private static void CompareGeneral(CutResult cut, PathsD subject, List<Vector2d> local, double w, double big, OracleStats st)
+        {
+            st.GeneralCompared++;
+            PathsD band = Clipper.Intersect(subject, One(Rect(-big, -w / 2, big, w / 2)), FillRule.NonZero, Precision);
+            var mid = new Vector2d(cut.SExit / 2, 0);
+            PathD mStar = null;
+            foreach (PathD path in band)
+            {
+                var pts = new List<Vector2d>(path.Count);
+                foreach (PointD q in path) pts.Add(new Vector2d(q.x, q.y));
+                if (Predicates.PointInPolygon(mid, pts)) mStar = path;
+            }
+            Assert.That(mStar, Is.Not.Null, "Clipper2 trouve la galerie");
+
+            var ours = new List<double>();
+            if (cut.Kind == CutKind.Split) { ours.Add(cut.AreaA); ours.Add(cut.AreaB); }
+            else ours.Add(cut.AreaA);
+            double debris = 0;
+            foreach (Polygon d in cut.Debris)
+            {
+                double a = Predicates.SignedArea(d);
+                ours.Add(a);
+                debris += a;
+            }
+
+            double perimeter = Perimeter(local);
+            double tol = perimeter * 2e-5;
+            Assert.That(Math.Abs(Clipper.Area(mStar) - (cut.DestroyedArea - debris)), Is.LessThan(tol), "aire de la galerie M*");
+
+            // M* et P partagent des bords (le bord d'entrée, par exemple) : l'arrondi de Clipper2 à 1e-6 peut y laisser un
+            // pont d'épaisseur nulle qui relie deux morceaux. On dilate M* de 1e-5 avant la différence pour l'éviter ;
+            // les aires bougent alors d'au plus 1e-5 × longueur des cordes, couvert par la tolérance.
+            PathsD grown = Clipper.InflatePaths(One(mStar), 1e-5, JoinType.Miter, EndType.Polygon, 2, Precision);
+            PathsD rest = Clipper.Difference(subject, grown, FillRule.NonZero, Precision);
+            var theirs = new List<double>();
+            foreach (PathD path in rest)
+            {
+                double a = Clipper.Area(path);
+                if (a > 1e-9) theirs.Add(a);
+            }
+            ours.Sort();
+            theirs.Sort();
+            if (theirs.Count != ours.Count)
+            {
+                var inv = CultureInfo.InvariantCulture;
+                var sb = new StringBuilder();
+                sb.Append("w=").Append(w.ToString("R", inv)).Append(" sExit=").Append(cut.SExit.ToString("R", inv)).Append(" ours=");
+                foreach (double a in ours) sb.Append(a.ToString("R", inv)).Append(';');
+                sb.Append(" theirs=");
+                foreach (double a in theirs) sb.Append(a.ToString("R", inv)).Append(';');
+                sb.Append(" kind=").Append(cut.Kind).Append(" local=");
+                foreach (Vector2d v in local) sb.Append(v.X.ToString("R", inv)).Append(',').Append(v.Y.ToString("R", inv)).Append(' ');
+                Directory.CreateDirectory("Logs");
+                File.AppendAllText(Path.Combine("Logs", "OracleFailures.txt"), sb.AppendLine().ToString(), Encoding.UTF8);
+            }
+            Assert.That(theirs.Count, Is.EqualTo(ours.Count), "nombre de morceaux");
+            for (int i = 0; i < ours.Count; i++)
+            {
+                Assert.That(Math.Abs(ours[i] - theirs[i]), Is.LessThan(tol), "aire du morceau " + i);
+                st.MaxPieceAreaError = Math.Max(st.MaxPieceAreaError, Math.Abs(ours[i] - theirs[i]));
+            }
         }
 
         [Test]
@@ -138,6 +214,7 @@ namespace Topiaire.Tests.EditMode
                 .AppendLine("Oracle Clipper2 1.5.4 (tests uniquement), 5 000 formes convexes ou étoilées (graine 31)")
                 .AppendLine("forages tentés                       : " + st.Drills)
                 .AppendLine("forages comparés (réussis)           : " + st.Compared + " ; désaccords : 0")
+                .AppendLine("  dont cas complexes (GeneralCut, entailles, éjections) : " + st.GeneralCompared)
                 .AppendLine("écart max d'aire des morceaux A, B   : " + st.MaxPieceAreaError.ToString("E2", inv))
                 .AppendLine("XOR max / (périmètre × grille)       : " + st.MaxXorOverBound.ToString("F3", inv))
                 .AppendLine("XOR max / aire de la fusion          : " + st.MaxXorRelative.ToString("E2", inv))
