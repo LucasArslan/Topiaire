@@ -47,23 +47,36 @@ namespace Topiaire.Gameplay
             if (planet == null) planet = GetComponentInParent<Planet>();
             if (planet == null) return;
             planet.Drilled += OnDrilled;
+            planet.ContourGrew += OnContourGrew;
             if (!_attached) AttachHere();
         }
 
         private void OnDisable()
         {
-            if (planet != null) planet.Drilled -= OnDrilled;
+            if (planet != null)
+            {
+                planet.Drilled -= OnDrilled;
+                planet.ContourGrew -= OnContourGrew;
+            }
         }
 
         /// <summary>Ancre l'objet sur la planète, au point le plus proche de sa position actuelle.</summary>
         public void Attach(Planet target, Mode anchorMode)
         {
-            if (planet != null) planet.Drilled -= OnDrilled;
+            if (planet != null)
+            {
+                planet.Drilled -= OnDrilled;
+                planet.ContourGrew -= OnContourGrew;
+            }
             planet = target;
             mode = anchorMode;
             _attached = false;
             if (planet == null) return;
-            if (isActiveAndEnabled) planet.Drilled += OnDrilled;
+            if (isActiveAndEnabled)
+            {
+                planet.Drilled += OnDrilled;
+                planet.ContourGrew += OnContourGrew;
+            }
             AttachHere();
         }
 
@@ -115,6 +128,15 @@ namespace Topiaire.Gameplay
             _attached = false;
             Destroyed?.Invoke(this);
             gameObject.SetActive(false);
+        }
+
+        private void OnContourGrew(Polygon before, Polygon after)
+        {
+            if (!_attached || mode != Mode.OnContour) return;
+            Vector2d oldPoint = _edge.PointOn(before);
+            PolygonUtils.ClosestPointOnContour(after, oldPoint, out int edge, out double t);
+            _edge = new EdgeAnchor(edge, t);
+            Place();
         }
 
         /// <summary>Place l'objet depuis son ancre (repère de la planète vers le monde).</summary>

@@ -29,23 +29,26 @@ namespace Topiaire.Gameplay
         private DrillPlan _cachedPlan;
         private double _cachedArc = double.NaN;
         private Polygon _cachedContour;
+        private int _cachedVersion = -1;
 
         public bool IsJumping => _jumpTime >= 0f;
         public double StartArcLength => startArcLength;
         public bool IsDrilling => sequence != null && sequence.IsBusy;
 
-        /// <summary>Forage qui serait déclenché maintenant (aperçu), recalculé seulement si le robot a bougé.</summary>
+        /// <summary>Forage qui serait déclenché maintenant (aperçu), recalculé seulement si le robot ou l'état de la planète a changé.</summary>
         public DrillPlan CurrentPlan
         {
             get
             {
                 if (planet == null || planet.Shape == null || IsJumping) return null;
                 Polygon c = planet.Shape.Contour;
-                if (_cachedPlan != null && ReferenceEquals(c, _cachedContour) && _cachedArc == ArcLength) return _cachedPlan;
+                if (_cachedPlan != null && ReferenceEquals(c, _cachedContour) &&
+                    _cachedArc == ArcLength && _cachedVersion == planet.StateVersion) return _cachedPlan;
                 Vector2d e = ContourPath.PointAt(c, ArcLength, out int edge, out _);
                 _cachedPlan = planet.PlanDrill(e, PolygonUtils.InwardNormal(c, edge), planet.Level.drillWidth);
                 _cachedContour = c;
                 _cachedArc = ArcLength;
+                _cachedVersion = planet.StateVersion;
                 return _cachedPlan;
             }
         }
@@ -118,6 +121,11 @@ namespace Topiaire.Gameplay
                 if (p >= 1f) _jumpTime = -1f;
             }
             UpdateTransform();
+
+            if (!IsJumping && session != null && planet.IsInActiveHazard(ArcLength))
+            {
+                if (session.Damage()) Knockback(transform.position - transform.right * 0.2f);
+            }
 
             DrillPlan plan = CurrentPlan;
             if (preview != null)

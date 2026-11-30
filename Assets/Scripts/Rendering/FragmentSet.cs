@@ -185,6 +185,62 @@ namespace Topiaire.Rendering
             }
         }
 
+        /// <summary>
+        /// Applique une repousse (CdC §4.1) : la matière existante n'a pas translaté, ses fragments et leur
+        /// triangulation restent intacts ; chaque lobe ajouté (B \ P) devient un nouveau fragment, sauf dépassement
+        /// de <paramref name="maxCount"/> où l'on consolide.
+        /// </summary>
+        public void ApplyGrowth(IReadOnlyList<Polygon> addedLobes, Polygon newContour, double minArea, int maxCount)
+        {
+            _lastShifts.Clear();
+            if (_fragments.Count <= 1 && _scars.Count == 0)
+            {
+                Vector2d uv = _fragments.Count == 1 ? _fragments[0].UvOffset : Vector2d.Zero;
+                _fragments.Clear();
+                _fragments.Add(new Fragment(newContour, uv, Triangulate(newContour)));
+                return;
+            }
+            if (addedLobes == null || _fragments.Count + addedLobes.Count > maxCount)
+            {
+                LastConsolidationReason = "repousse";
+                var keep = new List<Fragment>(_fragments);
+                _fragments.Clear();
+                Consolidate(newContour, keep);
+                return;
+            }
+            foreach (Polygon lobe in addedLobes)
+            {
+                if (Predicates.SignedArea(lobe) < minArea) continue;
+                int[] tris = Triangulate(lobe);
+                if (tris == null)
+                {
+                    LastConsolidationReason = "repousse";
+                    var keep = new List<Fragment>(_fragments);
+                    _fragments.Clear();
+                    Consolidate(newContour, keep);
+                    return;
+                }
+                _fragments.Add(new Fragment(lobe, NearestOffset(lobe[0]), tris));
+            }
+        }
+
+        private Vector2d NearestOffset(Vector2d sample)
+        {
+            Vector2d bestOffset = Vector2d.Zero;
+            double bestDistSq = double.MaxValue;
+            foreach (Fragment f in _fragments)
+            {
+                Vector2d q = PolygonUtils.ClosestPointOnContour(f.Shape, sample, out _, out _);
+                double dSq = (q - sample).LengthSquared;
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    bestOffset = f.UvOffset;
+                }
+            }
+            return bestOffset;
+        }
+
         /// <summary>Un seul fragment : le contour, avec l'uvOffset du plus grand fragment (V1).</summary>
         private void Consolidate(Polygon contour, List<Fragment> candidates)
         {

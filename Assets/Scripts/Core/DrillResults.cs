@@ -30,6 +30,10 @@ namespace Topiaire.Core
         NothingLeft,
         /// <summary>La galerie passe à moins de la marge de sécurité du noyau (objectif Cœur, CdC §3.2).</summary>
         CoreTooClose,
+        /// <summary>L'entrée ou la sortie de la galerie tombe dans une zone mortelle Active (CdC §4.2).</summary>
+        ActiveHazardZone,
+        /// <summary>L'entrée ou la sortie de la galerie tombe dans une zone blindée (CdC §4.3).</summary>
+        ArmoredZone,
     }
 
     /// <summary>Forme du résultat d'une coupe réussie.</summary>

@@ -75,7 +75,30 @@ namespace Topiaire.Gameplay
             Lives = level != null ? level.lives : config.defaultLives;
             _invulnerableUntil = Time.time + 2f; // le temps de voir le niveau
             planet.Drilled += OnDrilled;
+            planet.ContourGrew += OnContourGrew;
             SpawnEnemies();
+            SpawnPlantFeatures();
+        }
+
+        private void OnContourGrew(Polygon before, Polygon after) => CheckObjectives();
+
+        private void SpawnPlantFeatures()
+        {
+            if (planet == null || planet.Shape == null || level == null) return;
+            for (int i = 0; i < level.growthSources.Count; i++)
+            {
+                GrowthSourceDefinition def = level.growthSources[i];
+                var go = new GameObject("GrowthSource_" + i);
+                go.transform.SetParent(planet.transform, false);
+                go.AddComponent<PlanetAnchor>();
+                var src = go.AddComponent<GrowthSource>();
+                src.Setup(planet, new Core.EdgeAnchor(def.anchor.edgeIndex, def.anchor.t), def.intervalOverride);
+            }
+            if (level.hazardZones.Count > 0 || level.armoredZones.Count > 0)
+            {
+                var hzGo = new GameObject("HazardZones");
+                hzGo.AddComponent<HazardZoneRenderer>().Attach(planet);
+            }
         }
 
         [Header("Modèles d'ennemis (désactivés dans la scène), instanciés pour chaque ennemi du niveau")]
@@ -144,6 +167,7 @@ namespace Topiaire.Gameplay
             if (Input.Keyboard("r")) Restart();
             if (IsPaused) return;
             _elapsed += Time.deltaTime;
+            if (planet != null) planet.SetHazardTime(_elapsed);
             if (level.timeLimit > 0 && _elapsed >= level.timeLimit) End(Outcome.Lost);
         }
 

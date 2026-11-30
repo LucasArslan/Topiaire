@@ -62,9 +62,28 @@ namespace Topiaire.Gameplay
         private readonly DrillSettings _settings = new DrillSettings();
         private PlanetCutter _cutter;
         private PlanetMerger _merger;
+        private PlanetGrower _grower;
+        private readonly List<HazardZoneTrack> _hazardZones = new List<HazardZoneTrack>();
+        private readonly List<ContourArcZone> _armoredZones = new List<ContourArcZone>();
+
+        /// <summary>État courant d'une zone mortelle portée par la planète (CdC §4.2).</summary>
+        public sealed class HazardZoneTrack
+        {
+            public HazardZoneCycle Cycle;
+            public ContourArcZone Arc;
+            public HazardState State;
+            public double PhaseProgress;
+            public bool Alive = true;
+        }
 
         /// <summary>Forme courante ; null tant qu'aucun contour valide n'a été chargé.</summary>
         public PlanetShape Shape { get; private set; }
+
+        /// <summary>Incrémenté quand le contour ou l'état d'une zone mortelle change (invalidation d'aperçu).</summary>
+        public int StateVersion { get; private set; }
+
+        public IReadOnlyList<HazardZoneTrack> HazardZones => _hazardZones;
+        public IReadOnlyList<ContourArcZone> ArmoredZones => _armoredZones;
 
         public GameConfig Config => config;
         public LevelData Level => level;
@@ -90,6 +109,9 @@ namespace Topiaire.Gameplay
 
         /// <summary>Après chaque forage appliqué : les objets ancrés se transfèrent sur le nouveau contour.</summary>
         public event Action<DrillPlan> Drilled;
+
+        /// <summary>Après chaque repousse appliquée : (ancien contour, nouveau contour).</summary>
+        public event Action<Polygon, Polygon> ContourGrew;
 
         private void OnEnable()
         {
@@ -138,7 +160,81 @@ namespace Topiaire.Gameplay
             CoreLost = false;
             Objectives = LevelObjectives.Build(level, config);
             LastDrill = null;
-            return TrySetContour(new Polygon(points));
+            if (!TrySetContour(new Polygon(points))) return false;
+            LoadZonesFromLevel();
+            return true;
+        }
+
+        private void LoadZonesFromLevel()
+        {
+            _hazardZones.Clear();
+            _armoredZones.Clear();
+            if (level == null || Shape == null) return;
+            double len = ContourPath.Length(Shape.Contour);
+            foreach (HazardZoneDefinition h in level.hazardZones)
+            {
+                var cycle = new HazardZoneCycle(h.dormantDuration, h.alertDuration, h.activeDuration, h.phaseOffset);
+                _hazardZones.Add(new HazardZoneTrack
+                {
+                    Cycle = cycle,
+                    Arc = new ContourArcZone(h.startArcLength, h.endArcLength, len),
+                    State = cycle.StateAt(0),
+                    PhaseProgress = cycle.PhaseProgressAt(0),
+                    Alive = true,
+                });
+            }
+            foreach (ArmoredZoneDefinition a in level.armoredZones)
+                _armoredZones.Add(new ContourArcZone(a.startArcLength, a.endArcLength, len));
+            StateVersion++;
+        }
+
+        /// <summary>Avance le cycle de toutes les zones mortelles au temps <paramref name="time"/> (s).</summary>
+        public void SetHazardTime(double time)
+        {
+            bool changed = false;
+            for (int i = 0; i < _hazardZones.Count; i++)
+            {
+                HazardZoneTrack z = _hazardZones[i];
+                if (!z.Alive) continue;
+                HazardState next = z.Cycle.StateAt(time);
+                if (next != z.State) { z.State = next; changed = true; }
+                z.PhaseProgress = z.Cycle.PhaseProgressAt(time);
+            }
+            if (changed) StateVersion++;
+        }
+
+        /// <summary>Vrai si l'abscisse <paramref name="arcLength"/> se trouve dans une zone mortelle actuellement Active.</summary>
+        public bool IsInActiveHazard(double arcLength)
+        {
+            for (int i = 0; i < _hazardZones.Count; i++)
+            {
+                HazardZoneTrack z = _hazardZones[i];
+                if (z.Alive && z.State == HazardState.Active && z.Arc.ContainsArc(arcLength)) return true;
+            }
+            return false;
+        }
+
+        private bool HitsBlockedZone(Polygon contour, Vector2d point, out DrillRefusal refusal)
+        {
+            for (int i = 0; i < _armoredZones.Count; i++)
+            {
+                if (_armoredZones[i].ContainsContourPoint(contour, point))
+                {
+                    refusal = DrillRefusal.ArmoredZone;
+                    return true;
+                }
+            }
+            for (int i = 0; i < _hazardZones.Count; i++)
+            {
+                HazardZoneTrack z = _hazardZones[i];
+                if (z.Alive && z.State == HazardState.Active && z.Arc.ContainsContourPoint(contour, point))
+                {
+                    refusal = DrillRefusal.ActiveHazardZone;
+                    return true;
+                }
+            }
+            refusal = DrillRefusal.None;
+            return false;
         }
 
         /// <summary>
@@ -206,8 +302,13 @@ namespace Topiaire.Gameplay
                 };
                 using (CutMarker.Auto()) plan.Cut = _cutter.Cut(plan.Before, entry, direction, width, _settings);
                 plan.Refusal = plan.Cut.Refusal;
+                if (HitsBlockedZone(plan.Before, entry, out DrillRefusal entryZoneRefusal))
+                    plan.Refusal = entryZoneRefusal;
+                else if (plan.Cut.SExit > 0 && HitsBlockedZone(plan.Before, plan.Cut.Exit, out DrillRefusal exitZoneRefusal))
+                    plan.Refusal = exitZoneRefusal;
+
                 CoreObjective coreRule = Objectives?.Core;
-                if (plan.Cut.IsSuccess && CorePoint.HasValue && coreRule != null &&
+                if (plan.Refusal == DrillRefusal.None && plan.Cut.IsSuccess && CorePoint.HasValue && coreRule != null &&
                     !coreRule.GalleryClearsCore(entry, direction, width, plan.Cut.SExit, CorePoint.Value))
                     plan.Refusal = DrillRefusal.CoreTooClose;
                 if (plan.Refusal == DrillRefusal.None)
@@ -244,10 +345,53 @@ namespace Topiaire.Gameplay
                         CoreLost = true;
                     }
                 }
+                TransferZonesAfterDrill(plan.Before, plan.Cut, plan.Merge, next);
+                StateVersion++;
                 Rebuild();
             }
             LastDrill = plan;
             Drilled?.Invoke(plan);
+            return true;
+        }
+
+        private void TransferZonesAfterDrill(Polygon before, CutResult cut, MergeResult merge, Polygon after)
+        {
+            for (int i = 0; i < _hazardZones.Count; i++)
+            {
+                HazardZoneTrack z = _hazardZones[i];
+                if (!z.Alive) continue;
+                if (z.Arc.TransferAfterDrill(before, cut, merge, after, out ContourArcZone moved)) z.Arc = moved;
+                else z.Alive = false;
+            }
+            for (int i = _armoredZones.Count - 1; i >= 0; i--)
+            {
+                if (_armoredZones[i].TransferAfterDrill(before, cut, merge, after, out ContourArcZone moved))
+                    _armoredZones[i] = moved;
+                else _armoredZones.RemoveAt(i);
+            }
+        }
+
+        /// <summary>
+        /// Repousse d'un bourgeon en <paramref name="origin"/> selon <paramref name="outwardNormal"/> (CdC §4.1).
+        /// Renvoie false et conserve l'ancien contour si l'union échoue ou invalide un invariant.
+        /// </summary>
+        public bool TryGrowBud(Vector2d origin, Vector2d outwardNormal, double budSize)
+        {
+            if (Shape == null || config == null) return false;
+            _grower ??= new PlanetGrower();
+            Polygon before = Shape.Contour;
+            GrowResult r = _grower.GrowBud(before, origin, outwardNormal, budSize, BooleanOps);
+            if (!r.IsSuccess) return false;
+
+            Shape.Replace(r.Polygon);
+            _fragments.ApplyGrowth(r.AddedLobes, r.Polygon, config.minFragmentArea, config.maxFragments);
+            for (int i = 0; i < _hazardZones.Count; i++)
+                if (_hazardZones[i].Alive) _hazardZones[i].Arc = _hazardZones[i].Arc.TransferAfterGrowth(before, r.Polygon);
+            for (int i = 0; i < _armoredZones.Count; i++)
+                _armoredZones[i] = _armoredZones[i].TransferAfterGrowth(before, r.Polygon);
+            StateVersion++;
+            Rebuild();
+            ContourGrew?.Invoke(before, r.Polygon);
             return true;
         }
 

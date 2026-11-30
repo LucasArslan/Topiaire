@@ -26,21 +26,45 @@ namespace Topiaire.Gameplay
 
         protected virtual void OnEnable()
         {
-            if (planet != null) planet.Drilled += HandleDrilled;
+            if (planet != null)
+            {
+                planet.Drilled += HandleDrilled;
+                planet.ContourGrew += HandleContourGrew;
+            }
         }
 
         protected virtual void OnDisable()
         {
-            if (planet != null) planet.Drilled -= HandleDrilled;
+            if (planet != null)
+            {
+                planet.Drilled -= HandleDrilled;
+                planet.ContourGrew -= HandleContourGrew;
+            }
         }
 
         /// <summary>Pose le corps sur la planète, à l'abscisse donnée.</summary>
         public void Place(Planet target, double arcLength)
         {
-            if (isActiveAndEnabled && planet != null) planet.Drilled -= HandleDrilled;
+            if (isActiveAndEnabled && planet != null)
+            {
+                planet.Drilled -= HandleDrilled;
+                planet.ContourGrew -= HandleContourGrew;
+            }
             planet = target;
-            if (isActiveAndEnabled && planet != null) planet.Drilled += HandleDrilled;
+            if (isActiveAndEnabled && planet != null)
+            {
+                planet.Drilled += HandleDrilled;
+                planet.ContourGrew += HandleContourGrew;
+            }
             ArcLength = ContourPath.Wrap(arcLength, ContourLength);
+            UpdateTransform();
+        }
+
+        private void HandleContourGrew(Polygon before, Polygon after)
+        {
+            Vector2d oldPos = ContourPath.PointAt(before, ArcLength, out _, out _);
+            PolygonUtils.ClosestPointOnContour(after, oldPos, out int edge, out double t);
+            ArcLength = ContourPath.ArcLengthOf(after, edge, t);
             UpdateTransform();
         }
 
