@@ -1,0 +1,108 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="TopiaireUI.uss" />
+    <ui:VisualElement name="screen-root" class="screen-root" picking-mode="Ignore">
+
+        <!-- HUD en cours de partie -->
+        <ui:VisualElement name="hud-layer" class="hud-layer" picking-mode="Ignore">
+            <ui:VisualElement class="hud-top-row" picking-mode="Ignore">
+                <ui:VisualElement class="hud-card" picking-mode="Ignore">
+                    <ui:Label name="hud-level-title" text="Niveau 1-1 — Lune d'entraînement" class="hud-level-title" picking-mode="Ignore" />
+                    <ui:VisualElement class="hud-hearts-row" picking-mode="Ignore">
+                        <ui:Label name="hud-hearts" text="♥ ♥ ♥" class="hud-hearts" picking-mode="Ignore" />
+                        <ui:Label name="hud-invulnerable" text="INVULNÉRABLE" class="hud-badge hidden" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="hud-objective" text="Taillé : 0 % / 40 %" class="hud-objective-text" picking-mode="Ignore" />
+                    <ui:VisualElement class="hud-progress-track" picking-mode="Ignore">
+                        <ui:VisualElement name="hud-progress-fill" class="hud-progress-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="hud-card" picking-mode="Ignore">
+                    <ui:VisualElement class="hud-stat-row" picking-mode="Ignore">
+                        <ui:Label text="SCORE" class="hud-caption" picking-mode="Ignore" />
+                        <ui:Label name="hud-score" text="0" class="hud-value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="hud-stat-row" picking-mode="Ignore">
+                        <ui:Label text="FORAGES" class="hud-caption" picking-mode="Ignore" />
+                        <ui:Label name="hud-drills" text="0" class="hud-value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="hud-timer" text="Temps : 120 s" class="hud-timer hidden" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="hud-hint-bar" picking-mode="Ignore">
+                <ui:Label name="hud-hint" text="Q/D ou Stick : Marcher   •   Espace / A : Forer   •   Maj / LB : Saut-fusée   •   Échap / Start : Pause   •   R / Y : Recommencer" class="hud-hint-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
+
+        <!-- Écran Titre -->
+        <ui:VisualElement name="title-overlay" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-panel">
+                <ui:Label text="TOPIAIRE" class="display-title" />
+                <ui:Label text="Sculptez les planètes-buissons du cosmos" class="modal-subtitle" />
+                <ui:Label name="title-stars" text="★ 0 étoiles récoltées" class="hud-badge" />
+                <ui:VisualElement class="button-column">
+                    <ui:Button name="btn-title-play" text="Jouer" class="menu-btn menu-btn-primary" />
+                    <ui:Button name="btn-title-levels" text="Sélection du niveau" class="menu-btn" />
+                    <ui:Button name="btn-title-quit" text="Quitter" class="menu-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Sélection de niveau -->
+        <ui:VisualElement name="level-select-overlay" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-panel modal-panel-wide">
+                <ui:Label text="SÉLECTION DU NIVEAU" class="modal-heading" />
+                <ui:Label name="level-select-subtitle" text="Choisissez une planète-buisson à tailler" class="modal-subtitle" />
+                <ui:VisualElement name="level-grid" class="level-grid" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="btn-levels-back" text="Retour" class="menu-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Menu Pause -->
+        <ui:VisualElement name="pause-overlay" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-panel">
+                <ui:Label text="PAUSE" class="modal-heading" />
+                <ui:Label name="pause-level-label" text="Niveau 1-1" class="modal-subtitle" />
+                <ui:VisualElement class="button-column">
+                    <ui:Button name="btn-pause-resume" text="Reprendre" class="menu-btn menu-btn-primary" />
+                    <ui:Button name="btn-pause-restart" text="Recommencer" class="menu-btn" />
+                    <ui:Button name="btn-pause-levels" text="Choisir un niveau" class="menu-btn" />
+                    <ui:Button name="btn-pause-title" text="Écran titre" class="menu-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Écran Victoire -->
+        <ui:VisualElement name="victory-overlay" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-panel">
+                <ui:Label text="BUISSON TAILLÉ !" class="modal-heading" />
+                <ui:Label name="victory-stars" text="★ ★ ★" class="stars-banner" />
+                <ui:Label name="victory-summary" text="Score : 450  •  Forages : 6" class="modal-subtitle" />
+                <ui:VisualElement class="button-column">
+                    <ui:Button name="btn-victory-next" text="Niveau suivant" class="menu-btn menu-btn-primary" />
+                    <ui:Button name="btn-victory-retry" text="Rejouer" class="menu-btn" />
+                    <ui:Button name="btn-victory-levels" text="Sélection du niveau" class="menu-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Écran Défaite -->
+        <ui:VisualElement name="defeat-overlay" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-panel">
+                <ui:Label text="PERDU…" class="modal-heading" />
+                <ui:Label name="defeat-reason" text="Plus de vies." class="modal-subtitle" />
+                <ui:VisualElement class="button-column">
+                    <ui:Button name="btn-defeat-retry" text="Recommencer" class="menu-btn menu-btn-primary" />
+                    <ui:Button name="btn-defeat-levels" text="Sélection du niveau" class="menu-btn" />
+                    <ui:Button name="btn-defeat-title" text="Écran titre" class="menu-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

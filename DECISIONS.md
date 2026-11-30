@@ -121,3 +121,15 @@ Le CdC ne donne pas ces valeurs. Valeurs de départ choisies, toutes réglables 
 - **CdC :** §3.1 (`PercentObjective`), §3.2 (`CoreObjective`, marge `coreMargin`), §0.2 (logique testable dans `Core`).
 - **Décision :** `LevelObjective`, `PercentObjective`, `CoreObjective`, `ObjectiveState` et `ObjectiveSet` sont dans `Topiaire.Core` (sans `UnityEngine`). `CoreObjective.GalleryClearsCore` calcule la distance exacte du noyau au rectangle de la galerie dans le repère de forage ; un forage qui entre dans `coreMargin` est refusé avec `DrillRefusal.CoreTooClose` avant la fusion. `LevelObjectives` traduit `LevelData` en `ObjectiveSet` au chargement du niveau.
 
+## 2026-11-30 — J5 : repousse `PlanetGrower` en C# pur dans `Topiaire.Core`
+
+- **CdC :** §4.1 (foyers de repousse, bourgeons), §12 (Clipper2 non encore validé pour les builds joueur).
+- **Décision :** `PlanetGrower` calcule en C# pur dans `Topiaire.Core` (sans Clipper2) le contour extérieur de `P ∪ B` ainsi que les lobes ajoutés `B \ P` (pour conserver intacts les fragments UV existants dans `FragmentSet.ApplyGrowth`), par parcours des intersections alternantes entre le contour et l'octogone du bourgeon, suivi de `Snap`, `Clean` et `Validate` (et repli optionnel `IPolygonBooleanOps` si fourni). Si un invariant échoue, la repousse est annulée et l'ancien contour est conservé.
+- **Validation :** 0 désaccord avec `ClipperBooleanOps` sur formes convexes, en peigne et étoilées ; 100 repousses enchaînées et alternance forage/repousse sans erreur (`PlanetGrowerTests`).
+
+## 2026-11-30 — J5 : sauvegarde JSON et UI Toolkit
+
+- **Sauvegarde :** enregistrée en JSON dans `Application.persistentDataPath/topiaire_save.json` (`SaveSystem` / `PlayerProgress`), stockant les identifiants de niveaux débloqués (`"1-1"` par défaut), les meilleures étoiles et le meilleur score par niveau.
+- **UI :** remplacement intégral de l'IMGUI provisoire de `GameSession` par **UI Toolkit** (`Assets/UI/TopiaireUI.uxml`, `TopiaireUI.uss`, `TopiaireTheme.tss`, `PanelSettings.asset`, `TopiaireUIController` dans `Topiaire.UI`), couvrant le HUD temps réel, les popups de combo et les 5 écrans (Titre, Sélection de niveau, Pause, Victoire, Défaite) navigables à la souris, au clavier et à la manette.
+
+

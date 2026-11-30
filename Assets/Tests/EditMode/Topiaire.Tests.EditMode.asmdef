@@ -1,7 +1,7 @@
 {
     "name": "Topiaire.Tests.EditMode",
     "rootNamespace": "Topiaire.Tests.EditMode",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Topiaire.Core", "Topiaire.Core.Boolean", "Topiaire.Rendering", "Topiaire.Gameplay", "Unity.InputSystem"],
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "Topiaire.Core", "Topiaire.Core.Boolean", "Topiaire.Rendering", "Topiaire.Gameplay", "Topiaire.UI", "Unity.InputSystem"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

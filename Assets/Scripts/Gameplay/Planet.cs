@@ -57,6 +57,7 @@ namespace Topiaire.Gameplay
 
         private PlanetMeshBuilder _builder;
         private Mesh _mesh;
+        private PolygonCollider2D _collider;
         private readonly List<Vector2> _colliderPath = new List<Vector2>(512);
         private readonly FragmentSet _fragments = new FragmentSet();
         private readonly DrillSettings _settings = new DrillSettings();
@@ -469,9 +470,9 @@ namespace Topiaire.Gameplay
             {
                 _colliderPath.Clear();
                 for (int i = 0; i < contour.Count; i++) _colliderPath.Add(PlanetMeshBuilder.ToVector2(contour[i]));
-                var col = GetComponent<PolygonCollider2D>();
-                col.pathCount = 1;
-                col.SetPath(0, _colliderPath);
+                _collider ??= GetComponent<PolygonCollider2D>();
+                _collider.pathCount = 1;
+                _collider.SetPath(0, _colliderPath);
             }
         }
 

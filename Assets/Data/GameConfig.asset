@@ -27,7 +27,7 @@ MonoBehaviour:
   diffuseGrowthDelta: 0.05
   wallDepth: 2.2
   bevelWidth: 0.32
-  bevelSegments: 6
+  bevelSegments: 4
   textureScale: 0.2
   minFragmentArea: 0.01
   maxFragments: 150

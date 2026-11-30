@@ -113,7 +113,8 @@ Dans l'ordre, chaque méthode avec ses tests d'abord :
 - `LevelLoader` avec le **niveau 1-1** entièrement défini dans un `LevelData`.
 - **Passage :** une partie complète est jouable, du début à la victoire ou à la défaite. **Premier playtest**, puisque le plaisir de jeu est le critère n°1.
 
-### J5 — Minimum du syllabus (CdC §4, §6, §8)
+### J5 — Minimum du syllabus (CdC §4, §6, §8) — ✅ terminé le 30/11/2026
+> **Fait le 2026-11-30.** `PlanetGrower` maison dans `Core` (sans Clipper2, 100 repousses enchaînées + oracle Clipper2) et `GrowthSource` ; `HazardZoneCycle`, `ContourArcZone`, `HazardZoneRenderer` et refus entrée/sortie en zone Active ; sauvegarde JSON dans `Application.persistentDataPath` (`SaveSystem`) ; bindings manette complets ; niveaux `1-1` à `2-3` chaînés en `LevelData` ; HUD et menus complets (Titre, Sélection de niveau, Pause, Victoire, Défaite) en **UI Toolkit**.
 - `GrowthSource` et `PlanetGrower` (union Clipper2, Clean maison, revalidation, annulation si invalide, suspension pendant Splitting et Closing). Test : 100 repousses enchaînées.
 - `HazardZone` (Dormant → Alerte → Actif, déphasage), zones blindées.
 - Niveaux 1-2 à 2-3, menus (titre, sélection, pause, victoire, défaite), HUD, sauvegarde `PlayerPrefs`, étoiles, prise en charge de la manette.

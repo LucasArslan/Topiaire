@@ -54,14 +54,30 @@ namespace Topiaire.Rendering
     /// </summary>
     public sealed class FragmentSet
     {
-        private readonly List<Fragment> _fragments = new List<Fragment>(32);
-        private readonly List<Scar> _scars = new List<Scar>(32);
-        private readonly List<Vector2d> _lastShifts = new List<Vector2d>(32);
-        private readonly LineSplitter _splitter = new LineSplitter();
-        private readonly EarClippingTriangulator _triangulator = new EarClippingTriangulator();
-        private readonly List<Polygon> _below = new List<Polygon>(8), _notBelow = new List<Polygon>(8), _parts = new List<Polygon>(16);
-        private readonly List<Vector2d> _local = new List<Vector2d>(256), _moved = new List<Vector2d>(256);
-        private readonly List<int> _tri = new List<int>(256);
+        private readonly List<Fragment> _fragments = new List<Fragment>(16);
+        private readonly List<Scar> _scars = new List<Scar>(8);
+        private readonly List<Vector2d> _lastShifts = new List<Vector2d>(16);
+        private LineSplitter _splitter;
+        private EarClippingTriangulator _triangulator;
+        private List<Polygon> _below, _notBelow, _parts;
+        private List<Vector2d> _local, _moved;
+        private List<int> _tri;
+        private List<Fragment> _nextBuf;
+        private List<Vector2d> _shiftsBuf;
+
+        private void EnsureScratch()
+        {
+            _splitter ??= new LineSplitter();
+            _triangulator ??= new EarClippingTriangulator();
+            _below ??= new List<Polygon>(8);
+            _notBelow ??= new List<Polygon>(8);
+            _parts ??= new List<Polygon>(16);
+            _local ??= new List<Vector2d>(256);
+            _moved ??= new List<Vector2d>(256);
+            _tri ??= new List<int>(256);
+            _nextBuf ??= new List<Fragment>(32);
+            _shiftsBuf ??= new List<Vector2d>(32);
+        }
 
         public IReadOnlyList<Fragment> Fragments => _fragments;
         public IReadOnlyList<Scar> Scars => _scars;
@@ -119,9 +135,12 @@ namespace Topiaire.Rendering
         /// <summary>Applique un forage réussi. <paramref name="newContour"/> est le contour final (Merge).</summary>
         public void ApplyDrill(CutResult cut, MergeResult merge, Polygon newContour, double minArea, int maxCount)
         {
+            EnsureScratch();
             double h = cut.Width * 0.5;
-            var next = new List<Fragment>(_fragments.Count * 2 + 2);
-            var shifts = new List<Vector2d>(_fragments.Count * 2 + 2);
+            _nextBuf.Clear();
+            _shiftsBuf.Clear();
+            List<Fragment> next = _nextBuf;
+            List<Vector2d> shifts = _shiftsBuf;
             bool failed = false;
             foreach (Fragment f in _fragments)
             {
@@ -299,6 +318,8 @@ namespace Topiaire.Rendering
         /// <summary>Triangulation (ear clipping), ou null si elle échoue.</summary>
         private int[] Triangulate(IReadOnlyList<Vector2d> p)
         {
+            _triangulator ??= new EarClippingTriangulator();
+            _tri ??= new List<int>(256);
             if (!_triangulator.Triangulate(p, _tri) || _tri.Count < 3) return null;
             return _tri.ToArray();
         }

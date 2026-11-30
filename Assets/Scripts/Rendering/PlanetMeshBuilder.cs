@@ -112,6 +112,7 @@ namespace Topiaire.Rendering
             }
             if (_faceIndices.Count == 0) return false;
 
+            EnsureContourScratch(contour.Count, contour);
             AddWalls(contour, uvScale, wallDepth);
             AddScars(fragments.Scars, scarWidth);
             int shadeStart = _vertices.Count;
@@ -171,7 +172,7 @@ namespace Topiaire.Rendering
             for (int i = 0; i <= n; i++)
             {
                 int k = i % n;
-                Vector2 prev = EdgeNormal(contour, (k + n - 1) % n), next = EdgeNormal(contour, k);
+                Vector2 prev = _edgeNormals[(k + n - 1) % n], next = _edgeNormals[k];
                 Vector2 sum = prev + next;
                 Vector2 m = sum.sqrMagnitude > 1e-8f ? sum.normalized : next;
                 float miter = 1f / Mathf.Max(0.5f, Vector2.Dot(m, next));
@@ -209,26 +210,61 @@ namespace Topiaire.Rendering
         /// </summary>
         private sealed class EdgeGrid
         {
-            private readonly Dictionary<long, int> _heads = new Dictionary<long, int>(1024);
+            private const int BucketMask = 2047; // table de hachage plate 2048 entrées, zéro allocation
+            private readonly int[] _buckets;
+            private readonly List<int> _usedBuckets = new List<int>(1024);
+            private readonly List<long> _bucketKeys = new List<long>(2048);
+            private readonly List<int> _keyNext = new List<int>(2048);
+            private readonly List<int> _headEdge = new List<int>(2048);
             private readonly List<int> _next = new List<int>(2048);
             private readonly List<int> _edge = new List<int>(2048);
             private int[] _stamp = new int[0];
             private int _query;
-            private double _cell = 1;
+            private double _invCell = 1;
+
+            public EdgeGrid()
+            {
+                _buckets = new int[BucketMask + 1];
+                for (int i = 0; i < _buckets.Length; i++) _buckets[i] = -1;
+            }
 
             private static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;
-            private int Cell(double v) => (int)System.Math.Floor(v / _cell);
+            private static int Hash(long key) => (int)((key ^ (key >> 32)) * 2654435761L) & BucketMask;
+            private int Cell(double v) => (int)System.Math.Floor(v * _invCell);
+
+            private int GetOrAddCell(long key)
+            {
+                int b = Hash(key);
+                for (int c = _buckets[b]; c >= 0; c = _keyNext[c])
+                    if (_bucketKeys[c] == key) return c;
+                if (_buckets[b] < 0) _usedBuckets.Add(b);
+                int idx = _bucketKeys.Count;
+                _bucketKeys.Add(key);
+                _keyNext.Add(_buckets[b]);
+                _headEdge.Add(-1);
+                _buckets[b] = idx;
+                return idx;
+            }
+
+            private int FindCell(long key)
+            {
+                for (int c = _buckets[Hash(key)]; c >= 0; c = _keyNext[c])
+                    if (_bucketKeys[c] == key) return _headEdge[c];
+                return -1;
+            }
 
             public void Build(IReadOnlyList<Vector2d> c, double cellSize)
             {
-                _heads.Clear();
+                for (int i = 0; i < _usedBuckets.Count; i++) _buckets[_usedBuckets[i]] = -1;
+                _usedBuckets.Clear();
+                _bucketKeys.Clear();
+                _keyNext.Clear();
+                _headEdge.Clear();
                 _next.Clear();
                 _edge.Clear();
                 int n = c.Count;
-                _cell = cellSize > 1e-6 ? cellSize : 1;
+                _invCell = cellSize > 1e-6 ? 1.0 / cellSize : 1.0;
                 if (_stamp.Length < n) _stamp = new int[n * 2];
-                System.Array.Clear(_stamp, 0, _stamp.Length);
-                _query = 0;
                 for (int e = 0; e < n; e++)
                 {
                     Vector2d a = c[e], b = c[(e + 1) % n];
@@ -237,11 +273,10 @@ namespace Topiaire.Rendering
                     for (int x = x0; x <= x1; x++)
                     for (int y = y0; y <= y1; y++)
                     {
-                        long key = Key(x, y);
-                        int head = _heads.TryGetValue(key, out int h) ? h : -1;
-                        _heads[key] = _edge.Count;
+                        int cellIdx = GetOrAddCell(Key(x, y));
+                        _next.Add(_headEdge[cellIdx]);
+                        _headEdge[cellIdx] = _edge.Count;
                         _edge.Add(e);
-                        _next.Add(head);
                     }
                 }
             }
@@ -263,8 +298,7 @@ namespace Topiaire.Rendering
                 for (int x = x0; x <= x1; x++)
                 for (int y = y0; y <= y1; y++)
                 {
-                    if (!_heads.TryGetValue(Key(x, y), out int it)) continue;
-                    for (; it >= 0; it = _next[it])
+                    for (int it = FindCell(Key(x, y)); it >= 0; it = _next[it])
                     {
                         int e = _edge[it];
                         if (_stamp[e] == _query) continue;
@@ -383,23 +417,44 @@ namespace Topiaire.Rendering
         /// Anneau k (θ = k/K · π/2) : décalage b·sin θ, profondeur b·(1 − cos θ), normale m·sin θ − z·cos θ.
         /// UV : (abscisse curviligne, longueur parcourue sur le profil) × échelle.
         /// </summary>
+        private Vector2[] _edgeNormals = new Vector2[0];
+        private Vector2[] _miterDir = new Vector2[0];
+        private float[] _miterScale = new float[0];
+        private float[] _arcBuffer = new float[0];
+
+        private void EnsureContourScratch(int n, IReadOnlyList<Vector2d> contour)
+        {
+            if (_edgeNormals.Length < n)
+            {
+                int cap = Mathf.Max(n * 2, 512);
+                _edgeNormals = new Vector2[cap];
+                _miterDir = new Vector2[cap];
+                _miterScale = new float[cap];
+                _arcBuffer = new float[cap + 1];
+            }
+            _arcBuffer[0] = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector2d d = contour[(i + 1) % n] - contour[i];
+                double l = d.Length;
+                _edgeNormals[i] = l > 0 ? new Vector2((float)(d.Y / l), (float)(-d.X / l)) : Vector2.zero;
+                _arcBuffer[i + 1] = _arcBuffer[i] + (float)l;
+            }
+        }
+
         private void AddBeveledWalls(IReadOnlyList<Vector2d> contour, float uvScale, float depth)
         {
             int n = contour.Count;
             float b = BevelWidth;
             int segments = Mathf.Max(1, BevelSegments);
-            var m = new Vector2[n];
-            var miter = new float[n];
+            EnsureContourScratch(n, contour);
             for (int i = 0; i < n; i++)
             {
-                Vector2 prev = EdgeNormal(contour, (i + n - 1) % n), next = EdgeNormal(contour, i);
+                Vector2 prev = _edgeNormals[(i + n - 1) % n], next = _edgeNormals[i];
                 Vector2 sum = prev + next;
-                m[i] = sum.sqrMagnitude > 1e-8f ? sum.normalized : next;
-                miter[i] = 1f / Mathf.Max(0.35f, Vector2.Dot(m[i], next));
+                _miterDir[i] = sum.sqrMagnitude > 1e-8f ? sum.normalized : next;
+                _miterScale[i] = 1f / Mathf.Max(0.35f, Vector2.Dot(_miterDir[i], next));
             }
-
-            var arc = new float[n + 1];
-            for (int i = 0; i < n; i++) arc[i + 1] = arc[i] + (float)(contour[(i + 1) % n] - contour[i]).Length;
 
             _rimStart = _vertices.Count;
             int rings = segments + 2; // anneaux du quart de cercle + fond de paroi
@@ -427,14 +482,15 @@ namespace Topiaire.Rendering
                 for (int i = 0; i <= n; i++)
                 {
                     int k = i % n;
-                    Vector2 p = ToVector2(contour[k]) + m[k] * (offset * miter[k]);
+                    Vector2 mk = _miterDir[k];
+                    Vector2 p = ToVector2(contour[k]) + mk * (offset * _miterScale[k]);
                     _vertices.Add(new Vector3(p.x, p.y, z));
-                    _uvs.Add(new Vector2(arc[i] * uvScale, profile * uvScale));
-                    var nrm = new Vector3(m[k].x * normalPart.x, m[k].y * normalPart.x, -normalPart.y).normalized;
+                    _uvs.Add(new Vector2(_arcBuffer[i] * uvScale, profile * uvScale));
+                    var nrm = new Vector3(mk.x * normalPart.x, mk.y * normalPart.x, -normalPart.y).normalized;
                     _rimNormals.Add(nrm);
                     // Tangente = sens de l'abscisse curviligne (u) ; bitangente = descente le long du profil (v).
-                    var tan = new Vector3(-m[k].y, m[k].x, 0f);
-                    var down = new Vector3(m[k].x * normalPart.y, m[k].y * normalPart.y, normalPart.x);
+                    var tan = new Vector3(-mk.y, mk.x, 0f);
+                    var down = new Vector3(mk.x * normalPart.y, mk.y * normalPart.y, normalPart.x);
                     float w = Vector3.Dot(Vector3.Cross(nrm, tan), down) < 0f ? -1f : 1f;
                     _rimTangents.Add(new Vector4(tan.x, tan.y, 0f, w));
                 }
@@ -453,14 +509,6 @@ namespace Topiaire.Rendering
                     _wallIndices.Add(a1 + i);
                 }
             }
-        }
-
-        /// <summary>Normale sortante de l'arête i (contour anti-horaire).</summary>
-        private static Vector2 EdgeNormal(IReadOnlyList<Vector2d> c, int i)
-        {
-            Vector2d d = c[(i + 1) % c.Count] - c[i];
-            double l = d.Length;
-            return l > 0 ? new Vector2((float)(d.Y / l), (float)(-d.X / l)) : Vector2.zero;
         }
 
         private void AddWalls(IReadOnlyList<Vector2d> contour, float uvScale, float depth)

@@ -20,6 +20,7 @@ namespace Topiaire.Gameplay
         [SerializeField] private Planet planet;
         [SerializeField] private GameConfig config;
         [SerializeField] private LevelData level;
+        [SerializeField] private bool showTitleOnFirstBoot = true;
 
         private double _initialArea;
         private float _invulnerableUntil;
@@ -27,15 +28,27 @@ namespace Topiaire.Gameplay
         private int _drills;
         private int _swallowedThisDrill;
 
+        private static bool _bootedOnce;
+        private static bool _forceTitleNextLoad;
+
         public static GameSession Current { get; private set; }
 
         public int Lives { get; private set; }
         public Outcome State { get; private set; } = Outcome.Playing;
         public bool IsPaused { get; private set; }
-        public bool IsPlaying => State == Outcome.Playing && !IsPaused;
+        public bool IsInMenu { get; private set; }
+        public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu;
         public float Score { get; private set; }
         public int Drills => _drills;
+        public float Elapsed => _elapsed;
+        public float RemainingTime => level != null && level.timeLimit > 0 ? Mathf.Max(0f, level.timeLimit - _elapsed) : 0f;
         public bool IsInvulnerable => Time.time < _invulnerableUntil;
+        public Planet Planet => planet;
+
+        public string DefeatReason =>
+            planet != null && planet.CoreLost ? "Le noyau a été détruit."
+            : level != null && level.timeLimit > 0 && _elapsed >= level.timeLimit ? "Le temps est écoulé."
+            : "Plus de vies.";
 
         /// <summary>État lu par les objectifs (CdC §3) : aires initiale et courante, noyau.</summary>
         private ObjectiveState ObjectiveState =>
@@ -54,12 +67,63 @@ namespace Topiaire.Gameplay
 
         public event Action<int> LivesChanged;
         public event Action<Outcome> Ended;
+        public event Action<Vector3, string> ScorePopupSpawned;
 
         private void Awake()
         {
             Current = this;
             Time.timeScale = 1f;
             if (_pendingLevel != null) level = _pendingLevel;
+        }
+
+        /// <summary>Appelé par le contrôleur UI pour afficher l'écran titre au premier lancement.</summary>
+        public bool ShouldOpenTitleOnStart()
+        {
+            if (_forceTitleNextLoad)
+            {
+                _forceTitleNextLoad = false;
+                IsInMenu = true;
+                return true;
+            }
+            if (showTitleOnFirstBoot && !_bootedOnce && _pendingLevel == null)
+            {
+                _bootedOnce = true;
+                IsInMenu = true;
+                return true;
+            }
+            _bootedOnce = true;
+            return false;
+        }
+
+        public void StartPlay()
+        {
+            IsInMenu = false;
+            IsPaused = false;
+            Time.timeScale = 1f;
+            _invulnerableUntil = Time.time + 2f;
+        }
+
+        public void OpenMenuOverlay()
+        {
+            IsInMenu = true;
+            IsPaused = false;
+            Time.timeScale = 1f;
+        }
+
+        public void PlayLevel(LevelData target)
+        {
+            if (target == null) return;
+            _pendingLevel = target;
+            _bootedOnce = true;
+            _forceTitleNextLoad = false;
+            Restart();
+        }
+
+        public void ReturnToTitle()
+        {
+            _pendingLevel = null;
+            _forceTitleNextLoad = true;
+            Restart();
         }
 
         private void OnDestroy()
@@ -158,6 +222,7 @@ namespace Topiaire.Gameplay
 
         private void Update()
         {
+            if (IsInMenu) return;
             if (State != Outcome.Playing)
             {
                 if (Input.Keyboard("enter") && State == Outcome.Won && level.nextLevel != null) NextLevel();
@@ -173,7 +238,7 @@ namespace Topiaire.Gameplay
 
         public void TogglePause()
         {
-            if (State != Outcome.Playing) return;
+            if (State != Outcome.Playing || IsInMenu) return;
             IsPaused = !IsPaused;
             Time.timeScale = IsPaused ? 0f : 1f;
         }
@@ -195,21 +260,9 @@ namespace Topiaire.Gameplay
             _swallowedThisDrill++;
             int points = 50 * _swallowedThisDrill;
             Score += points;
-            _popups.Add(new Popup
-            {
-                World = where, Until = Time.time + 1.2f,
-                Text = "+" + points + (_swallowedThisDrill > 1 ? "  combo x" + _swallowedThisDrill : ""),
-            });
+            string text = "+" + points + (_swallowedThisDrill > 1 ? "  combo x" + _swallowedThisDrill : "");
+            ScorePopupSpawned?.Invoke(where, text);
         }
-
-        private struct Popup
-        {
-            public Vector3 World;
-            public float Until;
-            public string Text;
-        }
-
-        private readonly System.Collections.Generic.List<Popup> _popups = new System.Collections.Generic.List<Popup>();
 
         private void OnDrilled(DrillPlan plan)
         {
@@ -265,71 +318,6 @@ namespace Topiaire.Gameplay
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0
                 ? SceneManager.GetActiveScene().buildIndex : 0);
-        }
-
-        // ---------- HUD provisoire ----------
-
-        private GUIStyle _big, _small;
-
-        private void OnGUI()
-        {
-            _small ??= new GUIStyle(GUI.skin.label) { fontSize = 22, normal = { textColor = Color.white } };
-            _big ??= new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 48, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, normal = { textColor = Color.white },
-            };
-
-            string hearts = new string('♥', Mathf.Max(0, Lives));
-            GUI.Label(new Rect(20, 15, 600, 32), "Vies : " + hearts + (IsInvulnerable ? "  (invulnérable)" : ""), _small);
-            GUI.Label(new Rect(20, 45, 600, 32),
-                      "Taillé : " + DestroyedPercent.ToString("F0") + " % / " + TargetPercent.ToString("F0") + " %", _small);
-            GUI.Label(new Rect(20, 75, 600, 32), "Score : " + Score.ToString("F0") + "   Forages : " + _drills, _small);
-            if (level != null && level.timeLimit > 0)
-                GUI.Label(new Rect(20, 105, 600, 32), "Temps : " + Mathf.Max(0, level.timeLimit - _elapsed).ToString("F0") + " s", _small);
-            DrawPopups();
-            if (level != null)
-                GUI.Label(new Rect(20, level.timeLimit > 0 ? 135 : 105, 600, 32), "Niveau " + level.levelId + " — " + level.displayName, _small);
-            GUI.Label(new Rect(20, Screen.height - 40, 1200, 32),
-                      "Q/D ou flèches : marcher   Espace : forer   Maj : saut-fusée   Échap : pause   R : recommencer", _small);
-
-            var centre = new Rect(0, Screen.height * 0.35f, Screen.width, 80);
-            if (IsPaused) GUI.Label(centre, "PAUSE", _big);
-            else if (State == Outcome.Won)
-            {
-                GUI.Label(centre, "Buisson taillé ! " + new string('★', Stars) + new string('☆', 3 - Stars), _big);
-                GUI.Label(new Rect(0, Screen.height * 0.35f + 80, Screen.width, 40),
-                          "Score " + Score.ToString("F0") +
-                          (level.nextLevel != null ? " — Entrée : niveau suivant, R : rejouer" : " — R pour rejouer"),
-                          new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
-            }
-            else if (State == Outcome.Lost)
-            {
-                GUI.Label(centre, "Perdu…", _big);
-                GUI.Label(new Rect(0, Screen.height * 0.35f + 80, Screen.width, 40), "R pour recommencer",
-                          new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
-            }
-        }
-
-        private void DrawPopups()
-        {
-            Camera cam = Camera.main;
-            if (cam == null) return;
-            var style = new GUIStyle(_small)
-            {
-                alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.9f, 0.3f) },
-            };
-            for (int i = _popups.Count - 1; i >= 0; i--)
-            {
-                Popup p = _popups[i];
-                if (Time.time > p.Until)
-                {
-                    _popups.RemoveAt(i);
-                    continue;
-                }
-                Vector3 sp = cam.WorldToScreenPoint(p.World);
-                float rise = (1.2f - (p.Until - Time.time)) * 40f;
-                GUI.Label(new Rect(sp.x - 150, Screen.height - sp.y - 40 - rise, 300, 30), p.Text, style);
-            }
         }
 
         /// <summary>Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.</summary>
