@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4194cfef3ede447b0d8e33ca2c2b0f, type: 3}
+  m_Name: Level_2-2
+  m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.Config.LevelData
+  levelId: 2-2
+  displayName: "\xC9pines pulsantes"
+  initialContour:
+  - {x: 6.014, y: 0}
+  - {x: 6.115, y: 0.602}
+  - {x: 5.802, y: 1.154}
+  - {x: 5.245, y: 1.591}
+  - {x: 4.709, y: 1.95}
+  - {x: 4.342, y: 2.321}
+  - {x: 4.097, y: 2.738}
+  - {x: 3.83, y: 3.144}
+  - {x: 3.467, y: 3.467}
+  - {x: 3.065, y: 3.735}
+  - {x: 2.725, y: 4.078}
+  - {x: 2.462, y: 4.606}
+  - {x: 2.179, y: 5.26}
+  - {x: 1.762, y: 5.807}
+  - {x: 1.195, y: 6.008}
+  - {x: 0.572, y: 5.809}
+  - {x: 0, y: 5.393}
+  - {x: -0.494, y: 5.019}
+  - {x: -0.959, y: 4.82}
+  - {x: -1.433, y: 4.724}
+  - {x: -1.895, y: 4.575}
+  - {x: -2.303, y: 4.309}
+  - {x: -2.683, y: 4.016}
+  - {x: -3.14, y: 3.826}
+  - {x: -3.756, y: 3.756}
+  - {x: -4.472, y: 3.67}
+  - {x: -5.08, y: 3.395}
+  - {x: -5.372, y: 2.872}
+  - {x: -5.314, y: 2.201}
+  - {x: -5.08, y: 1.541}
+  - {x: -4.904, y: 0.975}
+  - {x: -4.888, y: 0.481}
+  - {x: -4.945, y: 0}
+  - {x: -4.921, y: -0.485}
+  - {x: -4.775, y: -0.95}
+  - {x: -4.626, y: -1.403}
+  - {x: -4.622, y: -1.915}
+  - {x: -4.767, y: -2.548}
+  - {x: -4.881, y: -3.262}
+  - {x: -4.744, y: -3.893}
+  - {x: -4.274, y: -4.274}
+  - {x: -3.593, y: -4.378}
+  - {x: -2.906, y: -4.349}
+  - {x: -2.341, y: -4.379}
+  - {x: -1.88, y: -4.54}
+  - {x: -1.437, y: -4.738}
+  - {x: -0.963, y: -4.839}
+  - {x: -0.476, y: -4.83}
+  - {x: -0, y: -4.848}
+  - {x: 0.497, y: -5.043}
+  - {x: 1.073, y: -5.396}
+  - {x: 1.726, y: -5.691}
+  - {x: 2.353, y: -5.68}
+  - {x: 2.821, y: -5.279}
+  - {x: 3.096, y: -4.633}
+  - {x: 3.273, y: -3.988}
+  - {x: 3.493, y: -3.493}
+  - {x: 3.803, y: -3.121}
+  - {x: 4.12, y: -2.753}
+  - {x: 4.339, y: -2.319}
+  - {x: 4.472, y: -1.852}
+  - {x: 4.662, y: -1.414}
+  - {x: 5.043, y: -1.003}
+  - {x: 5.571, y: -0.549}
+  drillWidth: 0.58
+  lives: 3
+  timeLimit: 0
+  objectives:
+  - type: 0
+    targetDestroyedPercent: 50
+    iouThreshold: 0.9
+    holdSeconds: 3
+  hasCore: 0
+  coreAnchor: {x: 0, y: 0}
+  corePolygon: []
+  silhouette: []
+  growthSources:
+  - anchor:
+      edgeIndex: 36
+      t: 0.5
+    intervalOverride: 8
+  diffuseGrowth: 0
+  hazardZones:
+  - startArcLength: 15.5
+    endArcLength: 19
+    dormantDuration: 2.2
+    alertDuration: 0.9
+    activeDuration: 1.5
+    phaseOffset: 0
+  - startArcLength: 25
+    endArcLength: 28.5
+    dormantDuration: 2.2
+    alertDuration: 0.9
+    activeDuration: 1.5
+    phaseOffset: 2.3
+  armoredZones: []
+  enemies:
+  - kind: 1
+    anchor:
+      edgeIndex: 28
+      t: 0.5
+    underground: 0
+    speed: 2.2
+  - kind: 0
+    anchor:
+      edgeIndex: 48
+      t: 0.5
+    underground: 0
+    speed: 1
+  gems: []
+  nextLevel: {fileID: 11400000, guid: 02a3fc0524730bc47ab59d352b0980ee, type: 2}
+  starMaxDrills: 10
+  starTargetTime: 0

@@ -129,6 +129,6 @@ MonoBehaviour:
     underground: 0
     speed: 2.4
   gems: []
-  nextLevel: {fileID: 0}
+  nextLevel: {fileID: 11400000, guid: e6b5e909b5ad24342a1aec3b6a8849f6, type: 2}
   starMaxDrills: 10
   starTargetTime: 0

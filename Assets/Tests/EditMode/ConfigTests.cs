@@ -57,5 +57,38 @@ namespace Topiaire.Tests.EditMode
                 Assert.That(action.bindings.Count, Is.GreaterThan(0), name + " n'a aucune touche.");
             }
         }
+
+        [Test]
+        public void Levels_1_1_To_2_3_ExistAreValidAndChained()
+        {
+            string[] ids = { "1-1", "1-2", "1-3", "2-1", "2-2", "2-3" };
+            var loaded = new LevelData[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string path = $"Assets/Data/Levels/Level_{ids[i]}.asset";
+                loaded[i] = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>(path);
+                Assert.That(loaded[i], Is.Not.Null, "Asset manquant : " + path);
+                Assert.That(loaded[i].levelId, Is.EqualTo(ids[i]));
+
+                var pts = new System.Collections.Generic.List<Topiaire.Core.Vector2d>(loaded[i].initialContour.Count);
+                foreach (Vector2 v in loaded[i].initialContour)
+                    pts.Add(Topiaire.Core.PolygonUtils.Snap(new Topiaire.Core.Vector2d(v.x, v.y)));
+                var poly = new Topiaire.Core.Polygon(pts);
+                Assert.That(Topiaire.Core.PolygonUtils.Validate(poly).IsValid, Is.True, "Contour invalide : " + ids[i]);
+
+                if (loaded[i].hasCore)
+                {
+                    var core = new Topiaire.Core.Vector2d(loaded[i].coreAnchor.x, loaded[i].coreAnchor.y);
+                    Assert.That(Topiaire.Core.Predicates.PointInPolygon(core, poly), Is.True, "Noyau hors contour : " + ids[i]);
+                }
+                foreach (EnemyDefinition e in loaded[i].enemies)
+                    Assert.That(e.anchor.edgeIndex, Is.LessThan(poly.Count), "Ancre ennemi hors bornes : " + ids[i]);
+                foreach (GrowthSourceDefinition g in loaded[i].growthSources)
+                    Assert.That(g.anchor.edgeIndex, Is.LessThan(poly.Count), "Ancre bourgeon hors bornes : " + ids[i]);
+            }
+
+            for (int i = 0; i + 1 < loaded.Length; i++)
+                Assert.That(loaded[i].nextLevel, Is.SameAs(loaded[i + 1]), "Chaînage rompu après " + ids[i]);
+        }
     }
 }

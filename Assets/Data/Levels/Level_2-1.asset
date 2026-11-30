@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4194cfef3ede447b0d8e33ca2c2b0f, type: 3}
+  m_Name: Level_2-1
+  m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.Config.LevelData
+  levelId: 2-1
+  displayName: Bourgeons vivaces
+  initialContour:
+  - {x: 5.619, y: 0}
+  - {x: 5.733, y: 0.603}
+  - {x: 5.48, y: 1.165}
+  - {x: 5.042, y: 1.638}
+  - {x: 4.645, y: 2.068}
+  - {x: 4.37, y: 2.523}
+  - {x: 4.119, y: 2.993}
+  - {x: 3.743, y: 3.37}
+  - {x: 3.2, y: 3.554}
+  - {x: 2.601, y: 3.58}
+  - {x: 2.097, y: 3.632}
+  - {x: 1.739, y: 3.905}
+  - {x: 1.439, y: 4.429}
+  - {x: 1.067, y: 5.02}
+  - {x: 0.57, y: 5.42}
+  - {x: 0, y: 5.496}
+  - {x: -0.561, y: 5.334}
+  - {x: -1.092, y: 5.14}
+  - {x: -1.636, y: 5.034}
+  - {x: -2.206, y: 4.954}
+  - {x: -2.726, y: 4.721}
+  - {x: -3.074, y: 4.231}
+  - {x: -3.207, y: 3.562}
+  - {x: -3.239, y: 2.916}
+  - {x: -3.373, y: 2.45}
+  - {x: -3.739, y: 2.159}
+  - {x: -4.272, y: 1.902}
+  - {x: -4.76, y: 1.547}
+  - {x: -5.028, y: 1.069}
+  - {x: -5.083, y: 0.534}
+  - {x: -5.09, y: 0}
+  - {x: -5.196, y: -0.546}
+  - {x: -5.377, y: -1.143}
+  - {x: -5.438, y: -1.767}
+  - {x: -5.188, y: -2.31}
+  - {x: -4.614, y: -2.664}
+  - {x: -3.907, y: -2.839}
+  - {x: -3.304, y: -2.975}
+  - {x: -2.911, y: -3.233}
+  - {x: -2.649, y: -3.647}
+  - {x: -2.362, y: -4.09}
+  - {x: -1.958, y: -4.398}
+  - {x: -1.472, y: -4.529}
+  - {x: -0.981, y: -4.613}
+  - {x: -0.508, y: -4.829}
+  - {x: -0, y: -5.213}
+  - {x: 0.588, y: -5.595}
+  - {x: 1.215, y: -5.717}
+  - {x: 1.769, y: -5.445}
+  - {x: 2.172, y: -4.878}
+  - {x: 2.461, y: -4.263}
+  - {x: 2.757, y: -3.795}
+  - {x: 3.137, y: -3.484}
+  - {x: 3.548, y: -3.194}
+  - {x: 3.854, y: -2.8}
+  - {x: 3.983, y: -2.3}
+  - {x: 4.032, y: -1.795}
+  - {x: 4.198, y: -1.364}
+  - {x: 4.606, y: -0.979}
+  - {x: 5.165, y: -0.543}
+  drillWidth: 0.6
+  lives: 3
+  timeLimit: 0
+  objectives:
+  - type: 0
+    targetDestroyedPercent: 48
+    iouThreshold: 0.9
+    holdSeconds: 3
+  hasCore: 0
+  coreAnchor: {x: 0, y: 0}
+  corePolygon: []
+  silhouette: []
+  growthSources:
+  - anchor:
+      edgeIndex: 24
+      t: 0.5
+    intervalOverride: 7.5
+  - anchor:
+      edgeIndex: 44
+      t: 0.5
+    intervalOverride: 8.5
+  diffuseGrowth: 0
+  hazardZones: []
+  armoredZones: []
+  enemies:
+  - kind: 0
+    anchor:
+      edgeIndex: 30
+      t: 0.5
+    underground: 0
+    speed: 1
+  - kind: 2
+    anchor:
+      edgeIndex: 50
+      t: 0.5
+    underground: 1
+    speed: 0.8
+  gems: []
+  nextLevel: {fileID: 11400000, guid: 7fd0fe8c6edef8e49accfaae8c298dae, type: 2}
+  starMaxDrills: 10
+  starTargetTime: 0
