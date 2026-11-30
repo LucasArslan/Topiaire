@@ -31,7 +31,7 @@
             </ui:VisualElement>
 
             <ui:VisualElement class="hud-hint-bar" picking-mode="Ignore">
-                <ui:Label name="hud-hint" text="Q/D ou Stick : Marcher   •   Espace / A : Forer   •   Maj / LB : Saut-fusée   •   Échap / Start : Pause   •   R / Y : Recommencer" class="hud-hint-text" picking-mode="Ignore" />
+                <ui:Label name="hud-hint" text="Q/D ou Flèches : Marcher   •   Espace : Forer   •   Maj : Saut-fusée   •   Échap : Pause   •   R : Recommencer" class="hud-hint-text" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
 

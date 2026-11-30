@@ -1,17 +1,31 @@
 :root {
-    --bg-backdrop: rgba(8, 15, 12, 0.78);
-    --bg-panel: rgba(16, 30, 23, 0.92);
-    --bg-card: rgba(24, 45, 34, 0.94);
-    --bg-card-hover: rgba(36, 66, 49, 0.98);
-    --bg-card-locked: rgba(18, 24, 21, 0.72);
-    --border-gold: rgb(232, 185, 49);
-    --border-subtle: rgba(125, 175, 138, 0.35);
-    --accent-green: rgb(91, 214, 110);
-    --accent-gold: rgb(245, 200, 66);
-    --accent-danger: rgb(238, 75, 75);
-    --text-primary: rgb(244, 248, 242);
-    --text-secondary: rgb(178, 201, 184);
-    --text-muted: rgb(118, 142, 125);
+    --bg-backdrop: rgba(10, 10, 16, 0.72);
+    --bg-panel: rgb(34, 31, 29);
+    --bg-hud: rgba(34, 31, 29, 0.92);
+    --bg-card: rgb(46, 42, 39);
+    --bg-btn: rgb(56, 51, 47);
+    --bg-card-hover: rgb(68, 62, 56);
+    --bg-card-locked: rgb(38, 35, 33);
+
+    --border-ink: rgb(88, 79, 68);
+    --border-card: rgb(78, 70, 61);
+    --border-btn-lip: rgb(22, 19, 17);
+
+    --accent-terracotta: rgb(196, 84, 42);
+    --accent-terracotta-hover: rgb(214, 98, 52);
+    --accent-terracotta-lip: rgb(122, 46, 18);
+
+    --accent-leaf: rgb(106, 168, 79);
+    --accent-leaf-bright: rgb(94, 156, 68);
+    --accent-leaf-dark: rgb(42, 74, 30);
+
+    --accent-ochre: rgb(206, 154, 62);
+    --accent-danger: rgb(204, 72, 68);
+
+    --text-primary: rgb(224, 217, 204);
+    --text-secondary: rgb(166, 156, 140);
+    --text-muted: rgb(112, 104, 94);
+    --text-on-primary: rgb(242, 235, 224);
 }
 
 .screen-root {
@@ -48,19 +62,19 @@
 }
 
 .hud-card {
-    background-color: var(--bg-panel);
+    background-color: var(--bg-hud);
     border-top-width: 2px;
     border-right-width: 2px;
-    border-bottom-width: 2px;
+    border-bottom-width: 5px;
     border-left-width: 2px;
-    border-top-color: var(--border-subtle);
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-    border-left-color: var(--border-subtle);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-color: var(--border-ink);
+    border-right-color: var(--border-ink);
+    border-bottom-color: var(--border-ink);
+    border-left-color: var(--border-ink);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
     padding-left: 18px;
     padding-right: 18px;
     padding-top: 12px;
@@ -69,10 +83,10 @@
 }
 
 .hud-level-title {
-    color: var(--accent-gold);
-    font-size: 16px;
+    color: var(--accent-terracotta);
+    font-size: 15px;
     -unity-font-style: bold;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     margin-bottom: 6px;
 }
 
@@ -90,13 +104,31 @@
 }
 
 .hud-badge {
-    color: var(--accent-gold);
+    color: var(--accent-ochre);
     font-size: 15px;
     -unity-font-style: bold;
 }
 
 #title-stars {
-    margin-bottom: 16px;
+    background-color: var(--bg-card);
+    color: var(--accent-ochre);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 1px;
+    border-top-color: var(--border-card);
+    border-right-color: var(--border-card);
+    border-bottom-color: var(--border-btn-lip);
+    border-left-color: var(--border-card);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
 }
 
 .hud-objective-text {
@@ -107,16 +139,16 @@
 }
 
 .hud-progress-track {
-    height: 12px;
-    background-color: rgba(38, 68, 50, 0.72);
+    height: 13px;
+    background-color: rgb(22, 20, 19);
     border-top-width: 1px;
     border-right-width: 1px;
     border-bottom-width: 1px;
     border-left-width: 1px;
-    border-top-color: var(--border-subtle);
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-    border-left-color: var(--border-subtle);
+    border-top-color: var(--border-card);
+    border-right-color: var(--border-card);
+    border-bottom-color: var(--border-card);
+    border-left-color: var(--border-card);
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
     border-bottom-left-radius: 6px;
@@ -127,11 +159,11 @@
 .hud-progress-fill {
     height: 100%;
     width: 0%;
-    background-color: var(--accent-green);
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    border-bottom-left-radius: 6px;
-    border-bottom-right-radius: 6px;
+    background-color: var(--accent-leaf-bright);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
     transition-property: width;
     transition-duration: 0.12s;
 }
@@ -145,7 +177,8 @@
 
 .hud-caption {
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: 14px;
+    -unity-font-style: bold;
     margin-right: 16px;
 }
 
@@ -156,15 +189,23 @@
 }
 
 .hud-timer {
-    color: var(--accent-gold);
-    font-size: 22px;
+    color: var(--accent-terracotta);
+    font-size: 20px;
     -unity-font-style: bold;
     margin-top: 4px;
 }
 
 .hud-hint-bar {
     align-self: center;
-    background-color: rgba(12, 22, 17, 0.82);
+    background-color: rgba(36, 27, 21, 0.86);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 2px;
+    border-left-width: 1px;
+    border-top-color: rgba(245, 239, 226, 0.22);
+    border-right-color: rgba(245, 239, 226, 0.22);
+    border-bottom-color: rgba(18, 12, 9, 0.9);
+    border-left-color: rgba(245, 239, 226, 0.22);
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     border-bottom-left-radius: 8px;
@@ -176,7 +217,7 @@
 }
 
 .hud-hint-text {
-    color: var(--text-secondary);
+    color: rgb(238, 229, 214);
     font-size: 15px;
     -unity-text-align: middle-center;
 }
@@ -191,10 +232,13 @@
 
 .score-popup {
     position: absolute;
-    color: var(--accent-gold);
+    color: rgb(255, 234, 138);
     font-size: 22px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(44, 33, 25);
+    text-shadow: 0px 2px 0px rgb(44, 33, 25);
 }
 
 /* ---------- MODALS & MENUS ---------- */
@@ -212,23 +256,23 @@
 
 .modal-panel {
     background-color: var(--bg-panel);
-    border-top-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 3px;
-    border-left-width: 2px;
-    border-top-color: var(--border-gold);
-    border-right-color: var(--border-gold);
-    border-bottom-color: var(--border-gold);
-    border-left-color: var(--border-gold);
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    border-bottom-left-radius: 18px;
-    border-bottom-right-radius: 18px;
-    padding-left: 40px;
-    padding-right: 40px;
-    padding-top: 32px;
-    padding-bottom: 32px;
-    min-width: 480px;
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 8px;
+    border-left-width: 3px;
+    border-top-color: var(--border-ink);
+    border-right-color: var(--border-ink);
+    border-bottom-color: var(--border-ink);
+    border-left-color: var(--border-ink);
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    padding-left: 44px;
+    padding-right: 44px;
+    padding-top: 34px;
+    padding-bottom: 36px;
+    min-width: 490px;
     align-items: center;
 }
 
@@ -238,18 +282,22 @@
 }
 
 .display-title {
-    color: var(--accent-gold);
-    font-size: 52px;
-    -unity-font-style: bold;
-    letter-spacing: 3px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Bungee-Regular.ttf");
+    -unity-font-style: normal;
+    color: var(--accent-leaf);
+    font-size: 64px;
+    letter-spacing: 2px;
     -unity-text-align: middle-center;
+    text-shadow: 0px 4px 0px var(--accent-leaf-dark);
     margin-bottom: 6px;
 }
 
 .modal-heading {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Bungee-Regular.ttf");
+    -unity-font-style: normal;
     color: var(--text-primary);
-    font-size: 36px;
-    -unity-font-style: bold;
+    font-size: 34px;
+    letter-spacing: 1px;
     -unity-text-align: middle-center;
     margin-bottom: 8px;
 }
@@ -258,14 +306,15 @@
     color: var(--text-secondary);
     font-size: 18px;
     -unity-text-align: middle-center;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .stars-banner {
-    color: var(--accent-gold);
-    font-size: 40px;
+    color: var(--accent-ochre);
+    font-size: 42px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    text-shadow: 0px 2px 0px rgba(62, 45, 34, 0.25);
     margin-bottom: 12px;
 }
 
@@ -281,7 +330,7 @@
 }
 
 .menu-btn {
-    height: 48px;
+    height: 52px;
     min-width: 180px;
     margin-top: 6px;
     margin-bottom: 6px;
@@ -289,46 +338,58 @@
     margin-right: 8px;
     padding-left: 22px;
     padding-right: 22px;
-    background-color: var(--bg-card);
+    background-color: var(--bg-btn);
     color: var(--text-primary);
     font-size: 19px;
     -unity-font-style: bold;
     border-top-width: 2px;
     border-right-width: 2px;
-    border-bottom-width: 2px;
+    border-bottom-width: 5px;
     border-left-width: 2px;
-    border-top-color: var(--border-subtle);
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-    border-left-color: var(--border-subtle);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-    transition-property: background-color, scale, border-top-color, border-right-color, border-bottom-color, border-left-color;
-    transition-duration: 0.14s;
-}
-
-.menu-btn-primary {
-    background-color: rgb(38, 92, 54);
-    border-top-color: var(--accent-green);
-    border-right-color: var(--accent-green);
-    border-bottom-color: var(--accent-green);
-    border-left-color: var(--accent-green);
+    border-top-color: var(--border-card);
+    border-right-color: var(--border-card);
+    border-bottom-color: var(--border-btn-lip);
+    border-left-color: var(--border-card);
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    border-bottom-left-radius: 9px;
+    border-bottom-right-radius: 9px;
+    transition-property: background-color, translate, border-top-color, border-right-color, border-bottom-color, border-left-color;
+    transition-duration: 0.1s;
 }
 
 .menu-btn:hover,
 .menu-btn:focus {
     background-color: var(--bg-card-hover);
-    border-top-color: var(--accent-gold);
-    border-right-color: var(--accent-gold);
-    border-bottom-color: var(--accent-gold);
-    border-left-color: var(--accent-gold);
-    scale: 1.03 1.03;
+    border-top-color: var(--border-ink);
+    border-right-color: var(--border-ink);
+    border-bottom-color: var(--border-ink);
+    border-left-color: var(--border-ink);
+    translate: 0 -2px;
 }
 
 .menu-btn:active {
-    scale: 0.98 0.98;
+    translate: 0 2px;
+}
+
+.menu-btn-primary {
+    background-color: var(--accent-terracotta);
+    color: var(--text-on-primary);
+    border-top-color: var(--accent-terracotta-lip);
+    border-right-color: var(--accent-terracotta-lip);
+    border-bottom-color: var(--accent-terracotta-lip);
+    border-left-color: var(--accent-terracotta-lip);
+}
+
+.menu-btn-primary:hover,
+.menu-btn-primary:focus {
+    background-color: var(--accent-terracotta-hover);
+    color: var(--text-on-primary);
+    border-top-color: var(--border-ink);
+    border-right-color: var(--border-ink);
+    border-bottom-color: var(--accent-terracotta-lip);
+    border-left-color: var(--border-ink);
+    translate: 0 -2px;
 }
 
 /* ---------- LEVEL SELECT GRID ---------- */
@@ -343,53 +404,62 @@
 
 .level-card {
     width: 270px;
-    min-height: 128px;
+    min-height: 132px;
     margin-left: 10px;
     margin-right: 10px;
     margin-top: 10px;
     margin-bottom: 10px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 18px;
+    padding-right: 18px;
     padding-top: 14px;
     padding-bottom: 14px;
     background-color: var(--bg-card);
     border-top-width: 2px;
     border-right-width: 2px;
-    border-bottom-width: 2px;
+    border-bottom-width: 5px;
     border-left-width: 2px;
-    border-top-color: var(--border-subtle);
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-    border-left-color: var(--border-subtle);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-color: var(--border-card);
+    border-right-color: var(--border-card);
+    border-bottom-color: var(--border-btn-lip);
+    border-left-color: var(--border-card);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
     align-items: flex-start;
     justify-content: space-between;
-    transition-property: background-color, scale, border-top-color, border-right-color, border-bottom-color, border-left-color;
-    transition-duration: 0.14s;
+    transition-property: background-color, translate, border-top-color, border-right-color, border-bottom-color, border-left-color;
+    transition-duration: 0.1s;
 }
 
 .level-card:hover,
 .level-card:focus {
     background-color: var(--bg-card-hover);
-    border-top-color: var(--accent-gold);
-    border-right-color: var(--accent-gold);
-    border-bottom-color: var(--accent-gold);
-    border-left-color: var(--accent-gold);
-    scale: 1.03 1.03;
+    border-top-color: var(--accent-leaf);
+    border-right-color: var(--accent-leaf);
+    border-bottom-color: var(--accent-leaf-dark);
+    border-left-color: var(--accent-leaf);
+    translate: 0 -3px;
+}
+
+.level-card:active {
+    translate: 0 1px;
 }
 
 .level-card-locked {
     background-color: var(--bg-card-locked);
-    opacity: 0.58;
+    border-top-color: rgb(58, 53, 48);
+    border-right-color: rgb(58, 53, 48);
+    border-bottom-color: rgb(28, 25, 22);
+    border-left-color: rgb(58, 53, 48);
+    opacity: 0.55;
 }
 
 .level-card-id {
-    color: var(--accent-gold);
-    font-size: 15px;
+    color: var(--accent-terracotta);
+    font-size: 14px;
     -unity-font-style: bold;
+    letter-spacing: 0.5px;
 }
 
 .level-card-name {
@@ -407,7 +477,7 @@
 }
 
 .level-card-stars {
-    color: var(--accent-gold);
+    color: var(--accent-ochre);
     font-size: 20px;
     -unity-font-style: bold;
     margin-top: 4px;

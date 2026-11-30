@@ -10,7 +10,7 @@ namespace Topiaire.Gameplay
     /// <summary>
     /// Séquence d'introduction de début de manche : une navette-serre 3D plonge depuis l'espace, se stabilise au-dessus
     /// du point d'ancrage initial, dépose le robot-jardinier dans un faisceau tracteur lumineux (le joueur récupère le
-    /// contrôle dès que ses pieds touchent le buisson à 1,25 s, ou immédiatement s'il appuie sur Espace / A), puis la
+    /// contrôle dès que ses pieds touchent le buisson à 1,25 s, ou immédiatement s'il appuie sur Espace / Entrée), puis la
     /// navette repart vers les étoiles.
     /// </summary>
     [DefaultExecutionOrder(60)]
@@ -250,9 +250,7 @@ namespace Topiaire.Gameplay
         private static bool WasSkipPressed()
         {
             Keyboard kb = Keyboard.current;
-            if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) return true;
-            Gamepad gp = Gamepad.current;
-            return gp != null && gp.buttonSouth.wasPressedThisFrame;
+            return kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame);
         }
 
         private void SetPlayerVisualVisible(bool visible)

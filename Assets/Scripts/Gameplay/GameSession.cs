@@ -338,30 +338,26 @@ namespace Topiaire.Gameplay
                 ? SceneManager.GetActiveScene().buildIndex : 0);
         }
 
-        /// <summary>Espace / Entrée / bouton A (Sud) pressé cette frame : fait avancer un message à l'écran.</summary>
+        /// <summary>Espace / Entrée pressé cette frame : fait avancer un message à l'écran.</summary>
         public static bool ContinuePressedThisFrame()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            var gp = UnityEngine.InputSystem.Gamepad.current;
-            return (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) ||
-                   (gp != null && gp.buttonSouth.wasPressedThisFrame);
+            return kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame);
         }
 
-        /// <summary>Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.</summary>
+        /// <summary>Touches système (clavier) pour recommencer ou enchaîner un niveau.</summary>
         private static class Input
         {
             public static bool Keyboard(string key)
             {
                 var kb = UnityEngine.InputSystem.Keyboard.current;
-                var gp = UnityEngine.InputSystem.Gamepad.current;
+                if (kb == null) return false;
                 switch (key)
                 {
                     case "r":
-                        return (kb != null && kb.rKey.wasPressedThisFrame) ||
-                               (gp != null && (gp.buttonNorth.wasPressedThisFrame || gp.selectButton.wasPressedThisFrame));
+                        return kb.rKey.wasPressedThisFrame;
                     case "enter":
-                        return (kb != null && kb.enterKey.wasPressedThisFrame) ||
-                               (gp != null && gp.buttonSouth.wasPressedThisFrame);
+                        return kb.enterKey.wasPressedThisFrame;
                     default:
                         return false;
                 }

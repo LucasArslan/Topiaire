@@ -54,28 +54,6 @@
                                  ],
                      "bindings":  [
                                       {
-                                          "name":  "",
-                                          "id":  "ca20e909-ebed-4540-9d83-e0ab9e52d9f0",
-                                          "path":  "\u003cGamepad\u003e/leftStick/x",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Move",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
-                                          "id":  "16451cae-11d7-4b6e-b781-9becf291dbb1",
-                                          "path":  "\u003cGamepad\u003e/dpad/x",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Move",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
                                           "name":  "Fleches",
                                           "id":  "d824ad85-d072-45e0-9108-4b9fecfc6dd8",
                                           "path":  "1DAxis",
@@ -143,34 +121,12 @@
                                       },
                                       {
                                           "name":  "",
-                                          "id":  "e292176c-e3b3-459e-80a9-25d786805402",
-                                          "path":  "\u003cGamepad\u003e/buttonSouth",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Drill",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
                                           "id":  "485afb9a-f34d-4e91-94b3-89b9aa465e3c",
                                           "path":  "\u003cKeyboard\u003e/space",
                                           "interactions":  "",
                                           "processors":  "",
                                           "groups":  "Keyboard",
                                           "action":  "Drill",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
-                                          "id":  "402091da-7402-4fb1-a9ed-b960111cc82e",
-                                          "path":  "\u003cGamepad\u003e/buttonEast",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "RocketJump",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
                                       },
@@ -198,17 +154,6 @@
                                       },
                                       {
                                           "name":  "",
-                                          "id":  "45f64fe3-419f-46e2-a944-f737e45332b0",
-                                          "path":  "\u003cGamepad\u003e/start",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Pause",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
                                           "id":  "31bcb487-bcda-45af-862b-a1925b1e1e78",
                                           "path":  "\u003cKeyboard\u003e/escape",
                                           "interactions":  "",
@@ -220,55 +165,11 @@
                                       },
                                       {
                                           "name":  "",
-                                          "id":  "59b2c1a4-7e83-4210-81c9-4e1176ac0101",
-                                          "path":  "\u003cGamepad\u003e/rightTrigger",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Drill",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
-                                          "id":  "69b2c1a4-7e83-4210-81c9-4e1176ac0102",
-                                          "path":  "\u003cGamepad\u003e/leftShoulder",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "RocketJump",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
                                           "id":  "79b2c1a4-7e83-4210-81c9-4e1176ac0103",
                                           "path":  "\u003cKeyboard\u003e/r",
                                           "interactions":  "",
                                           "processors":  "",
                                           "groups":  "Keyboard",
-                                          "action":  "Restart",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
-                                          "id":  "89b2c1a4-7e83-4210-81c9-4e1176ac0104",
-                                          "path":  "\u003cGamepad\u003e/buttonNorth",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
-                                          "action":  "Restart",
-                                          "isComposite":  false,
-                                          "isPartOfComposite":  false
-                                      },
-                                      {
-                                          "name":  "",
-                                          "id":  "99b2c1a4-7e83-4210-81c9-4e1176ac0105",
-                                          "path":  "\u003cGamepad\u003e/select",
-                                          "interactions":  "",
-                                          "processors":  "",
-                                          "groups":  "Gamepad",
                                           "action":  "Restart",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
@@ -283,17 +184,6 @@
                                "devices":  [
                                                {
                                                    "devicePath":  "\u003cKeyboard\u003e",
-                                                   "isOptional":  false,
-                                                   "isOR":  false
-                                               }
-                                           ]
-                           },
-                           {
-                               "name":  "Gamepad",
-                               "bindingGroup":  "Gamepad",
-                               "devices":  [
-                                               {
-                                                   "devicePath":  "\u003cGamepad\u003e",
                                                    "isOptional":  false,
                                                    "isOR":  false
                                                }

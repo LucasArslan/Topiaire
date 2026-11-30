@@ -8,7 +8,7 @@ namespace Topiaire.Tests.EditMode
 {
     /// <summary>
     /// Sauvegarde JSON des niveaux débloqués et des étoiles (J5, Application.persistentDataPath) et présence des
-    /// bindings clavier + manette dans Topiaire.inputactions.
+    /// bindings clavier (sans manette) dans Topiaire.inputactions.
     /// </summary>
     public class SaveAndInputTests
     {
@@ -68,7 +68,7 @@ namespace Topiaire.Tests.EditMode
         }
 
         [Test]
-        public void InputActions_EveryGameplayActionHasBothKeyboardAndGamepadBindings()
+        public void InputActions_EveryGameplayActionHasKeyboardBindingsOnly()
         {
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Input/Topiaire.inputactions");
             Assert.That(asset, Is.Not.Null);
@@ -86,7 +86,7 @@ namespace Topiaire.Tests.EditMode
                     if (b.path != null && b.path.Contains("<Gamepad>")) hasGamepad = true;
                 }
                 Assert.That(hasKeyboard, Is.True, actionName + " n'a pas de touche clavier.");
-                Assert.That(hasGamepad, Is.True, actionName + " n'a pas de binding manette.");
+                Assert.That(hasGamepad, Is.False, actionName + " ne doit plus avoir de binding manette.");
             }
         }
     }

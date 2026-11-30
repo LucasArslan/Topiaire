@@ -255,7 +255,7 @@ namespace Topiaire.UI
             input.style.paddingLeft = 14;
             input.Add(Text("Message…", 13, new Color(1f, 1f, 1f, 0.35f), false));
             screen.Add(input);
-            var hint = Text("Espace / A : continuer", 12, new Color(1f, 1f, 1f, 0.5f), false);
+            var hint = Text("Espace / Entrée : continuer", 12, new Color(1f, 1f, 1f, 0.5f), false);
             hint.style.unityTextAlign = TextAnchor.MiddleCenter;
             hint.style.marginBottom = 8;
             screen.Add(hint);
