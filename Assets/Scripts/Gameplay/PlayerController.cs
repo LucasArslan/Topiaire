@@ -112,7 +112,11 @@ namespace Topiaire.Gameplay
             }
             Blink(session != null && session.IsInvulnerable);
 
-            if (_jump != null && _jump.WasPressedThisFrame() && !IsJumping) _jumpTime = 0f;
+            if (_jump != null && _jump.WasPressedThisFrame() && !IsJumping)
+            {
+                _jumpTime = 0f;
+                SfxPlayer.Play(SfxId.Jump);
+            }
             if (IsJumping)
             {
                 _jumpTime += Time.deltaTime;
@@ -133,10 +137,14 @@ namespace Topiaire.Gameplay
                 if (plan != null) preview.Show(plan);
                 else preview.Hide();
             }
-            if (_drill != null && _drill.WasPressedThisFrame() && plan != null && plan.IsAccepted && sequence != null)
+            if (_drill != null && _drill.WasPressedThisFrame() && plan != null && sequence != null)
             {
-                _myPlan = plan;
-                if (!sequence.Run(plan)) _myPlan = null;
+                if (plan.IsAccepted)
+                {
+                    _myPlan = plan;
+                    if (!sequence.Run(plan)) _myPlan = null;
+                }
+                else if (session != null) session.ReportRefusal(plan.Refusal, transform.position + transform.up * 1.4f);
             }
         }
 

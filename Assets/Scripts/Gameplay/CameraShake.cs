@@ -19,7 +19,7 @@ namespace Topiaire.Gameplay
         /// <summary>Lance (ou relance, si plus forte) une secousse.</summary>
         public void Shake(float amplitude, float duration)
         {
-            if (amplitude <= 0f || duration <= 0f) return;
+            if (amplitude <= 0f || duration <= 0f || !GameSettings.ScreenShake) return;
             if (_active)
             {
                 float remaining = _amplitude * (1f - _time / _duration);

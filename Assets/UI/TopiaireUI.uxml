@@ -15,6 +15,10 @@
                     <ui:VisualElement class="hud-progress-track" picking-mode="Ignore">
                         <ui:VisualElement name="hud-progress-fill" class="hud-progress-fill" picking-mode="Ignore" />
                     </ui:VisualElement>
+                    <ui:VisualElement class="hud-extra-row" picking-mode="Ignore">
+                        <ui:Label name="hud-gems" text="♦ 0 / 3" class="hud-chip hud-gems hidden" picking-mode="Ignore" />
+                        <ui:Label name="hud-aliens" text="Aliens : 0" class="hud-chip hud-aliens hidden" picking-mode="Ignore" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
 
                 <ui:VisualElement class="hud-card" picking-mode="Ignore">
@@ -27,15 +31,37 @@
                         <ui:Label name="hud-drills" text="0" class="hud-value" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Label name="hud-timer" text="Temps : 120 s" class="hud-timer hidden" picking-mode="Ignore" />
+                    <ui:VisualElement name="hud-combo" class="hud-combo hidden" picking-mode="Ignore">
+                        <ui:VisualElement class="hud-combo-head" picking-mode="Ignore">
+                            <ui:Label name="hud-combo-label" text="COMBO ×2" class="hud-combo-label" picking-mode="Ignore" />
+                            <ui:Label name="hud-combo-next" text="prochain forage ×3" class="hud-combo-next" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="hud-combo-track" picking-mode="Ignore">
+                            <ui:VisualElement name="hud-combo-fill" class="hud-combo-fill" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement class="hud-hint-bar" picking-mode="Ignore">
-                <ui:Label name="hud-hint" text="Q/D ou Stick : Marcher   •   Espace / A : Forer   •   Maj / LB : Saut-fusée   •   Échap / Start : Pause   •   R / Y : Recommencer" class="hud-hint-text" picking-mode="Ignore" />
+            <ui:VisualElement class="hud-bottom" picking-mode="Ignore">
+                <ui:VisualElement name="coach" class="coach hidden" picking-mode="Ignore">
+                    <ui:Label name="coach-step" text="ASTUCE 1 / 6" class="coach-step" picking-mode="Ignore" />
+                    <ui:Label name="coach-text" text="" class="coach-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-hint-bar" picking-mode="Ignore">
+                    <ui:Label name="hud-hint" text="Q/D ou Stick : Marcher   •   Espace / A : Forer   •   Maj / LB : Saut-fusée   •   Échap / Start : Pause   •   R / Y : Recommencer" class="hud-hint-text" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="damage-flash" class="damage-flash" picking-mode="Ignore" />
+        <ui:VisualElement name="banner-layer" class="banner-layer" picking-mode="Ignore">
+            <ui:VisualElement name="banner" class="banner hidden" picking-mode="Ignore">
+                <ui:Label name="banner-title" text="NIVEAU 1-1" class="banner-title" picking-mode="Ignore" />
+                <ui:Label name="banner-subtitle" text="" class="banner-subtitle" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
 
         <!-- Écran Titre : panneau latéral gauche (titre en haut, menus au milieu) + panneau Options à droite -->
         <ui:VisualElement name="title-overlay" class="title-screen hidden">
@@ -57,49 +83,56 @@
                 </ui:VisualElement>
                 <ui:Label text="Projet de jeu vidéo — ESIEE Paris" class="title-footer" />
             </ui:VisualElement>
-            <ui:VisualElement class="title-content" picking-mode="Ignore">
+            <ui:VisualElement name="title-content" class="title-content" picking-mode="Ignore">
                 <ui:VisualElement name="title-options-panel" class="options-card hidden">
-                    <ui:Label text="OPTIONS — COMMANDES" class="modal-heading" />
+                    <ui:Label text="OPTIONS" class="modal-heading" />
+                    <ui:Label text="RÉGLAGES" class="options-subheading" />
+                    <ui:VisualElement class="settings-section">
+                        <ui:Slider name="opt-music" label="Musique" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Slider name="opt-sfx" label="Bruitages" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Toggle name="opt-shake" label="Secousses de caméra" value="true" class="settings-toggle" />
+                    </ui:VisualElement>
+                    <ui:Label text="COMMANDES" class="options-subheading" />
                     <ui:VisualElement class="controls-row controls-header">
                         <ui:Label text="Action" class="controls-action" />
                         <ui:Label text="Clavier" class="controls-key-head" />
                         <ui:Label text="Manette" class="controls-key-head" />
                     </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Marcher" class="controls-action" />
-                            <ui:Label text="Q / D  ou  ← / →" class="controls-key" />
-                            <ui:Label text="Stick gauche / Croix" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Forer" class="controls-action" />
-                            <ui:Label text="Espace" class="controls-key" />
-                            <ui:Label text="A / Gâchette droite" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Saut-fusée" class="controls-action" />
-                            <ui:Label text="Maj" class="controls-key" />
-                            <ui:Label text="B / LB" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Pause" class="controls-action" />
-                            <ui:Label text="Échap" class="controls-key" />
-                            <ui:Label text="Start" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Recommencer" class="controls-action" />
-                            <ui:Label text="R" class="controls-key" />
-                            <ui:Label text="Y / Select" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Passer le message du Chef" class="controls-action" />
-                            <ui:Label text="Espace / Entrée" class="controls-key" />
-                            <ui:Label text="A" class="controls-key" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="controls-row">
-                            <ui:Label text="Naviguer dans les menus" class="controls-action" />
-                            <ui:Label text="Souris  ou  Flèches + Entrée" class="controls-key" />
-                            <ui:Label text="Croix + A" class="controls-key" />
-                        </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Marcher" class="controls-action" />
+                        <ui:Label text="Q / D  ou  ← / →" class="controls-key" />
+                        <ui:Label text="Stick gauche / Croix" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Forer" class="controls-action" />
+                        <ui:Label text="Espace" class="controls-key" />
+                        <ui:Label text="A / Gâchette droite" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Saut-fusée (gemmes)" class="controls-action" />
+                        <ui:Label text="Maj" class="controls-key" />
+                        <ui:Label text="B / LB" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Pause" class="controls-action" />
+                        <ui:Label text="Échap" class="controls-key" />
+                        <ui:Label text="Start" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Recommencer" class="controls-action" />
+                        <ui:Label text="R" class="controls-key" />
+                        <ui:Label text="Y / Select" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Passer le message du Chef" class="controls-action" />
+                        <ui:Label text="Espace / Entrée" class="controls-key" />
+                        <ui:Label text="A" class="controls-key" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-row">
+                        <ui:Label text="Naviguer dans les menus" class="controls-action" />
+                        <ui:Label text="Souris  ou  Flèches + Entrée" class="controls-key" />
+                        <ui:Label text="Croix + A" class="controls-key" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="button-row">
                         <ui:Button name="btn-options-close" text="Fermer" class="menu-btn" />
                     </ui:VisualElement>
@@ -121,12 +154,14 @@
 
         <!-- Menu Pause -->
         <ui:VisualElement name="pause-overlay" class="modal-backdrop hidden">
-            <ui:VisualElement class="modal-panel">
+            <ui:VisualElement name="pause-panel" class="modal-panel">
                 <ui:Label text="PAUSE" class="modal-heading" />
                 <ui:Label name="pause-level-label" text="Niveau 1-1" class="modal-subtitle" />
+                <ui:VisualElement name="pause-goals" class="goals-list" />
                 <ui:VisualElement class="button-column">
                     <ui:Button name="btn-pause-resume" text="Reprendre" class="menu-btn menu-btn-primary" />
                     <ui:Button name="btn-pause-restart" text="Recommencer" class="menu-btn" />
+                    <ui:Button name="btn-pause-options" text="Options" class="menu-btn" />
                     <ui:Button name="btn-pause-levels" text="Choisir un niveau" class="menu-btn" />
                     <ui:Button name="btn-pause-title" text="Écran titre" class="menu-btn" />
                 </ui:VisualElement>
@@ -135,10 +170,13 @@
 
         <!-- Écran Victoire -->
         <ui:VisualElement name="victory-overlay" class="modal-backdrop hidden">
-            <ui:VisualElement class="modal-panel">
+            <ui:VisualElement class="modal-panel victory-panel">
                 <ui:Label text="BUISSON TAILLÉ !" class="modal-heading" />
                 <ui:Label name="victory-stars" text="★ ★ ★" class="stars-banner" />
+                <ui:Label name="victory-record" text="NOUVEAU RECORD !" class="victory-record hidden" />
                 <ui:Label name="victory-summary" text="Score : 450  •  Forages : 6" class="modal-subtitle" />
+                <ui:VisualElement name="victory-breakdown" class="score-breakdown hidden" />
+                <ui:VisualElement name="victory-goals" class="goals-list hidden" />
                 <ui:VisualElement class="button-column">
                     <ui:Button name="btn-victory-next" text="Niveau suivant" class="menu-btn menu-btn-primary" />
                     <ui:Button name="btn-victory-retry" text="Rejouer" class="menu-btn" />
@@ -159,6 +197,9 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- Options ouvertes depuis la pause : le panneau Options du titre y est déplacé -->
+        <ui:VisualElement name="options-overlay" class="modal-backdrop hidden" />
 
     </ui:VisualElement>
 </ui:UXML>

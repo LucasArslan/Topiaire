@@ -85,8 +85,45 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Vies par défaut, si le niveau n'en précise pas. CdC §2.")]
         [Min(1)] public int defaultLives = 3;
 
+        [Header("Score")]
+        [Tooltip("Points par unité² de planète taillée (avant multiplicateur de combo).")]
+        [Min(0f)] public float pointsPerArea = 10f;
+
+        [Tooltip("Points du premier alien pris dans un forage ; le n-ième du même forage en rapporte n fois plus.")]
+        [Min(0)] public int enemyPoints = 50;
+
+        [Tooltip("Bonus quand tous les aliens du niveau sont éliminés.")]
+        [Min(0)] public int allEnemiesBonus = 300;
+
+        [Tooltip("Bonus de victoire par seconde restante au chrono.")]
+        [Min(0f)] public float timeBonusPerSecond = 5f;
+
+        [Header("Combo de forages")]
+        [Tooltip("Délai maximal (s) entre deux forages pour enchaîner le combo.")]
+        [Min(0.1f)] public float comboWindow = 3f;
+
+        [Tooltip("Plafond du multiplicateur de combo.")]
+        [Min(1)] public int comboMaxMultiplier = 5;
+
+        [Header("Gemmes")]
+        [Tooltip("Points d'une gemme ramassée.")]
+        [Min(0)] public int gemPoints = 100;
+
+        [Tooltip("Hauteur de flottaison au-dessus du contour (unités) : au-dessus de la tête du robot, il faut sauter.")]
+        [Min(0f)] public float gemHoverHeight = 1.6f;
+
+        [Tooltip("Rayon de ramassage autour du corps du robot (unités).")]
+        [Min(0.01f)] public float gemCollectRadius = 0.45f;
+
+        [Header("Interface")]
+        [Tooltip("Le chrono passe en alerte (rouge, tic-tac) sous ce nombre de secondes.")]
+        [Min(0f)] public float timerWarningSeconds = 10f;
+
         [Header("Audio")]
         [Tooltip("Volume de la musique de fond (0-1).")]
         [Range(0f, 1f)] public float musicVolume = 0.45f;
+
+        [Tooltip("Volume des bruitages (0-1).")]
+        [Range(0f, 1f)] public float sfxVolume = 0.8f;
     }
 }

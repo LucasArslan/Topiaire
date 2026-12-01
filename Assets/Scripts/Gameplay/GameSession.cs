@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Topiaire.Core;
 using Topiaire.Gameplay.Config;
 using Topiaire.Gameplay.Enemies;
+using Topiaire.Rendering;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -27,6 +29,14 @@ namespace Topiaire.Gameplay
         private float _elapsed;
         private int _drills;
         private int _swallowedThisDrill;
+        private ComboChain _combo;
+        private float _lastRefusalTime = -10f;
+        private int _enemiesTotal;
+        private int _enemiesLeft;
+        private int _gemsTotal;
+        private int _gemsCollected;
+
+        private const float RefusalCooldown = 0.4f;
 
         private static bool _bootedOnce;
         private static bool _forceTitleNextLoad;
@@ -48,6 +58,39 @@ namespace Topiaire.Gameplay
         public float RemainingTime => level != null && level.timeLimit > 0 ? Mathf.Max(0f, level.timeLimit - _elapsed) : 0f;
         public bool IsInvulnerable => Time.time < _invulnerableUntil;
         public Planet Planet => planet;
+        public GameConfig Config => config;
+
+        /// <summary>Détail du score (écran de victoire) : forages, aliens, gemmes, bonus, temps restant.</summary>
+        public float AreaScore { get; private set; }
+        public float EnemyScore { get; private set; }
+        public float GemScore { get; private set; }
+        public float BonusScore { get; private set; }
+        public float TimeBonus { get; private set; }
+
+        /// <summary>Multiplicateur de la chaîne de forages en cours (0 : aucune chaîne ouverte).</summary>
+        public int ComboMultiplier => _combo != null && _combo.IsAlive(_elapsed) ? _combo.Multiplier : 0;
+
+        /// <summary>Multiplicateur qu'aurait un forage terminé maintenant.</summary>
+        public int NextComboMultiplier => _combo != null ? _combo.NextMultiplier(_elapsed) : 1;
+
+        /// <summary>Temps restant pour prolonger la chaîne, dans [0, 1].</summary>
+        public float ComboRemaining01 => _combo != null ? (float)_combo.Remaining01(_elapsed) : 0f;
+
+        /// <summary>Plus haut multiplicateur atteint pendant la partie.</summary>
+        public int BestCombo => _combo != null ? _combo.Best : 0;
+
+        public int GemsTotal => _gemsTotal;
+        public int GemsCollected => _gemsCollected;
+        public int EnemiesTotal => _enemiesTotal;
+        public int EnemiesLeft => _enemiesLeft;
+
+        /// <summary>Meilleur score enregistré pour ce niveau avant cette partie.</summary>
+        public float PreviousBestScore { get; private set; }
+
+        /// <summary>Le niveau avait déjà été réussi avant cette partie.</summary>
+        public bool HadPreviousBest { get; private set; }
+
+        public bool IsNewRecord => State == Outcome.Won && HadPreviousBest && Score > PreviousBestScore;
 
         public string DefeatReason =>
             planet != null && planet.CoreLost ? "Le noyau a été détruit."
@@ -72,6 +115,12 @@ namespace Topiaire.Gameplay
         public event Action<int> LivesChanged;
         public event Action<Outcome> Ended;
         public event Action<Vector3, string> ScorePopupSpawned;
+
+        /// <summary>Bulle d'avertissement (forage refusé).</summary>
+        public event Action<Vector3, string> WarningPopupSpawned;
+
+        /// <summary>Grande annonce au centre de l'écran (titre, sous-titre).</summary>
+        public event Action<string, string> Announced;
 
         private void Awake()
         {
@@ -156,10 +205,18 @@ namespace Topiaire.Gameplay
             _initialArea = planet.Shape != null ? Predicates.SignedArea(planet.Shape.Contour) : 0;
             Lives = level != null ? level.lives : config.defaultLives;
             _invulnerableUntil = Time.time + 2f; // le temps de voir le niveau
+            if (config != null) _combo = new ComboChain(config.comboWindow, config.comboMaxMultiplier);
+            if (Application.isPlaying && level != null)
+            {
+                PlayerProgress progress = SaveSystem.Current;
+                HadPreviousBest = progress.GetStars(level.levelId) > 0;
+                PreviousBestScore = progress.GetBestScore(level.levelId);
+            }
             planet.Drilled += OnDrilled;
             planet.ContourGrew += OnContourGrew;
             SpawnEnemies();
             SpawnPlantFeatures();
+            SpawnGems();
         }
 
         private void OnContourGrew(Polygon before, Polygon after) => CheckObjectives();
@@ -180,6 +237,30 @@ namespace Topiaire.Gameplay
             {
                 var hzGo = new GameObject("PlanetOverlays");
                 hzGo.AddComponent<HazardZoneRenderer>().Attach(planet);
+            }
+        }
+
+        [Header("Gemmes")]
+        [SerializeField] private Material gemMaterial;
+
+        /// <summary>Gemmes du niveau (LevelData.gems), qui flottent au-dessus du contour.</summary>
+        private void SpawnGems()
+        {
+            if (planet == null || planet.Shape == null || level == null || config == null || level.gems.Count == 0) return;
+            if (gemMaterial == null)
+            {
+                Debug.LogWarning("[GameSession] Aucun matériau de gemme assigné : gemmes ignorées.", this);
+                return;
+            }
+            Transform root = new GameObject("Gems").transform;
+            for (int i = 0; i < level.gems.Count; i++)
+            {
+                var anchor = level.gems[i];
+                var go = new GameObject("Gem_" + i);
+                go.transform.SetParent(root, false);
+                double s = ContourPath.ArcLengthOf(planet.Shape.Contour, anchor.edgeIndex, anchor.t);
+                go.AddComponent<Gem>().Setup(planet, s, config.gemHoverHeight, config.gemCollectRadius, gemMaterial);
+                _gemsTotal++;
             }
         }
 
@@ -205,7 +286,9 @@ namespace Topiaire.Gameplay
                 s = AwayFromPlayer(s);
                 enemy.gameObject.SetActive(true);
                 enemy.Setup(planet, s, def.speed);
+                _enemiesTotal++;
             }
+            _enemiesLeft = _enemiesTotal;
         }
 
         /// <summary>Distance minimale (le long du contour) entre un ennemi et le robot au départ.</summary>
@@ -268,18 +351,78 @@ namespace Topiaire.Gameplay
             Lives--;
             _invulnerableUntil = Time.time + config.invulnerabilityDuration;
             LivesChanged?.Invoke(Lives);
+            SfxPlayer.Play(SfxId.Hurt);
             if (Lives <= 0) End(Outcome.Lost);
             return true;
         }
 
-        /// <summary>Un ennemi pris par le forage : 50 points, puis 100, 150… dans le même forage (combo, CdC §2).</summary>
+        /// <summary>
+        /// Un ennemi pris par le forage : 50 points, puis 100, 150… dans le même forage (combo, CdC §2) ; bonus quand
+        /// le dernier alien du niveau disparaît.
+        /// </summary>
         public void EnemySwallowed(Vector3 where)
         {
             _swallowedThisDrill++;
-            int points = 50 * _swallowedThisDrill;
+            int points = (config != null ? config.enemyPoints : 50) * _swallowedThisDrill;
             Score += points;
+            EnemyScore += points;
             string text = "+" + points + (_swallowedThisDrill > 1 ? "  combo x" + _swallowedThisDrill : "");
             ScorePopupSpawned?.Invoke(where, text);
+            SfxPlayer.Play(SfxId.Swallow, 1f + 0.12f * Mathf.Min(_swallowedThisDrill - 1, 5));
+
+            if (_enemiesLeft > 0 && --_enemiesLeft == 0 && config != null && config.allEnemiesBonus > 0 &&
+                State == Outcome.Playing)
+            {
+                Score += config.allEnemiesBonus;
+                BonusScore += config.allEnemiesBonus;
+                Announced?.Invoke("SERRE NETTOYÉE !", "Tous les aliens sont éliminés   +" + config.allEnemiesBonus);
+                SfxPlayer.Play(SfxId.Bonus);
+            }
+        }
+
+        /// <summary>Le joueur a tenté un forage refusé : bulle rouge qui dit pourquoi (au plus une toutes les 0,4 s).</summary>
+        public void ReportRefusal(DrillRefusal refusal, Vector3 where)
+        {
+            if (!IsPlaying || refusal == DrillRefusal.None) return;
+            if (Time.time - _lastRefusalTime < RefusalCooldown) return;
+            _lastRefusalTime = Time.time;
+            WarningPopupSpawned?.Invoke(where, DrillRefusalText.For(refusal));
+            SfxPlayer.Play(SfxId.Refuse);
+        }
+
+        /// <summary>Une gemme ramassée (saut-fusée ou forage).</summary>
+        public void GemCollected(Vector3 where)
+        {
+            _gemsCollected++;
+            int points = config != null ? config.gemPoints : 100;
+            Score += points;
+            GemScore += points;
+            ScorePopupSpawned?.Invoke(where, "+" + points + "  \u2666");
+            SfxPlayer.Play(SfxId.Gem, 1f + 0.06f * Mathf.Min(_gemsCollected - 1, 6));
+        }
+
+        /// <summary>Conditions des trois étoiles (cumulatives, voir <see cref="Stars"/>), avec leur état à cet instant.</summary>
+        public StarGoal[] GetStarGoals()
+        {
+            if (level == null) return Array.Empty<StarGoal>();
+            bool won = State == Outcome.Won, lost = State == Outcome.Lost;
+            bool noLoss = Lives >= level.lives;
+            var goals = new List<StarGoal>(3)
+            {
+                new StarGoal("Tailler le buisson", won, lost),
+                new StarGoal("\u2026 sans perdre de vie", won && noLoss, lost || !noLoss),
+            };
+            bool byDrills = level.starMaxDrills > 0, byTime = level.starTargetTime > 0;
+            if (byDrills || byTime)
+            {
+                string crit = byDrills && byTime
+                    ? $"en {level.starMaxDrills} forages max ou en moins de {level.starTargetTime:F0} s"
+                    : byDrills ? $"en {level.starMaxDrills} forages maximum" : $"en moins de {level.starTargetTime:F0} s";
+                if (State == Outcome.Playing && byDrills) crit += $"   ({_drills} / {level.starMaxDrills})";
+                bool fastStill = (byDrills && _drills <= level.starMaxDrills) || (byTime && _elapsed <= level.starTargetTime);
+                goals.Add(new StarGoal("\u2026 et " + crit, won && Stars == 3, lost || !noLoss || !fastStill));
+            }
+            return goals.ToArray();
         }
 
         private void OnDrilled(DrillPlan plan)
@@ -287,8 +430,23 @@ namespace Topiaire.Gameplay
             _drills++;
             // La session est abonnée avant les ennemis (créés dans son Start) : remise à zéro puis combo.
             _swallowedThisDrill = 0;
-            Score += (float)(plan.Cut.AreaBefore - Predicates.SignedArea(plan.Merge.Polygon)) * 10f;
+            int multiplier = _combo != null ? _combo.Register(_elapsed) : 1;
+            float perArea = config != null ? config.pointsPerArea : 10f;
+            float points = (float)(plan.Cut.AreaBefore - Predicates.SignedArea(plan.Merge.Polygon)) * perArea * multiplier;
+            Score += points;
+            AreaScore += points;
+            if (points >= 1f)
+                ScorePopupSpawned?.Invoke(DrillCentre(plan), "+" + points.ToString("F0") + (multiplier > 1 ? "   \u00d7" + multiplier : ""));
+            if (multiplier > 1) SfxPlayer.Play(SfxId.Combo, 1f + 0.08f * (multiplier - 2));
             CheckObjectives();
+        }
+
+        /// <summary>Milieu de la galerie, en coordonnées monde (bulle de score).</summary>
+        private Vector3 DrillCentre(DrillPlan plan)
+        {
+            CutResult c = plan.Cut;
+            Vector2d mid = c.Frame.ToWorld(new Vector2d(c.SExit * 0.5, 0));
+            return planet.transform.TransformPoint(PlanetMeshBuilder.ToVector2(mid));
         }
 
         /// <summary>Victoire quand tous les objectifs sont satisfaits, défaite dès que l'un échoue (CdC §3).</summary>
@@ -306,7 +464,11 @@ namespace Topiaire.Gameplay
             State = outcome;
             if (outcome == Outcome.Won && level != null)
             {
-                if (level.timeLimit > 0) Score += Mathf.Max(0f, level.timeLimit - _elapsed) * 5f;
+                if (level.timeLimit > 0)
+                {
+                    TimeBonus = Mathf.Max(0f, level.timeLimit - _elapsed) * (config != null ? config.timeBonusPerSecond : 5f);
+                    Score += TimeBonus;
+                }
                 if (Application.isPlaying)
                 {
                     PlayerProgress progress = SaveSystem.Current;
@@ -314,6 +476,7 @@ namespace Topiaire.Gameplay
                     SaveSystem.Save(progress);
                 }
             }
+            SfxPlayer.Play(outcome == Outcome.Won ? SfxId.Victory : SfxId.Defeat);
             Ended?.Invoke(outcome);
         }
 

@@ -35,3 +35,15 @@ MonoBehaviour:
   maxFragments: 150
   scarWidth: 0.05
   defaultLives: 3
+  pointsPerArea: 10
+  enemyPoints: 50
+  allEnemiesBonus: 300
+  timeBonusPerSecond: 5
+  comboWindow: 3
+  comboMaxMultiplier: 5
+  gemPoints: 100
+  gemHoverHeight: 1.6
+  gemCollectRadius: 0.45
+  timerWarningSeconds: 10
+  musicVolume: 0.45
+  sfxVolume: 0.8

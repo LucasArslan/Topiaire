@@ -16502,6 +16502,7 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: afd3e07bc51168146b5cd129677189ae, type: 2}
   level: {fileID: 11400000, guid: 587f6e717c7065042aa5eda2a7379521, type: 2}
   showTitleOnFirstBoot: 1
+  gemMaterial: {fileID: 2100000, guid: 36ff513753a376b4baa68cd8909cc439, type: 2}
   crabTemplate: {fileID: 1407080464}
   patrollerTemplate: {fileID: 711491791}
   burrowerTemplate: {fileID: 113674135}

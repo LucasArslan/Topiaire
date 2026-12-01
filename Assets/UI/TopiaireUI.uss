@@ -577,3 +577,311 @@
     color: var(--text-muted);
     -unity-font-style: bold;
 }
+
+/* ---------- HUD : gemmes, aliens, combo ---------- */
+
+.hud-extra-row {
+    flex-direction: row;
+    margin-top: 8px;
+}
+
+.hud-chip {
+    font-size: 15px;
+    -unity-font-style: bold;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    margin-right: 8px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.hud-gems {
+    color: rgb(120, 228, 255);
+    background-color: rgba(40, 120, 150, 0.35);
+}
+
+.hud-aliens {
+    color: rgb(255, 160, 140);
+    background-color: rgba(150, 50, 40, 0.35);
+}
+
+.hud-combo {
+    margin-top: 8px;
+}
+
+.hud-combo-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.hud-combo-label {
+    color: var(--accent-gold);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.hud-combo-next {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-left: 10px;
+}
+
+.hud-combo-track {
+    height: 6px;
+    margin-top: 3px;
+    background-color: rgba(38, 68, 50, 0.72);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    overflow: hidden;
+}
+
+.hud-combo-fill {
+    height: 100%;
+    width: 100%;
+    background-color: var(--accent-gold);
+}
+
+.hud-timer-warning {
+    color: var(--accent-danger);
+}
+
+.hud-bottom {
+    align-items: center;
+}
+
+/* ---------- Tutoriel (niveau 1-1) ---------- */
+
+.coach {
+    max-width: 760px;
+    margin-bottom: 12px;
+    padding-left: 22px;
+    padding-right: 22px;
+    padding-top: 10px;
+    padding-bottom: 12px;
+    background-color: rgba(16, 30, 23, 0.94);
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-top-color: var(--accent-green);
+    border-right-color: var(--accent-green);
+    border-bottom-color: var(--accent-green);
+    border-left-color: var(--accent-green);
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    align-items: center;
+}
+
+.coach-step {
+    color: var(--accent-green);
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}
+
+.coach-text {
+    color: var(--text-primary);
+    font-size: 19px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-top: 2px;
+}
+
+/* ---------- Bulles, flash de dégât, bannière ---------- */
+
+.warning-popup {
+    color: rgb(255, 110, 100);
+    font-size: 19px;
+}
+
+.damage-flash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+    background-color: rgba(200, 20, 20, 0.16);
+    border-top-width: 44px;
+    border-right-width: 44px;
+    border-bottom-width: 44px;
+    border-left-width: 44px;
+    border-top-color: rgba(255, 40, 40, 0.5);
+    border-right-color: rgba(255, 40, 40, 0.5);
+    border-bottom-color: rgba(255, 40, 40, 0.5);
+    border-left-color: rgba(255, 40, 40, 0.5);
+}
+
+.banner-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    padding-top: 190px;
+}
+
+.banner {
+    align-items: center;
+    padding-left: 48px;
+    padding-right: 48px;
+    padding-top: 14px;
+    padding-bottom: 16px;
+    background-color: rgba(8, 15, 12, 0.82);
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: var(--border-gold);
+    border-bottom-color: var(--border-gold);
+}
+
+.banner-title {
+    color: var(--accent-gold);
+    font-size: 46px;
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    -unity-text-align: middle-center;
+}
+
+.banner-subtitle {
+    color: var(--text-primary);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    max-width: 900px;
+}
+
+/* ---------- Pause et victoire : étoiles, détail du score ---------- */
+
+.goals-list {
+    align-self: stretch;
+    margin-bottom: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.goal-row {
+    font-size: 16px;
+    color: var(--text-secondary);
+    white-space: normal;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.goal-achieved {
+    color: var(--accent-gold);
+    -unity-font-style: bold;
+}
+
+.goal-failed {
+    color: var(--text-muted);
+}
+
+.victory-panel {
+    min-width: 560px;
+}
+
+.victory-record {
+    color: rgb(255, 120, 80);
+    font-size: 24px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+}
+
+.score-breakdown {
+    align-self: stretch;
+    margin-bottom: 14px;
+}
+
+.breakdown-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(125, 175, 138, 0.18);
+}
+
+.breakdown-label {
+    color: var(--text-secondary);
+    font-size: 17px;
+}
+
+.breakdown-value {
+    color: var(--text-primary);
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.breakdown-total .breakdown-label,
+.breakdown-total .breakdown-value {
+    color: var(--accent-gold);
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+/* ---------- Options : réglages ---------- */
+
+.options-subheading {
+    color: var(--accent-gold);
+    font-size: 15px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+.settings-section {
+    margin-bottom: 6px;
+}
+
+.settings-slider,
+.settings-toggle {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.settings-slider > .unity-label,
+.settings-toggle > .unity-label {
+    color: var(--text-primary);
+    font-size: 17px;
+    min-width: 230px;
+}
+
+.settings-slider:focus > .unity-label,
+.settings-toggle:focus > .unity-label {
+    color: var(--accent-gold);
+}
+
+.settings-slider .unity-base-slider__tracker {
+    background-color: rgba(38, 68, 50, 0.9);
+    border-top-color: var(--border-subtle);
+    border-right-color: var(--border-subtle);
+    border-bottom-color: var(--border-subtle);
+    border-left-color: var(--border-subtle);
+}
+
+.settings-slider .unity-base-slider__dragger {
+    background-color: var(--accent-gold);
+    border-top-color: var(--accent-gold);
+    border-right-color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+    border-left-color: var(--accent-gold);
+}

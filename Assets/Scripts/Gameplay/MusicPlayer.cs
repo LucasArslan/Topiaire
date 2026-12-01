@@ -49,7 +49,7 @@ namespace Topiaire.Gameplay
             if (_instance == this) _instance = null;
         }
 
-        private float TargetVolume => config != null ? config.musicVolume : 0.45f;
+        private float TargetVolume => (config != null ? config.musicVolume : 0.45f) * GameSettings.MusicVolume;
 
         private void Update()
         {

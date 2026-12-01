@@ -109,6 +109,7 @@ namespace Topiaire.Gameplay
             {
                 case DrillState.Drilling:
                     CreateGallery(plan);
+                    SfxPlayer.Play(SfxId.Drill);
                     break;
                 case DrillState.Splitting:
                     CreatePieces(plan);
@@ -123,6 +124,7 @@ namespace Topiaire.Gameplay
 
         private void OnImpact(DrillPlan plan)
         {
+            SfxPlayer.Play(SfxId.Impact, plan.Merge != null && plan.Merge.Rejoined ? 1f : 1.2f);
             if (cameraShake == null || _planet.Config == null) return;
             if (plan.Merge != null && plan.Merge.Rejoined)
                 cameraShake.Shake(_planet.Config.impactShakeAmplitude, _planet.Config.impactShakeDuration);

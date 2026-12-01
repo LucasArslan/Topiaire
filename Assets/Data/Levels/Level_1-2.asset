@@ -128,7 +128,13 @@ MonoBehaviour:
       t: 0.5
     underground: 0
     speed: 2.4
-  gems: []
+  gems:
+  - edgeIndex: 6
+    t: 0.5420902
+  - edgeIndex: 55
+    t: 0.6770244
+  - edgeIndex: 34
+    t: 0.41069412
   nextLevel: {fileID: 11400000, guid: e6b5e909b5ad24342a1aec3b6a8849f6, type: 2}
   starMaxDrills: 10
   starTargetTime: 0

@@ -28,6 +28,25 @@ namespace Topiaire.Tests.EditMode
         }
 
         [Test]
+        public void GameConfig_ScoringAndFeedbackDefaultsAreUsable()
+        {
+            var c = ScriptableObject.CreateInstance<GameConfig>();
+            try
+            {
+                Assert.That(c.comboWindow, Is.GreaterThan(0f));
+                Assert.That(c.comboMaxMultiplier, Is.GreaterThanOrEqualTo(2));
+                Assert.That(c.gemPoints, Is.GreaterThan(0));
+                Assert.That(c.gemHoverHeight, Is.GreaterThan(0f));
+                Assert.That(c.gemCollectRadius, Is.GreaterThan(0f));
+                Assert.That(c.allEnemiesBonus, Is.GreaterThanOrEqualTo(0));
+                Assert.That(c.timeBonusPerSecond, Is.EqualTo(5f), "bonus de temps historique (5 points/s)");
+                Assert.That(c.timerWarningSeconds, Is.GreaterThan(0f));
+                Assert.That(c.sfxVolume, Is.InRange(0.01f, 1f));
+            }
+            finally { Object.DestroyImmediate(c); }
+        }
+
+        [Test]
         public void HazardZone_DefaultDurationsMatchTheSpecification()
         {
             var h = new HazardZoneDefinition();
@@ -85,6 +104,8 @@ namespace Topiaire.Tests.EditMode
                     Assert.That(e.anchor.edgeIndex, Is.LessThan(poly.Count), "Ancre ennemi hors bornes : " + ids[i]);
                 foreach (GrowthSourceDefinition g in loaded[i].growthSources)
                     Assert.That(g.anchor.edgeIndex, Is.LessThan(poly.Count), "Ancre bourgeon hors bornes : " + ids[i]);
+                foreach (EdgeAnchor gem in loaded[i].gems)
+                    Assert.That(gem.edgeIndex, Is.LessThan(poly.Count), "Ancre gemme hors bornes : " + ids[i]);
             }
 
             for (int i = 0; i + 1 < loaded.Length; i++)

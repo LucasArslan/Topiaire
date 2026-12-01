@@ -8,7 +8,7 @@ Le cahier des charges (CdC) v3 est la référence.
 - 0 erreur et 0 warning à la compilation.
 - On n'assouplit jamais un test ni une tolérance ε.
 - Les valeurs numériques vivent dans des ScriptableObjects (`GameConfig`, `LevelData`), jamais en dur.
-- Les messages de commit se terminent par la ligne `Co-Authored-By` habituelle.
+- Les messages de commit ne mentionnent jamais Claude (aucune ligne `Co-Authored-By`) : seuls Lucas et Noah apparaissent sur le dépôt.
 
 ## État actuel (J0 à J5 terminés, 193 tests EditMode verts)
 - **J1 à J3 faits et documentés** (`GEOMETRY_REPORT.md` v2, `DECISIONS.md`, `PLAN.md`) :

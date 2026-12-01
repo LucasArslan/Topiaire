@@ -70,5 +70,59 @@ namespace Topiaire.Tests.EditMode
                 Object.DestroyImmediate(go);
             }
         }
+
+        [Test]
+        public void UIController_ShowsGemsComboVictoryBreakdownAndOptions()
+        {
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/TopiaireUI.uxml");
+            var go = new GameObject("UITest2");
+            try
+            {
+                var controller = go.AddComponent<TopiaireUIController>();
+                VisualElement root = tree.Instantiate();
+                controller.BindTree(root);
+                controller.ShowHud();
+
+                // Gemmes, aliens et combo
+                controller.UpdateHudExtras(1, 3, 2, 4, 2, 3, 0.5f);
+                Assert.That(root.Q<Label>("hud-gems").text, Is.EqualTo("♦ 1 / 3"));
+                Assert.That(root.Q<Label>("hud-gems").ClassListContains("hidden"), Is.False);
+                Assert.That(root.Q<Label>("hud-aliens").text, Does.Contain("2"));
+                Assert.That(root.Q<VisualElement>("hud-combo").ClassListContains("hidden"), Is.False);
+                Assert.That(root.Q<Label>("hud-combo-label").text, Does.Contain("×2"));
+                Assert.That(root.Q<Label>("hud-combo-next").text, Does.Contain("×3"));
+
+                controller.UpdateHudExtras(0, 0, 0, 0, 0, 1, 0f);
+                Assert.That(root.Q<Label>("hud-gems").ClassListContains("hidden"), Is.True, "niveau sans gemme");
+                Assert.That(root.Q<Label>("hud-aliens").ClassListContains("hidden"), Is.True, "niveau sans alien");
+                Assert.That(root.Q<VisualElement>("hud-combo").ClassListContains("hidden"), Is.True, "aucune chaîne ouverte");
+
+                // Victoire : détail du score, record, conditions des étoiles
+                controller.ShowVictory(3, 1234f, 6, true);
+                controller.ShowVictoryDetails(new VictoryBreakdown
+                {
+                    AreaScore = 800f, EnemyScore = 150f, GemScore = 200f, BonusScore = 0f, TimeBonus = 84f,
+                    BestCombo = 3, GemsCollected = 2, GemsTotal = 3, IsNewRecord = true,
+                    Goals = new[] { new StarGoal("Tailler le buisson", true, false), new StarGoal("Sans perdre de vie", false, true) },
+                });
+                Assert.That(root.Q<Label>("victory-stars").text, Is.EqualTo("★★★"));
+                Assert.That(root.Q<Label>("victory-record").ClassListContains("hidden"), Is.False);
+                VisualElement breakdown = root.Q<VisualElement>("victory-breakdown");
+                Assert.That(breakdown.ClassListContains("hidden"), Is.False);
+                string all = string.Join("|", breakdown.Query<Label>().ToList().ConvertAll(l => l.text));
+                Assert.That(all, Does.Contain("800").And.Contain("150").And.Contain("2 / 3").And.Contain("×3"));
+                Assert.That(root.Q<VisualElement>("victory-goals").Query<Label>().ToList().Count, Is.GreaterThanOrEqualTo(2));
+
+                // Options : réglages présents
+                Assert.That(root.Q<Slider>("opt-music"), Is.Not.Null);
+                Assert.That(root.Q<Slider>("opt-sfx"), Is.Not.Null);
+                Assert.That(root.Q<Toggle>("opt-shake"), Is.Not.Null);
+                Assert.That(root.Q<Button>("btn-pause-options"), Is.Not.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }
