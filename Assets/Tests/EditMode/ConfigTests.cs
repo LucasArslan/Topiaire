@@ -47,6 +47,73 @@ namespace Topiaire.Tests.EditMode
         }
 
         [Test]
+        public void EnemiesOfEveryLevel_CanBeOutrun()
+        {
+            var config = UnityEditor.AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/Data/GameConfig.asset");
+            foreach (string id in new[] { "1-1", "1-2", "1-3", "2-1", "2-2", "2-3" })
+            {
+                var level = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Level_{id}.asset");
+                foreach (EnemyDefinition e in level.enemies)
+                {
+                    float factor = e.kind == EnemyKind.Patroller ? config.rollerRushFactor : config.enemyRushFactor;
+                    Assert.That(e.speed, Is.GreaterThan(0f), id);
+                    Assert.That(e.speed * factor, Is.LessThanOrEqualTo(0.9f * config.walkSpeed),
+                                "Les ennemis poursuivent le robot : il doit pouvoir les semer. Niveau " + id + ", " + e.kind);
+                }
+            }
+        }
+
+        [Test]
+        public void ChiefPhone_OnlyCallsInTheTutorialLevel()
+        {
+            foreach (string id in new[] { "1-1", "1-2", "1-3", "2-1", "2-2", "2-3" })
+            {
+                var level = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Level_{id}.asset");
+                Assert.That(level.chiefBriefing, Is.EqualTo(id == Topiaire.Gameplay.PlayerProgress.FirstLevelId), id);
+            }
+        }
+
+        [Test]
+        public void SuitPalette_OffersDistinctSuitsAndFallsBackToTheFirst()
+        {
+            var palette = UnityEditor.AssetDatabase.LoadAssetAtPath<SuitPalette>("Assets/Data/SuitPalette.asset");
+            Assert.That(palette, Is.Not.Null);
+            Assert.That(palette.suits.Count, Is.GreaterThanOrEqualTo(6));
+            for (int i = 0; i < palette.suits.Count; i++)
+            {
+                SuitPalette.Suit a = palette.suits[i];
+                Assert.That(a.id, Is.Not.Empty);
+                Assert.That(palette.Find(a.id), Is.SameAs(a), "Identifiant en double : " + a.id);
+                Assert.That(((Vector4)(a.suit - a.accent)).magnitude, Is.GreaterThan(0.2f), "Parements invisibles : " + a.id);
+                for (int j = i + 1; j < palette.suits.Count; j++)
+                    Assert.That(((Vector4)(a.suit - palette.suits[j].suit)).magnitude, Is.GreaterThan(0.1f),
+                                "Combinaisons trop proches : " + a.id + " et " + palette.suits[j].id);
+            }
+            Assert.That(palette.Find("inconnue"), Is.SameAs(palette.suits[0]));
+            Assert.That(palette.Find(""), Is.SameAs(palette.suits[0]));
+
+            var empty = ScriptableObject.CreateInstance<SuitPalette>();
+            try { Assert.That(empty.Find("blanc"), Is.Null); }
+            finally { Object.DestroyImmediate(empty); }
+        }
+
+        [Test]
+        public void EveryLevel_HasItsOwnPalette()
+        {
+            string[] ids = { "1-1", "1-2", "1-3", "2-1", "2-2", "2-3" };
+            for (int i = 0; i < ids.Length; i++)
+            for (int j = i + 1; j < ids.Length; j++)
+            {
+                LevelTheme a = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Level_{ids[i]}.asset").theme;
+                LevelTheme b = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>($"Assets/Data/Levels/Level_{ids[j]}.asset").theme;
+                Vector4 foliage = a.canopy - b.canopy, accent = a.uiAccent - b.uiAccent;
+                Assert.That(foliage.magnitude, Is.GreaterThan(0.2f), "Feuillages trop proches : " + ids[i] + " et " + ids[j]);
+                Assert.That(accent.magnitude, Is.GreaterThan(0.1f), "Accents trop proches : " + ids[i] + " et " + ids[j]);
+                Assert.That(a.leafTints.Length, Is.GreaterThan(0), ids[i]);
+            }
+        }
+
+        [Test]
         public void HazardZone_DefaultDurationsMatchTheSpecification()
         {
             var h = new HazardZoneDefinition();

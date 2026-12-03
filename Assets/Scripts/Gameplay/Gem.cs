@@ -58,9 +58,9 @@ namespace Topiaire.Gameplay
             glow.transform.localPosition = new Vector3(0f, 0f, -0.6f);
             _light = glow.AddComponent<Light>();
             _light.type = LightType.Point;
-            _light.color = new Color(0.35f, 0.9f, 1f);
+            _light.color = new Color(1f, 0.9f, 0.68f);
             _light.range = 2.4f;
-            _light.intensity = 1.5f;
+            _light.intensity = 0.8f;
             _light.shadows = LightShadows.None;
         }
 

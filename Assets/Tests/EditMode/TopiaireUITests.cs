@@ -42,6 +42,14 @@ namespace Topiaire.Tests.EditMode
                 Assert.That(root.Q<VisualElement>("hud-layer").ClassListContains("hidden"), Is.True);
                 Assert.That(root.Q<Label>("title-stars").text, Does.Contain("3"));
 
+                // 2 bis. Combinaisons : une pastille chacune, une seule choisie ; masquées quand les Options sont ouvertes.
+                var suits = AssetDatabase.LoadAssetAtPath<SuitPalette>("Assets/Data/SuitPalette.asset");
+                controller.BuildSuitSwatches(suits);
+                VisualElement swatches = root.Q<VisualElement>("suit-swatches");
+                Assert.That(swatches.childCount, Is.EqualTo(suits.suits.Count));
+                Assert.That(swatches.Query<Button>(className: "suit-swatch-selected").ToList().Count, Is.EqualTo(1));
+                Assert.That(root.Q<VisualElement>("title-suit").ClassListContains("hidden"), Is.False);
+
                 // 3. Sélection de niveau (débloqué vs verrouillé)
                 var l11 = AssetDatabase.LoadAssetAtPath<LevelData>("Assets/Data/Levels/Level_1-1.asset");
                 var l12 = AssetDatabase.LoadAssetAtPath<LevelData>("Assets/Data/Levels/Level_1-2.asset");

@@ -85,6 +85,37 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Vies par défaut, si le niveau n'en précise pas. CdC §2.")]
         [Min(1)] public int defaultLives = 3;
 
+        [Header("Ennemis : poursuite du robot")]
+        [Tooltip("Distance le long du contour (unités) à laquelle un ennemi repère le robot et charge. Plus loin, il le suit au pas.")]
+        [Min(0f)] public float enemyNoticeDistance = 6f;
+
+        [Tooltip("Une fois repéré, le robot est gardé en vue jusqu'à cette fraction de la distance de repérage.")]
+        [Min(1f)] public float enemyLoseFactor = 1.4f;
+
+        [Tooltip("Pause d'alerte au moment du repérage (s) : prévient le joueur.")]
+        [Min(0f)] public float enemyNoticePause = 0.4f;
+
+        [Tooltip("Facteur de vitesse du crabe et du fouisseur pendant la charge.")]
+        [Min(1f)] public float enemyRushFactor = 1.5f;
+
+        [Tooltip("Zone (unités) autour du robot, et autour du point opposé, où un ennemi garde son cap.")]
+        [Min(0f)] public float enemyTurnDeadZone = 0.3f;
+
+        [Tooltip("Écart minimal (unités) entre deux ennemis qui vont dans le même sens.")]
+        [Min(0f)] public float enemySpacing = 1.1f;
+
+        [Tooltip("Durée (s) pendant laquelle tous les ennemis sont sonnés après que l'un d'eux a touché le robot.")]
+        [Min(0f)] public float enemyHitStun = 1.6f;
+
+        [Tooltip("Accélération du rouleur (unités/s²) : faible = il dépasse sa cible avant de faire demi-tour.")]
+        [Min(0.1f)] public float rollerAcceleration = 2.6f;
+
+        [Tooltip("Facteur de vitesse du rouleur pendant la charge.")]
+        [Min(1f)] public float rollerRushFactor = 1.15f;
+
+        [Tooltip("Distance (unités) au robot à laquelle le fouisseur peut surgir.")]
+        [Min(0f)] public float burrowerEmergeDistance = 1.6f;
+
         [Header("Score")]
         [Tooltip("Points par unité² de planète taillée (avant multiplicateur de combo).")]
         [Min(0f)] public float pointsPerArea = 10f;

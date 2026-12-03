@@ -35,7 +35,9 @@ namespace Topiaire.Gameplay
         private readonly List<Color32> _cols = new List<Color32>(LeafCount * 5);
         private readonly List<int> _tris = new List<int>(LeafCount * 12);
 
-        public static void Spawn(Transform planetTransform, CutResult cut)
+        /// <param name="leafMaterial">Matériau des feuilles du niveau (copié) ; null = feuilles vertes.</param>
+        /// <param name="tints">Variantes de couleur des feuilles du niveau.</param>
+        public static void Spawn(Transform planetTransform, CutResult cut, Material leafMaterial, Color32[] tints)
         {
             if (planetTransform == null || cut == null) return;
             var go = new GameObject("LeafBurst3D");
@@ -48,16 +50,20 @@ namespace Topiaire.Gameplay
             fx._mesh.MarkDynamic();
             mf.sharedMesh = fx._mesh;
 
-            Shader sh = Shader.Find("Topiaire/Leaf3D") ?? Shader.Find("Universal Render Pipeline/Lit");
-            fx._material = new Material(sh) { hideFlags = HideFlags.DontSave };
+            if (leafMaterial != null) fx._material = new Material(leafMaterial) { hideFlags = HideFlags.DontSave };
+            else
+            {
+                Shader sh = Shader.Find("Topiaire/Leaf3D") ?? Shader.Find("Universal Render Pipeline/Lit");
+                fx._material = new Material(sh) { hideFlags = HideFlags.DontSave };
+            }
             fx._material.SetFloat("_WindSway", 0f);
             mr.sharedMaterial = fx._material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
 
-            fx.InitParticles(cut);
+            fx.InitParticles(cut, tints);
         }
 
-        private void InitParticles(CutResult cut)
+        private void InitParticles(CutResult cut, Color32[] tints)
         {
             _particles = new LeafParticle[LeafCount];
             Vector2 entry = PlanetMeshBuilder.ToVector2(cut.Frame.Origin);
@@ -80,9 +86,7 @@ namespace Topiaire.Gameplay
                     Rotation = Random.rotation,
                     AngularVelocity = Random.onUnitSphere * Random.Range(280f, 640f),
                     Size = Random.Range(0.24f, 0.44f),
-                    Color = Random.value < 0.25f
-                        ? new Color32(245, 225, 110, 255)
-                        : new Color32((byte)Random.Range(145, 225), (byte)Random.Range(215, 250), (byte)Random.Range(115, 165), 255),
+                    Color = tints[Random.Range(0, tints.Length)],
                 };
             }
             RebuildMesh(1f);

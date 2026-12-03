@@ -81,17 +81,17 @@ namespace Topiaire.Gameplay
                 switch (z.State)
                 {
                     case HazardState.Dormant:
-                        AddBand3D(contour, z.Arc, 0.10f, 0.14f, new Color32(120, 58, 76, 235), true, 0.08f);
+                        AddBand3D(contour, z.Arc, 0.10f, 0.14f, new Color32(96, 66, 58, 235), true, 0.08f);
                         break;
                     case HazardState.Alert:
                     {
                         float blink = 0.55f + 0.45f * Mathf.Sin((float)z.PhaseProgress * Mathf.PI * 6f);
                         byte g = (byte)Mathf.RoundToInt(Mathf.Lerp(110f, 200f, blink));
-                        AddBand3D(contour, z.Arc, 0.15f, 0.20f, new Color32(255, g, 35, 250), true, 0.20f * blink);
+                        AddBand3D(contour, z.Arc, 0.15f, 0.20f, new Color32(214, g, 48, 250), true, 0.20f * blink);
                         break;
                     }
                     case HazardState.Active:
-                        AddBand3D(contour, z.Arc, 0.18f, 0.26f, new Color32(250, 42, 52, 255), true, 0.42f);
+                        AddBand3D(contour, z.Arc, 0.18f, 0.26f, new Color32(186, 44, 30, 255), true, 0.42f);
                         break;
                 }
             }
@@ -101,8 +101,8 @@ namespace Topiaire.Gameplay
                 Vector2 center = PlanetMeshBuilder.ToVector2(_planet.CorePoint.Value);
                 float margin = _planet.Config != null ? _planet.Config.coreMargin : 0.6f;
                 AddCrystalOctahedron3D(new Vector3(center.x, center.y, Z - 0.18f), 0.28f, Time.time * 55f,
-                                       new Color32(255, 218, 68, 255));
-                if (margin > 0.05f) AddRing(center, margin, 0.05f, new Color32(255, 224, 110, 125), Z - 0.02f);
+                                       new Color32(224, 186, 104, 255));
+                if (margin > 0.05f) AddRing(center, margin, 0.05f, new Color32(226, 206, 150, 125), Z - 0.02f);
             }
 
             _mesh.Clear();

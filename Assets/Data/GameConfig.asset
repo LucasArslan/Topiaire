@@ -35,6 +35,16 @@ MonoBehaviour:
   maxFragments: 150
   scarWidth: 0.05
   defaultLives: 3
+  enemyNoticeDistance: 6
+  enemyLoseFactor: 1.4
+  enemyNoticePause: 0.4
+  enemyRushFactor: 1.5
+  enemyTurnDeadZone: 0.3
+  enemySpacing: 1.1
+  enemyHitStun: 1.6
+  rollerAcceleration: 2.6
+  rollerRushFactor: 1.15
+  burrowerEmergeDistance: 1.6
   pointsPerArea: 10
   enemyPoints: 50
   allEnemiesBonus: 300

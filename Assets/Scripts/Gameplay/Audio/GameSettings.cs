@@ -5,18 +5,25 @@ namespace Topiaire.Gameplay
 {
     /// <summary>
     /// Réglages du joueur (menu Options), conservés dans les PlayerPrefs : volumes de la musique et des bruitages
-    /// (multiplicateurs de 0 à 1 appliqués aux volumes de <c>GameConfig</c>), secousses de caméra.
+    /// (multiplicateurs de 0 à 1 appliqués aux volumes de <c>GameConfig</c>), secousses de caméra, combinaison du cosmonaute.
     /// </summary>
     public static class GameSettings
     {
-        private const string MusicKey = "Topiaire.MusicVolume";
-        private const string SfxKey = "Topiaire.SfxVolume";
+        /// <summary>Volume de la musique et des bruitages tant que le joueur n'a rien réglé.</summary>
+        public const float DefaultVolume = 0.25f;
+
+        // « Level » : les réglages enregistrés avant le passage à 25 % (clés « Volume ») sont ignorés.
+        private const string MusicKey = "Topiaire.MusicLevel";
+        private const string SfxKey = "Topiaire.SfxLevel";
         private const string ShakeKey = "Topiaire.ScreenShake";
 
+        private const string SuitKey = "Topiaire.Suit";
+
         private static bool _loaded;
-        private static float _music = 1f;
-        private static float _sfx = 1f;
+        private static float _music = DefaultVolume;
+        private static float _sfx = DefaultVolume;
         private static bool _shake = true;
+        private static string _suit = "";
 
         /// <summary>Un réglage a changé.</summary>
         public static event Action Changed;
@@ -57,6 +64,19 @@ namespace Topiaire.Gameplay
             }
         }
 
+        /// <summary>Identifiant de la combinaison choisie (<c>SuitPalette</c>) ; vide : celle par défaut.</summary>
+        public static string SuitId
+        {
+            get { Load(); return _suit; }
+            set
+            {
+                Load();
+                _suit = value ?? "";
+                PlayerPrefs.SetString(SuitKey, _suit);
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Écrit les réglages sur le disque (à la fermeture du menu Options).</summary>
         public static void Save() => PlayerPrefs.Save();
 
@@ -64,9 +84,10 @@ namespace Topiaire.Gameplay
         {
             if (_loaded) return;
             _loaded = true;
-            _music = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
-            _sfx = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 1f));
+            _music = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, DefaultVolume));
+            _sfx = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, DefaultVolume));
             _shake = PlayerPrefs.GetInt(ShakeKey, 1) != 0;
+            _suit = PlayerPrefs.GetString(SuitKey, "");
         }
     }
 }

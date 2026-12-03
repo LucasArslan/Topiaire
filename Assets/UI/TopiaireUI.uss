@@ -1,17 +1,24 @@
 :root {
-    --bg-backdrop: rgba(8, 15, 12, 0.78);
-    --bg-panel: rgba(16, 30, 23, 0.92);
-    --bg-card: rgba(24, 45, 34, 0.94);
-    --bg-card-hover: rgba(36, 66, 49, 0.98);
-    --bg-card-locked: rgba(18, 24, 21, 0.72);
-    --border-gold: rgb(232, 185, 49);
-    --border-subtle: rgba(125, 175, 138, 0.35);
-    --accent-green: rgb(91, 214, 110);
-    --accent-gold: rgb(245, 200, 66);
-    --accent-danger: rgb(238, 75, 75);
-    --text-primary: rgb(244, 248, 242);
-    --text-secondary: rgb(178, 201, 184);
-    --text-muted: rgb(118, 142, 125);
+    /* Plaque émaillée de jardin : vert bouteille, lettres crème, brique et moutarde. */
+    --bg-backdrop: rgba(15, 19, 16, 0.62);
+    --bg-panel: rgb(39, 56, 45);
+    --bg-card: rgb(52, 71, 57);
+    --bg-card-hover: rgb(68, 89, 70);
+    --bg-card-locked: rgb(44, 55, 47);
+    --bg-track: rgb(27, 39, 31);
+    --bg-primary: rgb(169, 80, 52);
+    --bg-primary-hover: rgb(186, 95, 64);
+    --border-frame: rgb(196, 187, 158);
+    --border-subtle: rgb(84, 101, 84);
+    --border-faint: rgb(60, 78, 63);
+    --accent-title: rgb(236, 228, 206);
+    --accent-focus: rgb(236, 228, 206);
+    --accent-gold: rgb(216, 172, 84);
+    --accent-good: rgb(150, 176, 106);
+    --accent-danger: rgb(214, 100, 82);
+    --text-primary: rgb(236, 229, 211);
+    --text-secondary: rgb(192, 194, 172);
+    --text-muted: rgb(140, 150, 130);
 }
 
 .screen-root {
@@ -53,14 +60,14 @@
     border-right-width: 2px;
     border-bottom-width: 2px;
     border-left-width: 2px;
-    border-top-color: var(--border-subtle);
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-    border-left-color: var(--border-subtle);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-color: rgb(27, 39, 31);
+    border-right-color: rgb(27, 39, 31);
+    border-bottom-color: rgb(27, 39, 31);
+    border-left-color: rgb(27, 39, 31);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
     padding-left: 18px;
     padding-right: 18px;
     padding-top: 12px;
@@ -69,7 +76,7 @@
 }
 
 .hud-level-title {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     font-size: 16px;
     -unity-font-style: bold;
     letter-spacing: 1px;
@@ -108,7 +115,7 @@
 
 .hud-progress-track {
     height: 12px;
-    background-color: rgba(38, 68, 50, 0.72);
+    background-color: var(--bg-track);
     border-top-width: 1px;
     border-right-width: 1px;
     border-bottom-width: 1px;
@@ -127,7 +134,7 @@
 .hud-progress-fill {
     height: 100%;
     width: 0%;
-    background-color: var(--accent-green);
+    background-color: var(--accent-good);
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
     border-bottom-left-radius: 6px;
@@ -164,11 +171,11 @@
 
 .hud-hint-bar {
     align-self: center;
-    background-color: rgba(12, 22, 17, 0.82);
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
+    background-color: rgba(39, 56, 45, 0.9);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
     padding-left: 18px;
     padding-right: 18px;
     padding-top: 6px;
@@ -216,14 +223,14 @@
     border-right-width: 2px;
     border-bottom-width: 3px;
     border-left-width: 2px;
-    border-top-color: var(--border-gold);
-    border-right-color: var(--border-gold);
-    border-bottom-color: var(--border-gold);
-    border-left-color: var(--border-gold);
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    border-bottom-left-radius: 18px;
-    border-bottom-right-radius: 18px;
+    border-top-color: var(--border-frame);
+    border-right-color: var(--border-frame);
+    border-bottom-color: var(--border-frame);
+    border-left-color: var(--border-frame);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
     padding-left: 40px;
     padding-right: 40px;
     padding-top: 32px;
@@ -238,10 +245,10 @@
 }
 
 .display-title {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     font-size: 52px;
     -unity-font-style: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
     -unity-text-align: middle-center;
     margin-bottom: 6px;
 }
@@ -301,30 +308,35 @@
     border-right-color: var(--border-subtle);
     border-bottom-color: var(--border-subtle);
     border-left-color: var(--border-subtle);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
     transition-property: background-color, scale, border-top-color, border-right-color, border-bottom-color, border-left-color;
     transition-duration: 0.14s;
 }
 
 .menu-btn-primary {
-    background-color: rgb(38, 92, 54);
-    border-top-color: var(--accent-green);
-    border-right-color: var(--accent-green);
-    border-bottom-color: var(--accent-green);
-    border-left-color: var(--accent-green);
+    background-color: var(--bg-primary);
+    border-top-color: var(--bg-primary);
+    border-right-color: var(--bg-primary);
+    border-bottom-color: var(--bg-primary);
+    border-left-color: var(--bg-primary);
 }
+
 
 .menu-btn:hover,
 .menu-btn:focus {
     background-color: var(--bg-card-hover);
-    border-top-color: var(--accent-gold);
-    border-right-color: var(--accent-gold);
-    border-bottom-color: var(--accent-gold);
-    border-left-color: var(--accent-gold);
-    scale: 1.03 1.03;
+    border-top-color: var(--accent-focus);
+    border-right-color: var(--accent-focus);
+    border-bottom-color: var(--accent-focus);
+    border-left-color: var(--accent-focus);
+}
+
+.menu-btn-primary:hover,
+.menu-btn-primary:focus {
+    background-color: var(--bg-primary-hover);
 }
 
 .menu-btn:active {
@@ -361,10 +373,10 @@
     border-right-color: var(--border-subtle);
     border-bottom-color: var(--border-subtle);
     border-left-color: var(--border-subtle);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
     align-items: flex-start;
     justify-content: space-between;
     transition-property: background-color, scale, border-top-color, border-right-color, border-bottom-color, border-left-color;
@@ -374,11 +386,10 @@
 .level-card:hover,
 .level-card:focus {
     background-color: var(--bg-card-hover);
-    border-top-color: var(--accent-gold);
-    border-right-color: var(--accent-gold);
-    border-bottom-color: var(--accent-gold);
-    border-left-color: var(--accent-gold);
-    scale: 1.03 1.03;
+    border-top-color: var(--accent-focus);
+    border-right-color: var(--accent-focus);
+    border-bottom-color: var(--accent-focus);
+    border-left-color: var(--accent-focus);
 }
 
 .level-card-locked {
@@ -386,8 +397,20 @@
     opacity: 0.58;
 }
 
+.level-card-swatch {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    width: 22px;
+    height: 22px;
+    border-top-left-radius: 11px;
+    border-top-right-radius: 11px;
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
+}
+
 .level-card-id {
-    color: var(--accent-gold);
+    color: var(--text-secondary);
     font-size: 15px;
     -unity-font-style: bold;
 }
@@ -427,9 +450,9 @@
 .title-sidebar {
     width: 440px;
     height: 100%;
-    background-color: rgba(8, 15, 12, 0.86);
-    border-right-width: 2px;
-    border-right-color: var(--border-gold);
+    background-color: var(--bg-panel);
+    border-right-width: 3px;
+    border-right-color: rgb(27, 39, 31);
     padding-left: 52px;
     padding-right: 40px;
     padding-top: 56px;
@@ -441,10 +464,10 @@
 }
 
 .title-game-name {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     font-size: 64px;
     -unity-font-style: bold;
-    letter-spacing: 4px;
+    letter-spacing: 1px;
     margin-left: 0;
     padding-left: 0;
 }
@@ -456,7 +479,7 @@
 }
 
 .title-collab-x {
-    color: var(--text-secondary);
+    color: var(--accent-focus);
     font-size: 30px;
     margin-left: 0;
     padding-left: 0;
@@ -467,7 +490,7 @@
     color: var(--text-primary);
     font-size: 30px;
     -unity-font-style: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
 }
 
 .title-tagline {
@@ -511,20 +534,98 @@
     justify-content: center;
 }
 
+/* Choix de la combinaison, sous le cosmonaute (centré sur lui : voir TitleAstronaut.viewport). */
+
+.title-suit {
+    position: absolute;
+    left: 84%;
+    bottom: 112px;
+    width: 440px;
+    margin-left: -220px;
+    align-items: center;
+}
+
+.suit-name {
+    color: var(--text-primary);
+    font-size: 19px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+}
+
+.suit-swatches {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.suit-swatch {
+    width: 38px;
+    height: 38px;
+    margin-left: 6px;
+    margin-right: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    align-items: center;
+    justify-content: center;
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-left-width: 3px;
+    border-top-color: rgb(27, 39, 31);
+    border-right-color: rgb(27, 39, 31);
+    border-bottom-color: rgb(27, 39, 31);
+    border-left-color: rgb(27, 39, 31);
+    border-top-left-radius: 19px;
+    border-top-right-radius: 19px;
+    border-bottom-left-radius: 19px;
+    border-bottom-right-radius: 19px;
+}
+
+.suit-swatch:hover,
+.suit-swatch:focus {
+    border-top-color: var(--accent-title);
+    border-right-color: var(--accent-title);
+    border-bottom-color: var(--accent-title);
+    border-left-color: var(--accent-title);
+}
+
+.suit-swatch-selected,
+.suit-swatch-selected:hover,
+.suit-swatch-selected:focus {
+    scale: 1.22 1.22;
+    border-top-color: var(--accent-gold);
+    border-right-color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+    border-left-color: var(--accent-gold);
+}
+
+.suit-swatch-accent {
+    width: 12px;
+    height: 12px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
 .options-card {
     background-color: var(--bg-panel);
     border-top-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 3px;
     border-left-width: 2px;
-    border-top-color: var(--border-gold);
-    border-right-color: var(--border-gold);
-    border-bottom-color: var(--border-gold);
-    border-left-color: var(--border-gold);
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    border-bottom-left-radius: 18px;
-    border-bottom-right-radius: 18px;
+    border-top-color: var(--border-frame);
+    border-right-color: var(--border-frame);
+    border-bottom-color: var(--border-frame);
+    border-left-color: var(--border-frame);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
     padding-left: 32px;
     padding-right: 32px;
     padding-top: 26px;
@@ -538,7 +639,7 @@
     padding-top: 7px;
     padding-bottom: 7px;
     border-bottom-width: 1px;
-    border-bottom-color: rgba(125, 175, 138, 0.18);
+    border-bottom-color: var(--border-faint);
 }
 
 .controls-header {
@@ -562,7 +663,7 @@
 }
 
 .controls-key {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     background-color: rgba(255, 255, 255, 0.05);
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
@@ -588,25 +689,21 @@
 .hud-chip {
     font-size: 15px;
     -unity-font-style: bold;
-    padding-left: 10px;
-    padding-right: 10px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    margin-right: 8px;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
+    margin-left: 0;
+    padding-left: 0;
+    margin-right: 16px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
 }
 
 .hud-gems {
-    color: rgb(120, 228, 255);
-    background-color: rgba(40, 120, 150, 0.35);
+    color: rgb(222, 206, 160);
 }
 
 .hud-aliens {
-    color: rgb(255, 160, 140);
-    background-color: rgba(150, 50, 40, 0.35);
+    color: rgb(222, 160, 132);
 }
 
 .hud-combo {
@@ -634,7 +731,7 @@
 .hud-combo-track {
     height: 6px;
     margin-top: 3px;
-    background-color: rgba(38, 68, 50, 0.72);
+    background-color: var(--bg-track);
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
     border-bottom-left-radius: 3px;
@@ -665,27 +762,27 @@
     padding-right: 22px;
     padding-top: 10px;
     padding-bottom: 12px;
-    background-color: rgba(16, 30, 23, 0.94);
+    background-color: var(--bg-panel);
     border-top-width: 2px;
     border-right-width: 2px;
     border-bottom-width: 2px;
     border-left-width: 2px;
-    border-top-color: var(--accent-green);
-    border-right-color: var(--accent-green);
-    border-bottom-color: var(--accent-green);
-    border-left-color: var(--accent-green);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-color: rgb(27, 39, 31);
+    border-right-color: rgb(27, 39, 31);
+    border-bottom-color: rgb(27, 39, 31);
+    border-left-color: rgb(27, 39, 31);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
     align-items: center;
 }
 
 .coach-step {
-    color: var(--accent-green);
+    color: var(--accent-good);
     font-size: 13px;
     -unity-font-style: bold;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
 }
 
 .coach-text {
@@ -699,7 +796,7 @@
 /* ---------- Bulles, flash de dégât, bannière ---------- */
 
 .warning-popup {
-    color: rgb(255, 110, 100);
+    color: rgb(226, 128, 104);
     font-size: 19px;
 }
 
@@ -710,15 +807,15 @@
     top: 0;
     bottom: 0;
     opacity: 0;
-    background-color: rgba(200, 20, 20, 0.16);
+    background-color: rgba(140, 40, 28, 0.16);
     border-top-width: 44px;
     border-right-width: 44px;
     border-bottom-width: 44px;
     border-left-width: 44px;
-    border-top-color: rgba(255, 40, 40, 0.5);
-    border-right-color: rgba(255, 40, 40, 0.5);
-    border-bottom-color: rgba(255, 40, 40, 0.5);
-    border-left-color: rgba(255, 40, 40, 0.5);
+    border-top-color: rgba(160, 48, 34, 0.5);
+    border-right-color: rgba(160, 48, 34, 0.5);
+    border-bottom-color: rgba(160, 48, 34, 0.5);
+    border-left-color: rgba(160, 48, 34, 0.5);
 }
 
 .banner-layer {
@@ -728,7 +825,7 @@
     top: 0;
     bottom: 0;
     align-items: center;
-    padding-top: 190px;
+    padding-top: 26px;
 }
 
 .banner {
@@ -737,18 +834,18 @@
     padding-right: 48px;
     padding-top: 14px;
     padding-bottom: 16px;
-    background-color: rgba(8, 15, 12, 0.82);
-    border-top-width: 2px;
-    border-bottom-width: 2px;
-    border-top-color: var(--border-gold);
-    border-bottom-color: var(--border-gold);
+    background-color: var(--bg-panel);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
 }
 
 .banner-title {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     font-size: 46px;
     -unity-font-style: bold;
-    letter-spacing: 4px;
+    letter-spacing: 1px;
     -unity-text-align: middle-center;
 }
 
@@ -770,10 +867,10 @@
     padding-top: 8px;
     padding-bottom: 8px;
     background-color: rgba(255, 255, 255, 0.04);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
 }
 
 .goal-row {
@@ -798,10 +895,10 @@
 }
 
 .victory-record {
-    color: rgb(255, 120, 80);
+    color: var(--accent-gold);
     font-size: 24px;
     -unity-font-style: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
     margin-bottom: 6px;
 }
 
@@ -816,7 +913,7 @@
     padding-top: 3px;
     padding-bottom: 3px;
     border-bottom-width: 1px;
-    border-bottom-color: rgba(125, 175, 138, 0.18);
+    border-bottom-color: var(--border-faint);
 }
 
 .breakdown-label {
@@ -840,10 +937,10 @@
 /* ---------- Options : réglages ---------- */
 
 .options-subheading {
-    color: var(--accent-gold);
+    color: var(--accent-title);
     font-size: 15px;
     -unity-font-style: bold;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     margin-top: 10px;
     margin-bottom: 4px;
 }
@@ -871,7 +968,7 @@
 }
 
 .settings-slider .unity-base-slider__tracker {
-    background-color: rgba(38, 68, 50, 0.9);
+    background-color: var(--bg-track);
     border-top-color: var(--border-subtle);
     border-right-color: var(--border-subtle);
     border-bottom-color: var(--border-subtle);
@@ -879,9 +976,9 @@
 }
 
 .settings-slider .unity-base-slider__dragger {
-    background-color: var(--accent-gold);
-    border-top-color: var(--accent-gold);
-    border-right-color: var(--accent-gold);
-    border-bottom-color: var(--accent-gold);
-    border-left-color: var(--accent-gold);
+    background-color: var(--accent-focus);
+    border-top-color: var(--accent-focus);
+    border-right-color: var(--accent-focus);
+    border-bottom-color: var(--accent-focus);
+    border-left-color: var(--accent-focus);
 }

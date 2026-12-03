@@ -4,48 +4,34 @@ using UnityEngine;
 namespace Topiaire.Gameplay.Enemies
 {
     /// <summary>
-    /// Patrouilleur rapide (CdC §6, monde 3) : fait l'aller-retour sur un tronçon du contour autour de son point de
-    /// départ, à vitesse constante, avec un court arrêt à chaque bout. Prévisible : on passe en sautant au bon moment.
-    /// Le tronçon suit la planète : il est mesuré depuis le centre, qui est réancré à chaque forage avec l'ennemi.
+    /// Rouleur rapide (cloporte en boule) : roule vers le robot avec de l'inertie. Il ne peut pas tourner sur place :
+    /// si on le saute, il dépasse sa cible, freine, puis revient. C'est le moment de forer ou de filer.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PatrollerEnemy : EnemyBase
     {
-        [Tooltip("Demi-longueur du tronçon patrouillé (unités de contour).")]
-        [SerializeField] private float halfRange = 3f;
-        [SerializeField] private float endPause = 0.4f;
+        /// <summary>Vitesse (unités/s) sous laquelle il est considéré à l'arrêt (demi-tour).</summary>
+        private const float StillSpeed = 0.25f;
 
-        private double _travelled;
-        private float _pauseUntil;
+        private double _velocity;
 
-        /// <summary>Arrêt en bout de tronçon.</summary>
-        public bool IsPaused => Time.time < _pauseUntil;
-
-        protected override void Start()
-        {
-            base.Start();
-            Direction = 1f;
-            _travelled = 0;
-        }
+        /// <summary>Presque à l'arrêt : il freine pour faire demi-tour.</summary>
+        public bool IsPaused => Mathf.Abs((float)_velocity) < StillSpeed;
 
         protected override void Move(float dt, PlayerController player)
         {
-            if (Time.time < _pauseUntil) return;
-            double step = Direction * speed * dt;
-            _travelled += step;
-            ArcLength = ContourPath.Wrap(ArcLength + step, ContourLength);
-            if (System.Math.Abs(_travelled) >= halfRange)
-            {
-                _travelled = System.Math.Sign(_travelled) * halfRange;
-                Direction = -Direction;
-                _pauseUntil = Time.time + endPause;
-            }
+            Track(player);
+            float factor = IsChasing ? Config.rollerRushFactor : 1f;
+            double target = IsAlerted || IsBlockedAhead() ? 0 : Direction * speed * factor;
+            _velocity = ContourChase.Approach(_velocity, target, Config.rollerAcceleration * dt);
+            ArcLength = ContourPath.Wrap(ArcLength + _velocity * dt, ContourLength);
         }
 
         protected override void Animate(bool walking)
         {
             base.Animate(walking);
-            if (visual != null) visual.Rotate(0f, 0f, -Direction * speed * 180f * Time.deltaTime, Space.Self);
+            if (IsStunned) _velocity = 0;
+            if (visual != null) visual.Rotate(0f, 0f, -(float)_velocity * 180f * Time.deltaTime, Space.Self);
         }
     }
 }

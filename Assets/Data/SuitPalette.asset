@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e367093861fade84abd9aeef7888c527, type: 3}
+  m_Name: SuitPalette
+  m_EditorClassIdentifier: Topiaire.Gameplay::Topiaire.Gameplay.Config.SuitPalette
+  suits:
+  - id: blanc
+    displayName: Blanc
+    suit: {r: 0.95, g: 0.96, b: 0.98, a: 1}
+    accent: {r: 0.95, g: 0.42, b: 0.14, a: 1}
+  - id: moutarde
+    displayName: Moutarde
+    suit: {r: 0.78, g: 0.52, b: 0.12, a: 1}
+    accent: {r: 0.26, g: 0.27, b: 0.28, a: 1}
+  - id: brique
+    displayName: Brique
+    suit: {r: 0.7, g: 0.28, b: 0.18, a: 1}
+    accent: {r: 0.93, g: 0.86, b: 0.7, a: 1}
+  - id: rose
+    displayName: Vieux rose
+    suit: {r: 0.74, g: 0.38, b: 0.4, a: 1}
+    accent: {r: 0.38, g: 0.22, b: 0.26, a: 1}
+  - id: olive
+    displayName: Olive
+    suit: {r: 0.42, g: 0.48, b: 0.25, a: 1}
+    accent: {r: 0.9, g: 0.68, b: 0.3, a: 1}
+  - id: ardoise
+    displayName: Ardoise
+    suit: {r: 0.27, g: 0.4, b: 0.53, a: 1}
+    accent: {r: 0.92, g: 0.86, b: 0.72, a: 1}
+  - id: lavande
+    displayName: Lavande
+    suit: {r: 0.43, g: 0.36, b: 0.62, a: 1}
+    accent: {r: 0.93, g: 0.88, b: 0.76, a: 1}
+  - id: anthracite
+    displayName: Anthracite
+    suit: {r: 0.19, g: 0.2, b: 0.22, a: 1}
+    accent: {r: 0.9, g: 0.55, b: 0.18, a: 1}

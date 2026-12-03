@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Value: 0.95
   intensity:
     m_OverrideState: 1
-    m_Value: 0.9
+    m_Value: 0.4
   scatter:
     m_OverrideState: 1
     m_Value: 0.65
@@ -163,7 +163,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: 14
+    m_Value: 0
 --- !u!114 &7336277243107164648
 MonoBehaviour:
   m_ObjectHideFlags: 3

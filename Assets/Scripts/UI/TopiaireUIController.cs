@@ -44,6 +44,10 @@ namespace Topiaire.UI
         [SerializeField] private GameSession session;
         [SerializeField] private LevelData[] levels = new LevelData[0];
 
+        [Header("Cosmonaute de l'écran titre")]
+        [SerializeField] private TitleAstronaut titleAstronaut;
+        [SerializeField] private SuitPalette suitPalette;
+
         [Header("Audio (accroche J6)")]
         public UnityEvent onButtonClicked;
 
@@ -82,6 +86,9 @@ namespace Topiaire.UI
         private Label _hudComboNext;
         private VisualElement _hudComboFill;
 
+        private VisualElement _titleSuit;
+        private VisualElement _suitSwatches;
+        private Label _suitName;
         private Label _titleStars;
         private Label _levelSelectSubtitle;
         private Label _pauseLevelLabel;
@@ -110,6 +117,7 @@ namespace Topiaire.UI
         private float _bannerAge;
         private float _bannerDuration;
         private bool _levelBannerShown;
+        private LevelData _accentLevel;
         private float _playingFor;
         private float _victoryShownAt = -10f;
 
@@ -225,6 +233,9 @@ namespace Topiaire.UI
             _hudComboNext = _root.Q<Label>("hud-combo-next");
             _hudComboFill = _root.Q<VisualElement>("hud-combo-fill");
 
+            _titleSuit = _root.Q<VisualElement>("title-suit");
+            _suitSwatches = _root.Q<VisualElement>("suit-swatches");
+            _suitName = _root.Q<Label>("suit-name");
             _titleStars = _root.Q<Label>("title-stars");
             _levelSelectSubtitle = _root.Q<Label>("level-select-subtitle");
             _pauseLevelLabel = _root.Q<Label>("pause-level-label");
@@ -239,6 +250,7 @@ namespace Topiaire.UI
             _coachText = _root.Q<Label>("coach-text");
 
             BindOptionControls();
+            BuildSuitSwatches(suitPalette);
 
             WireButton("btn-title-play", OnTitlePlayClicked);
             WireButton("btn-title-levels", () => { _returnToPauseFromLevels = false; ShowLevelSelect(); });
@@ -250,6 +262,7 @@ namespace Topiaire.UI
                 bool open = _titleOptions != null && _titleOptions.ClassListContains(HiddenClass);
                 SyncOptionControls();
                 SetVisible(_titleOptions, open);
+                ShowAstronaut(!open);
                 if (open) _optMusic?.Focus();
                 else
                 {
@@ -294,6 +307,55 @@ namespace Topiaire.UI
                 SfxPlayer.Play(SfxId.Click);
                 callback?.Invoke();
             };
+        }
+
+        // ---------- Combinaison du cosmonaute (écran titre) ----------
+
+        /// <summary>Une pastille par combinaison, sous le cosmonaute (appelable aussi en test).</summary>
+        public void BuildSuitSwatches(SuitPalette palette)
+        {
+            if (_suitSwatches == null) return;
+            _suitSwatches.Clear();
+            if (palette == null) return;
+            foreach (SuitPalette.Suit suit in palette.suits)
+            {
+                SuitPalette.Suit s = suit;
+                var swatch = new Button { name = $"suit-{s.id}", tooltip = s.displayName };
+                swatch.AddToClassList("suit-swatch");
+                swatch.style.backgroundColor = s.suit;
+                var accent = new VisualElement { pickingMode = PickingMode.Ignore };
+                accent.AddToClassList("suit-swatch-accent");
+                accent.style.backgroundColor = s.accent;
+                swatch.Add(accent);
+                swatch.clicked += () => ChooseSuit(palette, s);
+                _suitSwatches.Add(swatch);
+            }
+            SyncSuit(palette);
+        }
+
+        private void ChooseSuit(SuitPalette palette, SuitPalette.Suit suit)
+        {
+            SfxPlayer.Play(SfxId.Click);
+            if (palette.Find(GameSettings.SuitId) == suit) return;
+            GameSettings.SuitId = suit.id;
+            GameSettings.Save();
+            SyncSuit(palette);
+            if (titleAstronaut != null) titleAstronaut.Spin();
+        }
+
+        private void SyncSuit(SuitPalette palette)
+        {
+            SuitPalette.Suit current = palette.Find(GameSettings.SuitId);
+            if (current == null) return;
+            if (_suitName != null) _suitName.text = $"Combinaison : {current.displayName}";
+            foreach (VisualElement swatch in _suitSwatches.Children())
+                swatch.EnableInClassList("suit-swatch-selected", swatch.name == $"suit-{current.id}");
+        }
+
+        private void ShowAstronaut(bool visible)
+        {
+            SetVisible(_titleSuit, visible);
+            if (titleAstronaut != null) titleAstronaut.SetVisible(visible);
         }
 
         // ---------- Options (réglages du joueur) ----------
@@ -362,7 +424,11 @@ namespace Topiaire.UI
                     FocusButton("btn-pause-options");
                 }
             }
-            else FocusButton("btn-title-options");
+            else
+            {
+                ShowAstronaut(true);
+                FocusButton("btn-title-options");
+            }
         }
 
         // ---------- Boucle ----------
@@ -410,6 +476,15 @@ namespace Topiaire.UI
             UpdateHudExtras(session.GemsCollected, session.GemsTotal, session.EnemiesLeft, session.EnemiesTotal,
                             session.ComboMultiplier, session.NextComboMultiplier, session.ComboRemaining01);
             UpdateTimerWarning(showTimer, session.RemainingTime);
+            ApplyLevelAccent(lvl);
+        }
+
+        /// <summary>La barre de progression prend la couleur du feuillage (une seule fois par niveau).</summary>
+        private void ApplyLevelAccent(LevelData lvl)
+        {
+            if (lvl == null || lvl.theme == null || _accentLevel == lvl || _hudProgressFill == null) return;
+            _accentLevel = lvl;
+            _hudProgressFill.style.backgroundColor = lvl.theme.uiAccent;
         }
 
         public void UpdateHud(string levelTitle, int lives, bool invulnerable, float destroyedPct, float targetPct,
@@ -495,6 +570,7 @@ namespace Topiaire.UI
             if (play != null) play.text = target != null ? $"Jouer  —  niveau {target.levelId}" : "Jouer";
             SetScreenVisibility(title: true);
             SetVisible(_titleOptions, false);
+            ShowAstronaut(true);
             FocusButton("btn-title-play");
         }
 
@@ -637,6 +713,14 @@ namespace Topiaire.UI
 
                 var idLabel = new Label($"MONDE {ld.levelId}") { pickingMode = PickingMode.Ignore };
                 idLabel.AddToClassList("level-card-id");
+                if (ld.theme != null)
+                {
+                    // Pastille de la couleur du feuillage, en haut à droite de la carte.
+                    var swatch = new VisualElement { pickingMode = PickingMode.Ignore };
+                    swatch.AddToClassList("level-card-swatch");
+                    swatch.style.backgroundColor = ld.theme.uiAccent;
+                    card.Add(swatch);
+                }
                 var nameLabel = new Label(ld.displayName) { pickingMode = PickingMode.Ignore };
                 nameLabel.AddToClassList("level-card-name");
 
@@ -928,6 +1012,7 @@ namespace Topiaire.UI
             DockOptionsHome();
             SetVisible(_hudLayer, hud);
             SetVisible(_titleOverlay, title);
+            if (!title) ShowAstronaut(false);
             SetVisible(_levelSelectOverlay, levelSelect);
             SetVisible(_pauseOverlay, pause);
             SetVisible(_victoryOverlay, victory);

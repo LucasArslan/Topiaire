@@ -16,6 +16,9 @@ namespace Topiaire.Gameplay.Config
         public string levelId = "1-1";
         public string displayName = "Lune d'entraînement";
 
+        [Tooltip("Le Chef appelle sur le téléphone au début du niveau (tutoriel).")]
+        public bool chiefBriefing;
+
         [Header("Planète")]
         [Tooltip("Contour initial, sens anti-horaire, repère local, sans auto-intersection.")]
         public List<Vector2> initialContour = new List<Vector2>();
@@ -49,6 +52,9 @@ namespace Topiaire.Gameplay.Config
         [Header("Objets posés")]
         public List<EnemyDefinition> enemies = new List<EnemyDefinition>();
         public List<EdgeAnchor> gems = new List<EdgeAnchor>();
+
+        [Header("Couleurs")]
+        public LevelTheme theme = new LevelTheme();
 
         [Header("Enchaînement")]
         [Tooltip("Niveau proposé après la victoire (Entrée). Vide : dernier niveau.")]

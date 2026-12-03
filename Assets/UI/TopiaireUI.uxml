@@ -83,6 +83,10 @@
                 </ui:VisualElement>
                 <ui:Label text="Projet de jeu vidéo — ESIEE Paris" class="title-footer" />
             </ui:VisualElement>
+            <ui:VisualElement name="title-suit" class="title-suit" picking-mode="Ignore">
+                <ui:Label name="suit-name" text="Combinaison" class="suit-name" picking-mode="Ignore" />
+                <ui:VisualElement name="suit-swatches" class="suit-swatches" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="title-content" class="title-content" picking-mode="Ignore">
                 <ui:VisualElement name="title-options-panel" class="options-card hidden">
                     <ui:Label text="OPTIONS" class="modal-heading" />

@@ -31,13 +31,15 @@ namespace Topiaire.Gameplay
         private readonly List<Color32> _colors = new List<Color32>(4096);
         private readonly List<int> _indices = new List<int>(8192);
 
-        private static readonly Color32[] Palette =
+        private static readonly Color32[] DefaultPalette =
         {
             new Color32(195, 245, 165, 255),
             new Color32(160, 230, 140, 255),
             new Color32(225, 250, 155, 255),
             new Color32(140, 210, 130, 255),
         };
+
+        private Color32[] _palette = DefaultPalette;
 
         private void OnEnable()
         {
@@ -81,7 +83,17 @@ namespace Topiaire.Gameplay
         private void OnDrilled(DrillPlan plan)
         {
             if (!Application.isPlaying || plan == null || plan.Cut == null) return;
-            LeafCutBurstEffect.Spawn(planet.transform, plan.Cut);
+            LeafCutBurstEffect.Spawn(planet.transform, plan.Cut, _myRenderer != null ? _myRenderer.sharedMaterial : null, PaletteOf(planet));
+        }
+
+        /// <summary>Variantes de couleur des feuilles du niveau (LevelTheme), ou celles d'origine.</summary>
+        private static Color32[] PaletteOf(Planet planet)
+        {
+            Color[] tints = planet.Level != null && planet.Level.theme != null ? planet.Level.theme.leafTints : null;
+            if (tints == null || tints.Length == 0) return DefaultPalette;
+            var palette = new Color32[tints.Length];
+            for (int i = 0; i < tints.Length; i++) palette[i] = tints[i];
+            return palette;
         }
 
         private void EnsureMesh()
@@ -98,6 +110,7 @@ namespace Topiaire.Gameplay
             EnsureMesh();
             Polygon contour = planet.Shape.Contour;
             _builtContour = contour;
+            _palette = PaletteOf(planet);
 
             _vertices.Clear();
             _normals.Clear();
@@ -171,7 +184,7 @@ namespace Topiaire.Gameplay
             float wid = leafWidth * (0.80f + 0.40f * r1);
             // Légèrement enracinée sous la surface (−0.07) pour ne jamais flotter hors du buisson.
             Vector3 stem = new Vector3(pos2D.x - out2D.x * 0.07f, pos2D.y - out2D.y * 0.07f, zBase + (r2 - 0.5f) * 0.08f);
-            Color32 col = Palette[seed & 3u];
+            Color32 col = _palette[seed % (uint)_palette.Length];
 
             AddFoldedLeaf3D(stem, forward, right, leafUp, len, wid, col);
         }
@@ -255,7 +268,7 @@ namespace Topiaire.Gameplay
                     Vector3 up = Vector3.Cross(right, fwd).normalized;
                     float len = leafLength * (0.68f + 0.36f * Rand01(ref seed));
                     float wid = leafWidth * (0.72f + 0.30f * Rand01(ref seed));
-                    Color32 col = Palette[seed & 3u];
+                    Color32 col = _palette[seed % (uint)_palette.Length];
                     AddFoldedLeaf3D(new Vector3(pos.x, pos.y, 0.01f), fwd, right, up, len, wid, col);
                 }
             }

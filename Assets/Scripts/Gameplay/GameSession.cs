@@ -127,6 +127,8 @@ namespace Topiaire.Gameplay
             Current = this;
             Time.timeScale = 1f;
             if (_pendingLevel != null) level = _pendingLevel;
+            LevelThemeApplier theme = FindAnyObjectByType<LevelThemeApplier>();
+            if (theme != null && level != null) theme.Apply(level.theme);
         }
 
         /// <summary>Appelé par le contrôleur UI pour afficher l'écran titre au premier lancement.</summary>
