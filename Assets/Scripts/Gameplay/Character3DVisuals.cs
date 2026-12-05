@@ -4,12 +4,10 @@ using UnityEngine.Rendering;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Mini-astronaute 3D avec foreuse hélicoïdale : combinaison spatiale blanche à parements orange, grand casque à
-    /// visière bombée, sac de survie dorsal (PLSS) à double propulseur pour le saut-fusée, jambes articulées à la
-    /// marche et foreuse à vis sans fin 3D tenue à deux mains (inclinée au repos, pointée sous les pieds et vibrant à
-    /// haute vitesse pendant le forage).
-    /// </summary>
+    // Mini-astronaute 3D avec foreuse hélicoïdale : combinaison spatiale blanche à parements orange, grand casque à
+    // visière bombée, sac de survie dorsal (PLSS) à double propulseur pour le saut-fusée, jambes articulées à la
+    // marche et foreuse à vis sans fin 3D tenue à deux mains (inclinée au repos, pointée sous les pieds et vibrant à
+    // haute vitesse pendant le forage).
     [ExecuteAlways]
     [DisallowMultipleComponent]
     public sealed class Character3DVisuals : MonoBehaviour
@@ -33,7 +31,7 @@ namespace Topiaire.Gameplay
 
         private double _prevArc;
         private float _walkPhase;
-        private float _facingYaw; // −1 marche à gauche, +1 marche à droite, 0 face caméra
+        private float _facingYaw; // -1 marche à gauche, +1 marche à droite, 0 face caméra
 
         private void OnEnable()
         {
@@ -220,7 +218,7 @@ namespace Topiaire.Gameplay
             return _augerMesh;
         }
 
-        /// <summary>Mèche de foreuse conique 3D à double filet hélicoïdal (de y = 0 vers la pointe y = −0,36).</summary>
+        // Mèche de foreuse conique 3D à double filet hélicoïdal (de y = 0 vers la pointe y = -0,36).
         private static Mesh BuildSpiralDrillMesh()
         {
             const int rings = 14;

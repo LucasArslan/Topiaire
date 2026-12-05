@@ -3,19 +3,16 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Enemies
 {
-    /// <summary>
-    /// Rouleur rapide (cloporte en boule) : roule vers le robot avec de l'inertie. Il ne peut pas tourner sur place :
-    /// si on le saute, il dépasse sa cible, freine, puis revient. C'est le moment de forer ou de filer.
-    /// </summary>
+    // Rouleur rapide (cloporte en boule) : roule vers le robot avec de l'inertie.
     [DisallowMultipleComponent]
     public sealed class PatrollerEnemy : EnemyBase
     {
-        /// <summary>Vitesse (unités/s) sous laquelle il est considéré à l'arrêt (demi-tour).</summary>
+        // Vitesse (unités/s) sous laquelle il est considéré à l'arrêt (demi-tour).
         private const float StillSpeed = 0.25f;
 
         private double _velocity;
 
-        /// <summary>Presque à l'arrêt : il freine pour faire demi-tour.</summary>
+        // Presque à l'arrêt : il freine pour faire demi-tour.
         public bool IsPaused => Mathf.Abs((float)_velocity) < StillSpeed;
 
         protected override void Move(float dt, PlayerController player)

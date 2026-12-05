@@ -9,11 +9,9 @@ using UnityEngine.SceneManagement;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Partie en cours (version jouable minimale, J4) : vies et invulnérabilité, objectif « % détruit »
-    /// (CdC §3.1 : progression = (A0 − A) / (A0 − Acible)), chrono optionnel, score (aire détruite + combo),
-    /// pause, victoire ou défaite, recommencer. HUD en IMGUI (provisoire, voir DECISIONS.md).
-    /// </summary>
+    // Partie en cours (version jouable minimale, J4) : vies et invulnérabilité, objectif " % détruit " ( :
+    // progression = (A0 - A) / (A0 - Acible)), chrono optionnel, score (aire détruite + combo), pause, victoire ou
+    // défaite, recommencer.
     [DefaultExecutionOrder(-50)]
     public sealed class GameSession : MonoBehaviour
     {
@@ -49,7 +47,7 @@ namespace Topiaire.Gameplay
         public bool IsInMenu { get; private set; }
         public bool IsIntroPlaying { get; private set; }
 
-        /// <summary>Message du Chef affiché sur le téléphone en début de partie : le jeu attend qu'il se referme.</summary>
+        // Message du Chef affiché sur le téléphone en début de partie : le jeu attend qu'il se referme.
         public bool IsBriefing { get; private set; }
         public bool IsPlaying => State == Outcome.Playing && !IsPaused && !IsInMenu && !IsIntroPlaying && !IsBriefing;
         public float Score { get; private set; }
@@ -60,23 +58,23 @@ namespace Topiaire.Gameplay
         public Planet Planet => planet;
         public GameConfig Config => config;
 
-        /// <summary>Détail du score (écran de victoire) : forages, aliens, gemmes, bonus, temps restant.</summary>
+        // Détail du score (écran de victoire) : forages, aliens, gemmes, bonus, temps restant.
         public float AreaScore { get; private set; }
         public float EnemyScore { get; private set; }
         public float GemScore { get; private set; }
         public float BonusScore { get; private set; }
         public float TimeBonus { get; private set; }
 
-        /// <summary>Multiplicateur de la chaîne de forages en cours (0 : aucune chaîne ouverte).</summary>
+        // Multiplicateur de la chaîne de forages en cours (0 : aucune chaîne ouverte).
         public int ComboMultiplier => _combo != null && _combo.IsAlive(_elapsed) ? _combo.Multiplier : 0;
 
-        /// <summary>Multiplicateur qu'aurait un forage terminé maintenant.</summary>
+        // Multiplicateur qu'aurait un forage terminé maintenant.
         public int NextComboMultiplier => _combo != null ? _combo.NextMultiplier(_elapsed) : 1;
 
-        /// <summary>Temps restant pour prolonger la chaîne, dans [0, 1].</summary>
+        // Temps restant pour prolonger la chaîne, dans [0, 1].
         public float ComboRemaining01 => _combo != null ? (float)_combo.Remaining01(_elapsed) : 0f;
 
-        /// <summary>Plus haut multiplicateur atteint pendant la partie.</summary>
+        // Plus haut multiplicateur atteint pendant la partie.
         public int BestCombo => _combo != null ? _combo.Best : 0;
 
         public int GemsTotal => _gemsTotal;
@@ -84,10 +82,10 @@ namespace Topiaire.Gameplay
         public int EnemiesTotal => _enemiesTotal;
         public int EnemiesLeft => _enemiesLeft;
 
-        /// <summary>Meilleur score enregistré pour ce niveau avant cette partie.</summary>
+        // Meilleur score enregistré pour ce niveau avant cette partie.
         public float PreviousBestScore { get; private set; }
 
-        /// <summary>Le niveau avait déjà été réussi avant cette partie.</summary>
+        // Le niveau avait déjà été réussi avant cette partie.
         public bool HadPreviousBest { get; private set; }
 
         public bool IsNewRecord => State == Outcome.Won && HadPreviousBest && Score > PreviousBestScore;
@@ -97,29 +95,29 @@ namespace Topiaire.Gameplay
             : level != null && level.timeLimit > 0 && _elapsed >= level.timeLimit ? "Le temps est écoulé."
             : "Plus de vies.";
 
-        /// <summary>État lu par les objectifs (CdC §3) : aires initiale et courante, noyau.</summary>
+        // État lu par les objectifs : aires initiale et courante, noyau.
         private ObjectiveState ObjectiveState =>
             new ObjectiveState(_initialArea, planet.Shape != null ? Predicates.SignedArea(planet.Shape.Contour) : _initialArea,
                                !planet.CoreLost);
 
-        /// <summary>Pourcentage de l'aire initiale détruit (peut baisser avec la repousse).</summary>
+        // Pourcentage de l'aire initiale détruit (peut baisser avec la repousse).
         public float DestroyedPercent => planet.Shape != null ? (float)ObjectiveState.DestroyedPercent : 0f;
 
-        /// <summary>Plus grand pourcentage demandé par les objectifs du niveau (affichage).</summary>
+        // Plus grand pourcentage demandé par les objectifs du niveau (affichage).
         public float TargetPercent =>
             planet.Objectives != null ? (float)planet.Objectives.TargetPercent : LevelObjectives.DefaultTargetPercent;
 
-        /// <summary>Avancement de l'objectif le moins avancé, dans [0, 1].</summary>
+        // Avancement de l'objectif le moins avancé, dans [0, 1].
         public float ObjectiveProgress => planet.Objectives != null ? (float)planet.Objectives.Progress(ObjectiveState) : 0f;
 
         public event Action<int> LivesChanged;
         public event Action<Outcome> Ended;
         public event Action<Vector3, string> ScorePopupSpawned;
 
-        /// <summary>Bulle d'avertissement (forage refusé).</summary>
+        // Bulle d'avertissement (forage refusé).
         public event Action<Vector3, string> WarningPopupSpawned;
 
-        /// <summary>Grande annonce au centre de l'écran (titre, sous-titre).</summary>
+        // Grande annonce au centre de l'écran (titre, sous-titre).
         public event Action<string, string> Announced;
 
         private void Awake()
@@ -131,7 +129,7 @@ namespace Topiaire.Gameplay
             if (theme != null && level != null) theme.Apply(level.theme);
         }
 
-        /// <summary>Appelé par le contrôleur UI pour afficher l'écran titre au premier lancement.</summary>
+        // Appelé par le contrôleur UI pour afficher l'écran titre au premier lancement.
         public bool ShouldOpenTitleOnStart()
         {
             if (_forceTitleNextLoad)
@@ -245,7 +243,7 @@ namespace Topiaire.Gameplay
         [Header("Gemmes")]
         [SerializeField] private Material gemMaterial;
 
-        /// <summary>Gemmes du niveau (LevelData.gems), qui flottent au-dessus du contour.</summary>
+        // Gemmes du niveau (LevelData.gems), qui flottent au-dessus du contour.
         private void SpawnGems()
         {
             if (planet == null || planet.Shape == null || level == null || config == null || level.gems.Count == 0) return;
@@ -271,7 +269,7 @@ namespace Topiaire.Gameplay
         [SerializeField] private EnemyBase patrollerTemplate;
         [SerializeField] private EnemyBase burrowerTemplate;
 
-        /// <summary>Ennemis du niveau (LevelData) : le niveau se modifie sans toucher au code (CdC §6).</summary>
+        // Ennemis du niveau (LevelData) : le niveau se modifie sans toucher au code.
         private void SpawnEnemies()
         {
             if (planet.Shape == null) return;
@@ -293,10 +291,10 @@ namespace Topiaire.Gameplay
             _enemiesLeft = _enemiesTotal;
         }
 
-        /// <summary>Distance minimale (le long du contour) entre un ennemi et le robot au départ.</summary>
+        // Distance minimale (le long du contour) entre un ennemi et le robot au départ.
         private const double SafeSpawnDistance = 4.0;
 
-        /// <summary>Un ennemi placé trop près du départ du robot est repoussé (erreur de niveau tolérée, signalée).</summary>
+        // Un ennemi placé trop près du départ du robot est repoussé (erreur de niveau tolérée, signalée).
         private double AwayFromPlayer(double s)
         {
             PlayerController player = FindAnyObjectByType<PlayerController>();
@@ -310,12 +308,12 @@ namespace Topiaire.Gameplay
             return ContourPath.Wrap(start + side * SafeSpawnDistance, l);
         }
 
-        /// <summary>Niveau à charger au prochain chargement de scène (enchaînement des niveaux).</summary>
+        // Niveau à charger au prochain chargement de scène (enchaînement des niveaux).
         private static LevelData _pendingLevel;
 
         public LevelData Level => level;
 
-        /// <summary>Passe au niveau suivant (LevelData.nextLevel), en rechargeant la scène.</summary>
+        // Passe au niveau suivant (LevelData.nextLevel), en rechargeant la scène.
         public void NextLevel()
         {
             if (level == null || level.nextLevel == null) return;
@@ -346,7 +344,7 @@ namespace Topiaire.Gameplay
             Time.timeScale = IsPaused ? 0f : 1f;
         }
 
-        /// <summary>Contact dangereux : −1 vie, puis invulnérabilité (CdC §2, §4.2). Renvoie true si le coup a porté.</summary>
+        // Contact dangereux : -1 vie, puis invulnérabilité. Renvoie true si le coup a porté.
         public bool Damage()
         {
             if (!IsPlaying || IsInvulnerable) return false;
@@ -358,10 +356,8 @@ namespace Topiaire.Gameplay
             return true;
         }
 
-        /// <summary>
-        /// Un ennemi pris par le forage : 50 points, puis 100, 150… dans le même forage (combo, CdC §2) ; bonus quand
-        /// le dernier alien du niveau disparaît.
-        /// </summary>
+        // Un ennemi pris par le forage : 50 points, puis 100, 150... dans le même forage (combo) ; bonus quand le
+        // dernier alien du niveau disparaît.
         public void EnemySwallowed(Vector3 where)
         {
             _swallowedThisDrill++;
@@ -382,7 +378,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Le joueur a tenté un forage refusé : bulle rouge qui dit pourquoi (au plus une toutes les 0,4 s).</summary>
+        // Le joueur a tenté un forage refusé : bulle rouge qui dit pourquoi (au plus une toutes les 0,4 s).
         public void ReportRefusal(DrillRefusal refusal, Vector3 where)
         {
             if (!IsPlaying || refusal == DrillRefusal.None) return;
@@ -392,7 +388,7 @@ namespace Topiaire.Gameplay
             SfxPlayer.Play(SfxId.Refuse);
         }
 
-        /// <summary>Une gemme ramassée (saut-fusée ou forage).</summary>
+        // Une gemme ramassée (saut-fusée ou forage).
         public void GemCollected(Vector3 where)
         {
             _gemsCollected++;
@@ -403,7 +399,7 @@ namespace Topiaire.Gameplay
             SfxPlayer.Play(SfxId.Gem, 1f + 0.06f * Mathf.Min(_gemsCollected - 1, 6));
         }
 
-        /// <summary>Conditions des trois étoiles (cumulatives, voir <see cref="Stars"/>), avec leur état à cet instant.</summary>
+        // Conditions des trois étoiles (cumulatives, voir Stars), avec leur état à cet instant.
         public StarGoal[] GetStarGoals()
         {
             if (level == null) return Array.Empty<StarGoal>();
@@ -443,7 +439,7 @@ namespace Topiaire.Gameplay
             CheckObjectives();
         }
 
-        /// <summary>Milieu de la galerie, en coordonnées monde (bulle de score).</summary>
+        // Milieu de la galerie, en coordonnées monde (bulle de score).
         private Vector3 DrillCentre(DrillPlan plan)
         {
             CutResult c = plan.Cut;
@@ -451,7 +447,7 @@ namespace Topiaire.Gameplay
             return planet.transform.TransformPoint(PlanetMeshBuilder.ToVector2(mid));
         }
 
-        /// <summary>Victoire quand tous les objectifs sont satisfaits, défaite dès que l'un échoue (CdC §3).</summary>
+        // Victoire quand tous les objectifs sont satisfaits, défaite dès que l'un échoue.
         private void CheckObjectives()
         {
             if (State != Outcome.Playing || planet.Objectives == null) return;
@@ -503,7 +499,7 @@ namespace Topiaire.Gameplay
                 ? SceneManager.GetActiveScene().buildIndex : 0);
         }
 
-        /// <summary>Espace / Entrée / bouton A (Sud) pressé cette frame : fait avancer un message à l'écran.</summary>
+        // Espace / Entrée / bouton A (Sud) pressé cette frame : fait avancer un message à l'écran.
         public static bool ContinuePressedThisFrame()
         {
             var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -512,7 +508,7 @@ namespace Topiaire.Gameplay
                    (gp != null && gp.buttonSouth.wasPressedThisFrame);
         }
 
-        /// <summary>Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.</summary>
+        // Touches système (clavier + manette) pour recommencer ou enchaîner un niveau.
         private static class Input
         {
             public static bool Keyboard(string key)

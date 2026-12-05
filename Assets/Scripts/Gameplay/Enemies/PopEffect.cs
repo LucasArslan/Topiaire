@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Enemies
 {
-    /// <summary>
-    /// Effet greybox de destruction : quelques cubes qui jaillissent puis rétrécissent (0,6 s). Sans asset ;
-    /// à remplacer par des particules quand les assets seront choisis (CdC §9).
-    /// </summary>
+    // Effet greybox de destruction : quelques cubes qui jaillissent puis rétrécissent (0,6 s).
     public sealed class PopEffect : MonoBehaviour
     {
         private const float Life = 0.6f;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>Raison d'invalidité d'un contour (CdC §5.1).</summary>
+    // Raison d'invalidité d'un contour.
     public enum PolygonError
     {
         None,
@@ -14,15 +14,15 @@ namespace Topiaire.Core
         NotCounterClockwise,
     }
 
-    /// <summary>Résultat typé de <see cref="PolygonUtils.Validate"/> : statut, raison et indice fautif.</summary>
+    // Résultat typé de Validate : statut, raison et indice fautif.
     public readonly struct ValidationResult
     {
         public readonly PolygonError Error;
 
-        /// <summary>Sommet ou arête (i → i+1) en cause ; −1 si sans objet.</summary>
+        // Sommet ou arête (i -> i+1) en cause ; -1 si sans objet.
         public readonly int Index;
 
-        /// <summary>Pour <see cref="PolygonError.SelfIntersection"/> : la seconde arête en cause.</summary>
+        // Pour SelfIntersection : la seconde arête en cause.
         public readonly int OtherIndex;
 
         public ValidationResult(PolygonError error, int index = -1, int otherIndex = -1)
@@ -42,24 +42,18 @@ namespace Topiaire.Core
             : Error.ToString();
     }
 
-    /// <summary>Opérations sur les contours : arrondi, validation des invariants (CdC §1.1, §5.1).</summary>
+    // Opérations sur les contours : arrondi, validation des invariants.
     public static class PolygonUtils
     {
-        /// <summary>
-        /// Arrondi d'un sommet sur la grille de 0,001 : x' = round(x · 1000) / 1000 (milieu arrondi loin de 0).
-        /// Seule fonction d'arrondi du projet (CdC §1.4) ; appliquée en sortie de chaque opération.
-        /// </summary>
+        // Arrondi d'un sommet sur la grille de 0,001 : x' = round(x · 1000) / 1000 (milieu arrondi loin de 0).
         public static Vector2d Snap(Vector2d v) => new Vector2d(SnapScalar(v.X), SnapScalar(v.Y));
 
         private static double SnapScalar(double x) =>
             Math.Round(x * GeometryConstants.InverseSnapGrid, MidpointRounding.AwayFromZero) / GeometryConstants.InverseSnapGrid;
 
-        /// <summary>
-        /// Vérifie les invariants du CdC §5.1, dans cet ordre :
-        /// au moins 3 sommets ; aucune arête plus courte que ε ; aucun sommet colinéaire avec ses voisins
-        /// (ni pic aller-retour) ; aucun croisement ni contact entre arêtes non adjacentes ; aire signée positive.
-        /// Coût O(n log n + k), k = nombre de paires d'arêtes dont les intervalles en x se recouvrent.
-        /// </summary>
+        // Vérifie les invariants du, dans cet ordre : au moins 3 sommets ; aucune arête plus courte que ε ; aucun
+        // sommet colinéaire avec ses voisins (ni pic aller-retour) ; aucun croisement ni contact entre arêtes non
+        // adjacentes ; aire signée positive.
         public static ValidationResult Validate(IReadOnlyList<Vector2d> p)
         {
             int n = p.Count;
@@ -89,13 +83,7 @@ namespace Topiaire.Core
         [ThreadStatic] private static int[] _sweepOrder;
         [ThreadStatic] private static double[] _sweepMinX;
 
-        /// <summary>
-        /// Cherche deux arêtes non adjacentes qui se croisent ou se touchent. Balayage selon x : les arêtes sont
-        /// triées par x minimal ; une arête n'est comparée qu'aux suivantes dont le x minimal ne dépasse pas son
-        /// x maximal (deux arêtes disjointes en x ne peuvent pas se toucher). Les arêtes adjacentes partagent un
-        /// sommet et ne sont pas testées (un repli colinéaire est détecté par le test de colinéarité).
-        /// L'arête i va du sommet i au sommet i+1 (modulo n). Indices renvoyés : edgeA &lt; edgeB.
-        /// </summary>
+        // Cherche deux arêtes non adjacentes qui se croisent ou se touchent.
         public static bool HasSelfIntersection(IReadOnlyList<Vector2d> p, out int edgeA, out int edgeB)
         {
             int n = p.Count;
@@ -141,13 +129,9 @@ namespace Topiaire.Core
             return d <= 1 || d == n - 1;
         }
 
-        /// <summary>
-        /// Arc du contour <paramref name="q"/> entre deux intersections (CdC §5.2, étape 5), dans le sens du
-        /// contour : le point de <paramref name="from"/>, les sommets from.Edge + 1 … to.Edge (modulo n, l'arc
-        /// peut passer par l'indice 0), puis le point de <paramref name="to"/>. <paramref name="output"/> est vidée.
-        /// Si les deux intersections sont sur la même arête, l'arc est vide (to après from sur l'arête)
-        /// ou fait tout le tour (to avant from).
-        /// </summary>
+        // Arc du contour q entre deux intersections, dans le sens du contour : le point de from, les sommets
+        // from.Edge + 1 ... to.Edge (modulo n, l'arc peut passer par l'indice 0), puis le point de to. output est
+        // vidée.
         public static void Arc(IReadOnlyList<Vector2d> q, Crossing from, Crossing to, List<Vector2d> output)
         {
             output.Clear();
@@ -163,16 +147,7 @@ namespace Topiaire.Core
             output.Add(to.Point);
         }
 
-        /// <summary>
-        /// Nettoyage d'un contour fermé (CdC §5.3, étape 5). Répète jusqu'à stabilité :
-        /// soude un sommet à son suivant s'ils sont à moins de <paramref name="epsilon"/> (le premier est gardé ;
-        /// le dernier et le premier sont aussi comparés, l'indice 0 est alors gardé) ; retire un sommet colinéaire
-        /// avec ses voisins, y compris un pic aller-retour, et la pointe d'une aiguille plus fine que ε
-        /// (<see cref="IsNeedle"/>). N'arrondit pas : appeler <see cref="Snap"/> avant.
-        /// Ne modifie pas son entrée. Peut renvoyer moins de 3 sommets (contour plat) : Validate le refusera.
-        /// Pour ε = <see cref="GeometryConstants.Epsilon"/>, le seuil est <see cref="GeometryConstants.MinEdgeLengthSquared"/>
-        /// (adapté à la grille, cohérent avec Validate).
-        /// </summary>
+        // Nettoyage d'un contour fermé.
         public static void Clean(IReadOnlyList<Vector2d> loop, double epsilon, List<Vector2d> output)
         {
             output.Clear();
@@ -218,13 +193,9 @@ namespace Topiaire.Core
             }
         }
 
-        /// <summary>
-        /// Aiguille : angle aigu en <paramref name="b"/> (les deux voisins du même côté) et épaisseur inférieure à
-        /// ε (seuil au carré <paramref name="thicknessSq"/>, le même que la soudure), l'épaisseur étant la distance du voisin le plus proche à la droite de l'autre
-        /// arête : h = |(a − b) × (c − b)| / max(|a − b|, |c − b|). Une telle pointe ne survit pas à l'arrondi sur la
-        /// grille (ses deux bords se touchent) ; on retire son sommet. Un virage presque plat (angle obtus, cercle
-        /// lisse) n'est jamais concerné. Voir DECISIONS.md (J2).
-        /// </summary>
+        // Aiguille : angle aigu en b (les deux voisins du même côté) et épaisseur inférieure à ε (seuil au carré
+        // thicknessSq, le même que la soudure), l'épaisseur étant la distance du voisin le plus proche à la droite de
+        // l'autre arête : h = |(a - b) x (c - b)| / max(|a - b|, |c - b|).
         private static bool IsNeedle(Vector2d a, Vector2d b, Vector2d c, double thicknessSq)
         {
             Vector2d u = a - b, v = c - b;
@@ -234,7 +205,7 @@ namespace Topiaire.Core
             return cross * cross < thicknessSq * longestSq;
         }
 
-        /// <summary>Version qui alloue un <see cref="Polygon"/> (outils, tests).</summary>
+        // Version qui alloue un Polygon (outils, tests).
         public static Polygon Clean(IReadOnlyList<Vector2d> loop, double epsilon)
         {
             var output = new List<Vector2d>(loop.Count);
@@ -242,10 +213,8 @@ namespace Topiaire.Core
             return new Polygon(output);
         }
 
-        /// <summary>
-        /// Normale entrante de l'arête <paramref name="edge"/> d'un contour anti-horaire : la direction de l'arête
-        /// tournée de +90°, normalisée (l'intérieur est à gauche). Direction de forage par défaut.
-        /// </summary>
+        // Normale entrante de l'arête edge d'un contour anti-horaire : la direction de l'arête tournée de +90°,
+        // normalisée (l'intérieur est à gauche).
         public static Vector2d InwardNormal(IReadOnlyList<Vector2d> p, int edge)
         {
             int n = p.Count;
@@ -254,11 +223,8 @@ namespace Topiaire.Core
             return d.PerpendicularCcw / d.Length;
         }
 
-        /// <summary>
-        /// Point du contour le plus proche de <paramref name="point"/> : projection bornée sur chaque arête.
-        /// <paramref name="edge"/> reçoit l'arête, <paramref name="t"/> la position sur l'arête dans [0, 1].
-        /// En cas d'égalité, la première arête l'emporte. Coût O(n).
-        /// </summary>
+        // Point du contour le plus proche de point : projection bornée sur chaque arête. edge reçoit l'arête, t la
+        // position sur l'arête dans [0, 1].
         public static Vector2d ClosestPointOnContour(IReadOnlyList<Vector2d> p, Vector2d point, out int edge, out double t)
         {
             int n = p.Count;

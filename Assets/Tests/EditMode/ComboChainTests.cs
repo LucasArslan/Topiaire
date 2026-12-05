@@ -4,10 +4,8 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Chaîne de forages rapprochés (score) : ×1 au premier forage, +1 par forage dans la fenêtre, plafond,
-    /// retour à ×1 après une pause trop longue, meilleur multiplicateur conservé.
-    /// </summary>
+    // Chaîne de forages rapprochés (score) : x1 au premier forage, +1 par forage dans la fenêtre, plafond, retour à
+    // x1 après une pause trop longue, meilleur multiplicateur conservé.
     public class ComboChainTests
     {
         [Test]

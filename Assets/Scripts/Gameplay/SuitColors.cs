@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Donne au cosmonaute la couleur de combinaison choisie (<see cref="GameSettings.SuitId"/>), tout de suite et à
-    /// chaque changement. Travaille sur des copies : les matériaux du projet ne sont jamais modifiés.
-    /// </summary>
+    // Donne au cosmonaute la couleur de combinaison choisie (SuitId), tout de suite et à chaque changement.
     [DisallowMultipleComponent]
     public sealed class SuitColors : MonoBehaviour
     {

@@ -5,10 +5,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Gerbe de vraies feuilles 3D pliées qui tourbillonnent dans l'espace lors d'un forage : un seul Mesh dynamique
-    /// (1 seul draw call) de 32 feuilles éjectées le long de la galerie.
-    /// </summary>
+    // Gerbe de vraies feuilles 3D pliées qui tourbillonnent dans l'espace lors d'un forage : un seul Mesh dynamique
+    // (1 seul draw call) de 32 feuilles éjectées le long de la galerie.
     public sealed class LeafCutBurstEffect : MonoBehaviour
     {
         private const int LeafCount = 32;
@@ -35,8 +33,6 @@ namespace Topiaire.Gameplay
         private readonly List<Color32> _cols = new List<Color32>(LeafCount * 5);
         private readonly List<int> _tris = new List<int>(LeafCount * 12);
 
-        /// <param name="leafMaterial">Matériau des feuilles du niveau (copié) ; null = feuilles vertes.</param>
-        /// <param name="tints">Variantes de couleur des feuilles du niveau.</param>
         public static void Spawn(Transform planetTransform, CutResult cut, Material leafMaterial, Color32[] tints)
         {
             if (planetTransform == null || cut == null) return;

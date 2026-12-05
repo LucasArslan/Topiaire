@@ -3,11 +3,7 @@ using System.Globalization;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Vecteur 2D en double précision, écrit par l'équipe (CdC §1.4).
-    /// Toute la géométrie calcule en double ; la conversion en float n'a lieu qu'à la frontière
-    /// Unity (PlanetMeshBuilder). Immuable.
-    /// </summary>
+    // Vecteur 2D en double précision, écrit par l'équipe.
     public readonly struct Vector2d : IEquatable<Vector2d>
     {
         public readonly double X;
@@ -28,20 +24,18 @@ namespace Topiaire.Core
         public static Vector2d operator *(double k, Vector2d a) => new Vector2d(a.X * k, a.Y * k);
         public static Vector2d operator /(Vector2d a, double k) => new Vector2d(a.X / k, a.Y / k);
 
-        /// <summary>Produit scalaire : a · b = ax·bx + ay·by.</summary>
+        // Produit scalaire : a · b = ax·bx + ay·by.
         public double Dot(Vector2d o) => X * o.X + Y * o.Y;
 
-        /// <summary>
-        /// Composante z du produit vectoriel : a × b = ax·by − ay·bx.
-        /// Positive si b est à gauche de a (rotation anti-horaire).
-        /// </summary>
+        // Composante z du produit vectoriel : a x b = ax·by - ay·bx. Positive si b est à gauche de a (rotation
+        // anti-horaire).
         public double Cross(Vector2d o) => X * o.Y - Y * o.X;
 
         public double LengthSquared => X * X + Y * Y;
 
         public double Length => Math.Sqrt(X * X + Y * Y);
 
-        /// <summary>Rotation de +90° : (x, y) → (−y, x). Donne l'axe t du repère de forage (CdC §5.2).</summary>
+        // Rotation de +90° : (x, y) -> (-y, x). Donne l'axe t du repère de forage.
         public Vector2d PerpendicularCcw => new Vector2d(-Y, X);
 
         public bool Equals(Vector2d o) => X == o.X && Y == o.Y;

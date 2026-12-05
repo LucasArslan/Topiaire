@@ -5,7 +5,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>CdC §5.2 étapes 1 à 4 : repère (s, t), sortie, intersections avec t = c.</summary>
+    // Étapes 1 à 4 : repère (s, t), sortie, intersections avec t = c.
     public class DrillFrameTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -17,7 +17,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That((actual - expected).Length, Is.LessThan(tol), msg + " attendu " + expected + ", obtenu " + actual);
         }
 
-        // ---------- ToLocal / ToWorld ----------
+        // ---- ToLocal / ToWorld ----
 
         [Test]
         public void Frame_AxisSIsTheNormalizedDirection_AxisTIsRotatedByPlus90()
@@ -58,7 +58,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(Predicates.SignedArea(_local), Is.EqualTo(Predicates.SignedArea(star)).Within(1e-9));
         }
 
-        // ---------- TryFindExit ----------
+        // ---- TryFindExit ----
 
         [Test]
         public void TryFindExit_Square()
@@ -102,13 +102,13 @@ namespace Topiaire.Tests.EditMode
             Assert.That(f.TryFindExit(_local, out _, out _), Is.False);
         }
 
-        // ---------- Crossings ----------
+        // ---- Crossings ----
 
         [Test]
         public void Crossings_SortedBySWithExactT()
         {
             var sq = TestShapes.Square(4);
-            var f = new DrillFrame(V(0, 2), V(1, 0)); // t = y − 2
+            var f = new DrillFrame(V(0, 2), V(1, 0)); // t = y - 2
             f.ToLocal(sq, _local);
             Assert.That(DrillFrame.Crossings(_local, -0.5, _crossings), Is.EqualTo(2));
             Assert.That(_crossings[0].S, Is.EqualTo(0).Within(1e-12));
@@ -121,9 +121,9 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void Crossings_LinePassingThroughAVertexCountsOnce()
         {
-            // Losange : la droite y = 0 (t = c) passe par les sommets (−1, 0) et (1, 0).
+            // Losange : la droite y = 0 (t = c) passe par les sommets (-1, 0) et (1, 0).
             var diamond = TestShapes.Poly(0, -1, 1, 0, 0, 1, -1, 0);
-            var f = new DrillFrame(V(0, -1), V(0, 1)); // s = y + 1, t = −x
+            var f = new DrillFrame(V(0, -1), V(0, 1)); // s = y + 1, t = -x
             f.ToLocal(diamond, _local);
             Assert.That(DrillFrame.Crossings(_local, 0, _crossings), Is.EqualTo(2), "x = 0 traverse en 2 points");
             f = new DrillFrame(V(-1, 0), V(1, 0)); // t = y
@@ -135,7 +135,7 @@ namespace Topiaire.Tests.EditMode
         public void Crossings_LineOnAnEdgeGivesNoDivisionAndNoCrossing()
         {
             var sq = TestShapes.Square(4);
-            var f = new DrillFrame(V(0, 2), V(1, 0)); // t = y − 2 ; t = −2 est l'arête du bas
+            var f = new DrillFrame(V(0, 2), V(1, 0)); // t = y - 2 ; t = -2 est l'arête du bas
             f.ToLocal(sq, _local);
             Assert.That(DrillFrame.Crossings(_local, -2, _crossings), Is.EqualTo(0));
         }
@@ -145,7 +145,7 @@ namespace Topiaire.Tests.EditMode
         {
             // L'arête du bas monte de 0,001 sur 2 : |Δt| < ε. Le point est pris sur l'arête, à t = c exactement.
             var p = TestShapes.Poly(0, 0, 2, 0.001, 2, 2, 0, 2);
-            var f = new DrillFrame(V(0, 1), V(1, 0)); // t = y − 1
+            var f = new DrillFrame(V(0, 1), V(1, 0)); // t = y - 1
             f.ToLocal(p, _local);
             Assert.That(DrillFrame.Crossings(_local, -0.9996, _crossings), Is.EqualTo(2));
             var c = _crossings[1];

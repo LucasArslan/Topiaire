@@ -13,7 +13,7 @@ using EdgeAnchor = Topiaire.Core.EdgeAnchor;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>J3 : machine à états du forage, objets ancrés, rejouer, mesure Profiler (CdC §5.6, §10).</summary>
+    // J3 : machine à états du forage, objets ancrés, rejouer, mesure Profiler.
     public class DrillSequenceTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -45,7 +45,7 @@ namespace Topiaire.Tests.EditMode
 
         private static DrillPlan AcceptedPlan() => new DrillPlan { Refusal = DrillRefusal.None };
 
-        // ---------- Machine à états ----------
+        // ---- Machine à états ----
 
         [Test]
         public void StateMachine_GoesThroughEveryStateInOrder()
@@ -124,7 +124,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(m.IsBusy, Is.False);
         }
 
-        // ---------- Séquence (hors Play mode : application immédiate) ----------
+        // ---- Séquence (hors Play mode : application immédiate) ----
 
         [Test]
         public void Sequence_OutsidePlayModeAppliesImmediately()
@@ -137,7 +137,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(seq.LastRefusal, Is.EqualTo(DrillRefusal.None));
         }
 
-        // ---------- PlanetAnchor ----------
+        // ---- PlanetAnchor ----
 
         [Test]
         public void Anchor_ObjectFollowsTheContourOrIsDestroyed()
@@ -176,7 +176,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(zone.transform.position.x, Is.EqualTo(11.25f).Within(1e-5f));
         }
 
-        // ---------- Rejouer ----------
+        // ---- Rejouer ----
 
         [Test]
         public void Replay_RestoresTheStateAndGivesTheSameResult()
@@ -198,7 +198,7 @@ namespace Topiaire.Tests.EditMode
                 Assert.That(planet.Shape.Contour[i], Is.EqualTo(after[i]), "déterministe");
         }
 
-        // ---------- Profiler : < 4 ms pour 500 sommets (CdC §10) ----------
+        // ---- Profiler : < 4 ms pour 500 sommets ----
 
         private static List<Vector2d> Blob500()
         {
@@ -212,10 +212,8 @@ namespace Topiaire.Tests.EditMode
             return pts;
         }
 
-        /// <summary>
-        /// Forage complet sur la planète (coupe, fusion, fragments, mesh, collider) d'un contour de 500 sommets,
-        /// mesuré par le marqueur Profiler « Topiaire.Drill » (coupe + fusion) et par chronomètre pour le total.
-        /// </summary>
+        // Forage complet sur la planète (coupe, fusion, fragments, mesh, collider) d'un contour de 500 sommets,
+        // mesuré par le marqueur Profiler " Topiaire.Drill " (coupe + fusion) et par chronomètre pour le total.
         [UnityTest]
         public IEnumerator Profiler_DrillOn500Vertices_IsUnder4Ms()
         {
@@ -271,7 +269,7 @@ namespace Topiaire.Tests.EditMode
                 "Forage complet (coupe, fusion, fragments, mesh, collider), 500 sommets, éditeur, " + total.Count +
                 " mesures : médiane " + median.ToString("F3") + " ms, max " + total[total.Count - 1].ToString("F3") +
                 " ms. Marqueur Profiler Topiaire.Drill (coupe + fusion) : " + markerText + breakdown + ".\n");
-            Assert.That(median, Is.LessThan(4.0), "CdC §10 : < 4 ms pour 500 sommets");
+            Assert.That(median, Is.LessThan(4.0), "< 4 ms pour 500 sommets");
         }
 
         private static double Median(List<double> values)

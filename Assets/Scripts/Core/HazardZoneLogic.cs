@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>État d'une zone mortelle intermittente (CdC §4.2).</summary>
+    // État d'une zone mortelle intermittente.
     public enum HazardState
     {
         Dormant,
@@ -11,10 +11,8 @@ namespace Topiaire.Core
         Active,
     }
 
-    /// <summary>
-    /// Cycle périodique Dormant → Alerte → Actif d'une zone mortelle (CdC §4.2), avec déphasage configurable.
-    /// Pur calcul sans UnityEngine.
-    /// </summary>
+    // Cycle périodique Dormant -> Alerte -> Actif d'une zone mortelle, avec déphasage configurable. Pur calcul sans
+    // UnityEngine.
     public readonly struct HazardZoneCycle
     {
         public readonly double DormantDuration;
@@ -44,7 +42,7 @@ namespace Topiaire.Core
             return ActiveDuration > 0 ? HazardState.Active : HazardState.Dormant;
         }
 
-        /// <summary>Avancement dans [0, 1[ à l'intérieur de la phase courante (clignotement d'alerte).</summary>
+        // Avancement dans [0, 1[ à l'intérieur de la phase courante (clignotement d'alerte).
         public double PhaseProgressAt(double time)
         {
             double p = Period;
@@ -58,10 +56,7 @@ namespace Topiaire.Core
         }
     }
 
-    /// <summary>
-    /// Arc orienté [StartArc, StartArc + Span] le long du contour fermé (CdC §4.2 zones mortelles, §4.3 zones blindées).
-    /// Gère le bouclage autour de s = 0, le test d'appartenance d'un point de surface et le transfert après forage ou repousse.
-    /// </summary>
+    // Arc orienté [StartArc, StartArc + Span] le long du contour fermé.
     public readonly struct ContourArcZone
     {
         public readonly double StartArc;
@@ -105,7 +100,7 @@ namespace Topiaire.Core
             return d <= Span + tolerance || ContourLength - d <= tolerance;
         }
 
-        /// <summary>Vrai si <paramref name="point"/> est sur le contour (à <paramref name="tolerance"/> près) et dans l'arc.</summary>
+        // Vrai si point est sur le contour (à tolerance près) et dans l'arc.
         public bool ContainsContourPoint(IReadOnlyList<Vector2d> contour, Vector2d point,
                                          double tolerance = GeometryConstants.Epsilon)
         {
@@ -116,10 +111,7 @@ namespace Topiaire.Core
             return ContainsArc(s, tolerance);
         }
 
-        /// <summary>
-        /// Transfère l'arc à travers un forage (échantillonnage le long de l'arc). Renvoie false si toute la zone était
-        /// dans la galerie ou dans un morceau éjecté.
-        /// </summary>
+        // Transfère l'arc à travers un forage (échantillonnage le long de l'arc).
         public bool TransferAfterDrill(Polygon before, CutResult cut, MergeResult merge, Polygon after,
                                        out ContourArcZone moved)
         {
@@ -138,7 +130,7 @@ namespace Topiaire.Core
             return RebuildFromOrderedSamples(kept, ContourPath.Length(after), out moved);
         }
 
-        /// <summary>Reprojette l'arc sur le contour après une repousse (la matière existante n'a pas translaté).</summary>
+        // Reprojette l'arc sur le contour après une repousse (la matière existante n'a pas translaté).
         public ContourArcZone TransferAfterGrowth(Polygon before, Polygon after)
         {
             double newLen = ContourPath.Length(after);

@@ -2,11 +2,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Joue les bruitages (<see cref="SfxSynth"/>, synthétisés une fois au démarrage) sur une petite réserve
-    /// d'AudioSource. Créé au premier son et conservé entre les scènes ; volume = <c>GameConfig.sfxVolume</c> ×
-    /// réglage du joueur (<see cref="GameSettings.SfxVolume"/>). Hors Play mode, <see cref="Play"/> ne fait rien.
-    /// </summary>
+    // Joue les bruitages (SfxSynth, synthétisés une fois au démarrage) sur une petite réserve d'AudioSource.
     [DisallowMultipleComponent]
     public sealed class SfxPlayer : MonoBehaviour
     {
@@ -23,7 +19,7 @@ namespace Topiaire.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _instance = null;
 
-        /// <summary>Joue un bruitage (hauteur et volume relatifs).</summary>
+        // Joue un bruitage (hauteur et volume relatifs).
         public static void Play(SfxId id, float pitch = 1f, float volume = 1f)
         {
             if (!Application.isPlaying) return;
@@ -96,7 +92,7 @@ namespace Topiaire.Gameplay
             src.Play();
         }
 
-        /// <summary>Source libre ; sinon la plus ancienne (tourniquet).</summary>
+        // Source libre ; sinon la plus ancienne (tourniquet).
         private AudioSource FreeSource()
         {
             for (int i = 0; i < _sources.Length; i++)

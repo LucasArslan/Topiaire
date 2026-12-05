@@ -7,14 +7,9 @@ using UnityEngine.UIElements;
 
 namespace Topiaire.UI
 {
-    /// <summary>
-    /// Briefing de début de partie : un smartphone monte du bas de l'écran en vibrant, la messagerie affiche
-    /// « Le Chef » en train d'écrire puis ses messages un par un (ordre : se débarrasser des aliens au plus vite),
-    /// et le téléphone redescend et disparaît. Le jeu attend pendant ce temps (<see cref="GameSession.IsBriefing"/>).
-    /// Seulement au début des niveaux qui le demandent (<see cref="LevelData.chiefBriefing"/> : le tutoriel), et pas
-    /// quand on recommence le même. Espace / Entrée / A ou un clic : accélère,
-    /// puis referme.
-    /// </summary>
+    // Briefing de début de partie : un smartphone monte du bas de l'écran en vibrant, la messagerie affiche " Le Chef
+    // " en train d'écrire puis ses messages un par un (ordre : se débarrasser des aliens au plus vite), et le
+    // téléphone redescend et disparaît.
     [DefaultExecutionOrder(60)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UIDocument))]
@@ -33,11 +28,11 @@ namespace Topiaire.UI
         [SerializeField] private float readSeconds = 3.2f;
         [SerializeField] private float slideSeconds = 0.45f;
 
-        /// <summary>Dernier niveau joué dont le message a été lu, ou qui n'en a pas : le téléphone ne revient pas quand on
-        /// recommence le même niveau (R, défaite).</summary>
+        // Dernier niveau joué dont le message a été lu, ou qui n'en a pas : le téléphone ne revient pas quand on
+        // recommence le même niveau (R, défaite).
         private static LevelData _lastShownLevel;
 
-        /// <summary>Remise à zéro à chaque lancement (l'éditeur peut garder les statiques entre deux sessions Play).</summary>
+        // Remise à zéro à chaque lancement (l'éditeur peut garder les statiques entre deux sessions Play).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _lastShownLevel = null;
 
@@ -142,7 +137,7 @@ namespace Topiaire.UI
             if (_typing != null) _typing.style.display = p == Phase.Messages ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        /// <summary>offsetPct : décalage vertical en % de la hauteur du téléphone ; alpha : opacité de l'ensemble.</summary>
+        // OffsetPct : décalage vertical en % de la hauteur du téléphone ; alpha : opacité de l'ensemble.
         private void SetPhone(float offsetPct, float buzzPx, float alpha)
         {
             _phone.style.translate = new Translate(new Length(buzzPx, LengthUnit.Pixel), new Length(offsetPct, LengthUnit.Percent));
@@ -159,7 +154,7 @@ namespace Topiaire.UI
             }
         }
 
-        // ───────────────────────────── Construction ─────────────────────────────
+        // ---- Construction ----
 
         private bool Build()
         {

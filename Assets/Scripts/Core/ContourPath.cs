@@ -3,10 +3,8 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Abscisse curviligne sur un contour fermé (CdC §2 : le robot marche « en abscisse curviligne, sans physique »).
-    /// s ∈ [0, L[, mesurée depuis le sommet 0 dans le sens anti-horaire ; s est ramenée modulo L.
-    /// </summary>
+    // Abscisse curviligne sur un contour fermé. s ∈ [0, L[, mesurée depuis le sommet 0 dans le sens anti-horaire ; s
+    // est ramenée modulo L.
     public static class ContourPath
     {
         public static double Length(IReadOnlyList<Vector2d> p)
@@ -16,7 +14,7 @@ namespace Topiaire.Core
             return l;
         }
 
-        /// <summary>Ramène s dans [0, L[.</summary>
+        // Ramène s dans [0, L[.
         public static double Wrap(double s, double length)
         {
             if (length <= 0) return 0;
@@ -24,7 +22,7 @@ namespace Topiaire.Core
             return s < 0 ? s + length : s;
         }
 
-        /// <summary>Point d'abscisse s : arête et position t ∈ [0, 1] sur l'arête.</summary>
+        // Point d'abscisse s : arête et position t ∈ [0, 1] sur l'arête.
         public static Vector2d PointAt(IReadOnlyList<Vector2d> p, double s, out int edge, out double t)
         {
             double length = Length(p);
@@ -47,7 +45,7 @@ namespace Topiaire.Core
             return p[0];
         }
 
-        /// <summary>Abscisse du point (arête, t).</summary>
+        // Abscisse du point (arête, t).
         public static double ArcLengthOf(IReadOnlyList<Vector2d> p, int edge, double t)
         {
             int n = p.Count;
@@ -57,7 +55,7 @@ namespace Topiaire.Core
             return s + (p[(edge + 1) % n] - p[edge]).Length * t;
         }
 
-        /// <summary>Distance le long du contour entre deux abscisses (le plus court des deux sens).</summary>
+        // Distance le long du contour entre deux abscisses (le plus court des deux sens).
         public static double Distance(double s1, double s2, double length)
         {
             double d = Math.Abs(Wrap(s1 - s2, length));

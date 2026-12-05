@@ -3,12 +3,7 @@ using Clipper2Lib;
 
 namespace Topiaire.Core.Boolean
 {
-    /// <summary>
-    /// Adaptateur Clipper2 de <see cref="IPolygonBooleanOps"/> : le seul endroit du code de jeu où Clipper2 est appelé
-    /// (CdC §1.3, étape 3). Calcul en double avec 6 décimales (plus fin que la grille de 0,001) ; le résultat est
-    /// ensuite arrondi et nettoyé par PlanetMerger.
-    /// Assembly réservée à l'éditeur tant que l'enseignant n'a pas validé Clipper2 (CdC §12, DECISIONS.md).
-    /// </summary>
+    // Adaptateur Clipper2 de IPolygonBooleanOps : le seul endroit du code de jeu où Clipper2 est appelé.
     public sealed class ClipperBooleanOps : IPolygonBooleanOps
     {
         private const int Precision = 6;

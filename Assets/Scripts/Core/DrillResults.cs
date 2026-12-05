@@ -2,63 +2,52 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Raison d'un refus de forage côté géométrie. Un refus est un cas normal (pas d'exception) :
-    /// l'ancien contour est conservé (CdC §1.4, §5.5). Les refus de gameplay (zone blindée, marge du cœur,
-    /// zone mortelle) s'ajouteront en J4.
-    /// </summary>
+    // Raison d'un refus de forage côté géométrie. Un refus est un cas normal (pas d'exception) : l'ancien contour est
+    // conservé.
     public enum DrillRefusal
     {
         None,
-        /// <summary>Le rayon ne ressort pas du contour.</summary>
+        // Le rayon ne ressort pas du contour.
         NoExit,
-        /// <summary>Galerie plus courte que 2 × w (CdC §2).</summary>
+        // Galerie plus courte que 2 x w.
         TooShort,
-        /// <summary>Cas complexe que ni la solution maison ni le repli ne savent traiter.</summary>
+        // Cas complexe que ni la solution maison ni le repli ne savent traiter.
         ComplexCase,
-        /// <summary>Partie commune des cordes ≤ ε et aucun morceau éjectable (réservé ; J3 éjecte le plus petit).</summary>
+        // Partie commune des cordes <= ε et aucun morceau éjectable (réservé ; J3 éjecte le plus petit).
         PiecesDisconnected,
-        /// <summary>Chevauchement après translation, sans repli booléen disponible.</summary>
+        // Chevauchement après translation, sans repli booléen disponible.
         Overlap,
-        /// <summary>Un invariant de §5.1 échoue sur le résultat : forage annulé, entrées journalisées.</summary>
+        // Un invariant de §5.1 échoue sur le résultat : forage annulé, entrées journalisées.
         InvalidResult,
-        /// <summary>aire(fusion) ≠ aire(A) + aire(B) avant arrondi : défaut de l'algorithme, à corriger.</summary>
+        // Aire(fusion) ≠ aire(A) + aire(B) avant arrondi : défaut de l'algorithme, à corriger.
         AreaNotConserved,
-        /// <summary>Le noyau serait dans un morceau éjecté (CdC §5.5).</summary>
+        // Le noyau serait dans un morceau éjecté.
         CoreEjected,
-        /// <summary>La galerie détruirait toute la planète.</summary>
+        // La galerie détruirait toute la planète.
         NothingLeft,
-        /// <summary>La galerie passe à moins de la marge de sécurité du noyau (objectif Cœur, CdC §3.2).</summary>
+        // La galerie passe à moins de la marge de sécurité du noyau (objectif Cœur).
         CoreTooClose,
-        /// <summary>L'entrée ou la sortie de la galerie tombe dans une zone mortelle Active (CdC §4.2).</summary>
+        // L'entrée ou la sortie de la galerie tombe dans une zone mortelle Active.
         ActiveHazardZone,
-        /// <summary>L'entrée ou la sortie de la galerie tombe dans une zone blindée (CdC §4.3).</summary>
+        // L'entrée ou la sortie de la galerie tombe dans une zone blindée.
         ArmoredZone,
     }
 
-    /// <summary>Forme du résultat d'une coupe réussie.</summary>
+    // Forme du résultat d'une coupe réussie.
     public enum CutKind
     {
-        /// <summary>Deux morceaux, de part et d'autre de la galerie, à rassembler (CdC §5.3).</summary>
+        // Deux morceaux, de part et d'autre de la galerie, à rassembler.
         Split,
-        /// <summary>
-        /// Un seul morceau reste (la galerie est une entaille, ou l'autre côté n'est qu'un éclat éjecté) :
-        /// aucun rassemblement, le morceau ne bouge pas (CdC §5.5).
-        /// </summary>
+        // Un seul morceau reste (la galerie est une entaille, ou l'autre côté n'est qu'un éclat éjecté) : aucun
+        // rassemblement, le morceau ne bouge pas.
         Notch,
     }
 
-    /// <summary>
-    /// Résultat typé de <see cref="PlanetCutter.Cut"/> (CdC §1.4). Toutes les formes sont dans le repère de forage.
-    /// <list type="bullet">
-    /// <item>Split, une corde par morceau : ArcA de a0 à a1 (côté t &lt; 0, fermé par la corde a1 → a0 sur t = −w/2) ;
-    /// ArcB de b1 à b0 (côté t &gt; 0, fermé par la corde b0 → b1 sur t = +w/2). PieceA/PieceB sont les mêmes contours.</item>
-    /// <item>Split avec <see cref="NeedsUnion"/> : morceaux fermés quelconques (plusieurs cordes, ou un morceau qui
-    /// passe de l'autre côté) ; ArcA/ArcB sont null, le rassemblement passe par ResolveOverlap.</item>
-    /// <item>Notch : <see cref="Remaining"/> est le seul morceau conservé.</item>
-    /// </list>
-    /// <see cref="Debris"/> liste les morceaux éjectés et détruits (éclats, 3e morceau et suivants).
-    /// </summary>
+    // Résultat typé de Cut. Toutes les formes sont dans le repère de forage.
+    // - Split, une corde par morceau.
+    // - Split avec NeedsUnion : morceaux fermés quelconques (plusieurs cordes, ou un morceau qui passe de l'autre
+    // côté).
+    // - Notch : Remaining est le seul morceau conservé.
     public sealed class CutResult
     {
         private static readonly IReadOnlyList<Polygon> NoDebris = new Polygon[0];
@@ -71,7 +60,7 @@ namespace Topiaire.Core
         public double Width { get; private set; }
         public DrillSettings Settings { get; private set; }
 
-        /// <summary>Longueur de la galerie, de E à la sortie X.</summary>
+        // Longueur de la galerie, de E à la sortie X.
         public double SExit { get; private set; }
 
         public Polygon ArcA { get; private set; }
@@ -81,33 +70,33 @@ namespace Topiaire.Core
         public Polygon Remaining { get; private set; }
         public IReadOnlyList<Polygon> Debris { get; private set; } = NoDebris;
 
-        /// <summary>Vrai si les morceaux ne se rassemblent pas par simple translation (CdC §5.5, chevauchement).</summary>
+        // Vrai si les morceaux ne se rassemblent pas par simple translation.
         public bool NeedsUnion { get; private set; }
 
-        /// <summary>Vrai si le résultat vient de GeneralCut (cas complexe traité par le code maison).</summary>
+        // Vrai si le résultat vient de GeneralCut (cas complexe traité par le code maison).
         public bool FromGeneralCut { get; internal set; }
 
-        /// <summary>Vrai si le repli booléen a été utilisé pour la coupe.</summary>
+        // Vrai si le repli booléen a été utilisé pour la coupe.
         public bool UsedFallback { get; internal set; }
 
         public double AreaBefore { get; private set; }
 
-        /// <summary>Split : aire de A. Notch : aire du morceau conservé.</summary>
+        // Split : aire de A. Notch : aire du morceau conservé.
         public double AreaA { get; private set; }
 
-        /// <summary>Split : aire de B. Notch : 0.</summary>
+        // Split : aire de B. Notch : 0.
         public double AreaB { get; private set; }
 
-        /// <summary>Matière détruite : aire(P) − aire des morceaux conservés (galerie + débris) (CdC §5.2, étape 6).</summary>
+        // Matière détruite : aire(P) - aire des morceaux conservés (galerie + débris).
         public double DestroyedArea => AreaBefore - AreaA - AreaB;
 
-        /// <summary>Translation de A pendant le rassemblement : +w/2 selon t (repère du contour).</summary>
+        // Translation de A pendant le rassemblement : +w/2 selon t (repère du contour).
         public Vector2d ShiftA => Frame.T * (Width * 0.5);
 
-        /// <summary>Translation de B : −w/2 selon t.</summary>
+        // Translation de B : -w/2 selon t.
         public Vector2d ShiftB => Frame.T * (-Width * 0.5);
 
-        /// <summary>Point de sortie X dans le repère du contour.</summary>
+        // Point de sortie X dans le repère du contour.
         public Vector2d Exit => Frame.ToWorld(new Vector2d(SExit, 0));
 
         private CutResult() { }
@@ -115,7 +104,7 @@ namespace Topiaire.Core
         public static CutResult Refused(DrillRefusal reason, DrillFrame frame, double width, double sExit = 0) =>
             new CutResult { Refusal = reason, Frame = frame, Width = width, SExit = sExit, Settings = DrillSettings.Default };
 
-        /// <summary>Split dont chaque morceau touche la galerie par une seule corde (rassemblement maison).</summary>
+        // Split dont chaque morceau touche la galerie par une seule corde (rassemblement maison).
         public static CutResult Success(DrillFrame frame, double width, double sExit, Polygon arcA, Polygon arcB,
                                         double areaBefore, double areaA, double areaB) =>
             new CutResult
@@ -125,7 +114,7 @@ namespace Topiaire.Core
                 AreaBefore = areaBefore, AreaA = areaA, AreaB = areaB,
             };
 
-        /// <summary>Split dont les morceaux exigent une union (chevauchement, plusieurs cordes).</summary>
+        // Split dont les morceaux exigent une union (chevauchement, plusieurs cordes).
         public static CutResult SplitNeedingUnion(DrillFrame frame, double width, double sExit, Polygon pieceA, Polygon pieceB,
                                                   double areaBefore, double areaA, double areaB) =>
             new CutResult
@@ -150,14 +139,14 @@ namespace Topiaire.Core
             return this;
         }
 
-        /// <summary>Morceau A dans le repère du contour, avant translation (affichage pendant Splitting).</summary>
+        // Morceau A dans le repère du contour, avant translation (affichage pendant Splitting).
         public Polygon PieceAWorld() => ToWorld(PieceA);
 
         public Polygon PieceBWorld() => ToWorld(PieceB);
 
         public Polygon RemainingWorld() => ToWorld(Remaining);
 
-        /// <summary>Convertit une forme du repère de forage vers le repère du contour.</summary>
+        // Convertit une forme du repère de forage vers le repère du contour.
         public Polygon ToWorld(Polygon local)
         {
             if (local == null) return null;
@@ -167,7 +156,7 @@ namespace Topiaire.Core
         }
     }
 
-    /// <summary>Résultat typé de <see cref="PlanetMerger.Merge"/>.</summary>
+    // Résultat typé de Merge.
     public sealed class MergeResult
     {
         private static readonly IReadOnlyList<Polygon> NoPieces = new Polygon[0];
@@ -175,29 +164,29 @@ namespace Topiaire.Core
         public DrillRefusal Refusal { get; }
         public bool IsSuccess => Refusal == DrillRefusal.None;
 
-        /// <summary>Contour final, dans le repère du contour, arrondi et nettoyé. Null si refus.</summary>
+        // Contour final, dans le repère du contour, arrondi et nettoyé. Null si refus.
         public Polygon Polygon { get; }
 
-        /// <summary>Aire attendue : aire(A) + aire(B), ou aire du seul morceau conservé.</summary>
+        // Aire attendue : aire(A) + aire(B), ou aire du seul morceau conservé.
         public double ExpectedArea { get; }
 
-        /// <summary>Aire du contour avant arrondi et nettoyage.</summary>
+        // Aire du contour avant arrondi et nettoyage.
         public double RawArea { get; }
 
-        /// <summary>Aire du contour final (après Snap et Clean) ; 0 si refus.</summary>
+        // Aire du contour final (après Snap et Clean) ; 0 si refus.
         public double FinalArea { get; }
 
-        /// <summary>|RawArea − ExpectedArea| / ExpectedArea : critère CdC §10 (&lt; 0,01 %).</summary>
+        // |RawArea - ExpectedArea| / ExpectedArea : critère (< 0,01 %).
         public double RawRelativeAreaError =>
             ExpectedArea > 0 ? System.Math.Abs(RawArea - ExpectedArea) / ExpectedArea : 0;
 
-        /// <summary>Morceaux éjectés au rassemblement (repère du contour) : plus petit morceau déconnecté, etc.</summary>
+        // Morceaux éjectés au rassemblement (repère du contour) : plus petit morceau déconnecté, etc.
         public IReadOnlyList<Polygon> Ejected { get; }
 
-        /// <summary>Vrai si les morceaux ont été rassemblés (translation) ; faux pour une entaille ou une éjection.</summary>
+        // Vrai si les morceaux ont été rassemblés (translation) ; faux pour une entaille ou une éjection.
         public bool Rejoined { get; }
 
-        /// <summary>Vrai si ResolveOverlap a utilisé le repli booléen.</summary>
+        // Vrai si ResolveOverlap a utilisé le repli booléen.
         public bool UsedFallback { get; }
 
         public MergeResult(DrillRefusal refusal, Polygon polygon, double expectedArea, double rawArea, double finalArea,

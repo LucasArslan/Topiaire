@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Topiaire.UI
 {
-    /// <summary>Détail du score affiché sur l'écran de victoire.</summary>
+    // Détail du score affiché sur l'écran de victoire.
     public sealed class VictoryBreakdown
     {
         public float AreaScore;
@@ -22,11 +22,7 @@ namespace Topiaire.UI
         public IReadOnlyList<StarGoal> Goals;
     }
 
-    /// <summary>
-    /// Contrôleur UI Toolkit complet (J5) : HUD temps réel (vies, objectif, score animé, gemmes, aliens, combo,
-    /// chrono en alerte), bulles de score et d'avertissement, flash de dégât, bannières (début de niveau, annonces),
-    /// tutoriel du niveau 1-1, et menus Titre, Options, Sélection de niveau, Pause, Victoire et Défaite.
-    /// </summary>
+    // Contrôleur UI Toolkit complet (J5).
     [DefaultExecutionOrder(50)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UIDocument))]
@@ -194,7 +190,7 @@ namespace Topiaire.UI
             _subscribed = null;
         }
 
-        /// <summary>Relie les éléments nommés d'un arbre UXML et branche les boutons (appelable aussi en test).</summary>
+        // Relie les éléments nommés d'un arbre UXML et branche les boutons (appelable aussi en test).
         public void BindTree(VisualElement root)
         {
             _root = root;
@@ -309,9 +305,9 @@ namespace Topiaire.UI
             };
         }
 
-        // ---------- Combinaison du cosmonaute (écran titre) ----------
+        // ---- Combinaison du cosmonaute (écran titre) ----
 
-        /// <summary>Une pastille par combinaison, sous le cosmonaute (appelable aussi en test).</summary>
+        // Une pastille par combinaison, sous le cosmonaute (appelable aussi en test).
         public void BuildSuitSwatches(SuitPalette palette)
         {
             if (_suitSwatches == null) return;
@@ -358,7 +354,7 @@ namespace Topiaire.UI
             if (titleAstronaut != null) titleAstronaut.SetVisible(visible);
         }
 
-        // ---------- Options (réglages du joueur) ----------
+        // ---- Options (réglages du joueur) ----
 
         private void BindOptionControls()
         {
@@ -390,7 +386,7 @@ namespace Topiaire.UI
             _optShake?.SetValueWithoutNotify(GameSettings.ScreenShake);
         }
 
-        /// <summary>Le panneau Options vit dans l'écran titre ; ouvert depuis la pause, il est déplacé dans un calque à part.</summary>
+        // Le panneau Options vit dans l'écran titre ; ouvert depuis la pause, il est déplacé dans un calque à part.
         private void DockOptionsHome()
         {
             if (_titleOptions != null && _titleContent != null && _titleOptions.parent != _titleContent)
@@ -431,7 +427,7 @@ namespace Topiaire.UI
             }
         }
 
-        // ---------- Boucle ----------
+        // ---- Boucle ----
 
         private void Update()
         {
@@ -466,7 +462,7 @@ namespace Topiaire.UI
             bool showTimer = lvl != null && lvl.timeLimit > 0;
             string levelLabel = lvl != null ? $"Niveau {lvl.levelId} — {lvl.displayName}" : "Topiaire";
 
-            // Le score affiché rattrape le vrai score en roulant (les points « montent »).
+            // Le score affiché rattrape le vrai score en roulant (les points " montent ").
             float diff = session.Score - _shownScore;
             _shownScore = Mathf.Abs(diff) < 1f ? session.Score : _shownScore + diff * Mathf.Min(1f, Time.unscaledDeltaTime * 8f);
 
@@ -479,7 +475,7 @@ namespace Topiaire.UI
             ApplyLevelAccent(lvl);
         }
 
-        /// <summary>La barre de progression prend la couleur du feuillage (une seule fois par niveau).</summary>
+        // La barre de progression prend la couleur du feuillage (une seule fois par niveau).
         private void ApplyLevelAccent(LevelData lvl)
         {
             if (lvl == null || lvl.theme == null || _accentLevel == lvl || _hudProgressFill == null) return;
@@ -506,7 +502,7 @@ namespace Topiaire.UI
             if (showTimer && _hudTimer != null) _hudTimer.text = $"Temps : {Mathf.CeilToInt(remainingSeconds)} s";
         }
 
-        /// <summary>Gemmes ramassées, aliens restants et chaîne de combo (masqués quand ils ne servent pas).</summary>
+        // Gemmes ramassées, aliens restants et chaîne de combo (masqués quand ils ne servent pas).
         public void UpdateHudExtras(int gemsCollected, int gemsTotal, int enemiesLeft, int enemiesTotal,
                                     int comboMultiplier, int nextMultiplier, float comboRemaining01)
         {
@@ -525,7 +521,7 @@ namespace Topiaire.UI
             if (_hudComboFill != null) _hudComboFill.style.width = Length.Percent(Mathf.Clamp01(comboRemaining01) * 100f);
         }
 
-        /// <summary>Dernières secondes du chrono : texte rouge qui pulse et tic-tac à chaque seconde.</summary>
+        // Dernières secondes du chrono : texte rouge qui pulse et tic-tac à chaque seconde.
         private void UpdateTimerWarning(bool showTimer, float remaining)
         {
             if (_hudTimer == null) return;
@@ -549,7 +545,7 @@ namespace Topiaire.UI
             _hudTimer.style.scale = new Scale(new Vector2(s, s));
         }
 
-        // ---------- Écrans ----------
+        // ---- Écrans ----
 
         public void ShowHud()
         {
@@ -614,7 +610,7 @@ namespace Topiaire.UI
             FocusButton(hasNextLevel ? "btn-victory-next" : "btn-victory-retry");
         }
 
-        /// <summary>Détail du score, record et conditions des étoiles, sous les étoiles de la victoire.</summary>
+        // Détail du score, record et conditions des étoiles, sous les étoiles de la victoire.
         public void ShowVictoryDetails(VictoryBreakdown b)
         {
             if (b == null) return;
@@ -641,7 +637,7 @@ namespace Topiaire.UI
             FocusButton("btn-defeat-retry");
         }
 
-        /// <summary>Grande bannière au centre-haut de l'écran (début de niveau, annonce), en fondu.</summary>
+        // Grande bannière au centre-haut de l'écran (début de niveau, annonce), en fondu.
         public void ShowBanner(string title, string subtitle, float duration)
         {
             if (_banner == null) return;
@@ -670,7 +666,7 @@ namespace Topiaire.UI
             _victoryBreakdown.Add(row);
         }
 
-        /// <summary>Liste des étoiles : ★ gagnée ou encore possible, ☆ manquée.</summary>
+        // Liste des étoiles : ★ gagnée ou encore possible, ☆ manquée.
         private static void FillGoals(VisualElement container, IReadOnlyList<StarGoal> goals, bool final)
         {
             if (container == null) return;
@@ -801,7 +797,7 @@ namespace Topiaire.UI
 #endif
         }
 
-        // ---------- Événements de la partie ----------
+        // ---- Événements de la partie ----
 
         private void OnSessionEnded(GameSession.Outcome outcome)
         {
@@ -880,7 +876,6 @@ namespace Topiaire.UI
             _damageFlash.style.opacity = Mathf.Clamp01(_flashTimer / FlashDuration);
         }
 
-        /// <param name="dt">Temps écoulé depuis l'image précédente, plafonné : un à-coup ne fait pas disparaître la bannière avant qu'on l'ait vue.</param>
         private void UpdateBanner(float dt)
         {
             if (_banner == null || _banner.ClassListContains(HiddenClass)) return;
@@ -897,7 +892,7 @@ namespace Topiaire.UI
             _banner.style.scale = new Scale(new Vector2(s, s));
         }
 
-        /// <summary>Les étoiles de la victoire arrivent en grand puis se posent.</summary>
+        // Les étoiles de la victoire arrivent en grand puis se posent.
         private void UpdateVictoryPop()
         {
             if (_victoryStars == null || _screen != ScreenState.Victory) return;
@@ -906,9 +901,9 @@ namespace Topiaire.UI
             _victoryStars.style.scale = new Scale(new Vector2(s, s));
         }
 
-        // ---------- Début de niveau et tutoriel ----------
+        // ---- Début de niveau et tutoriel ----
 
-        /// <summary>Quand la partie démarre vraiment (après l'arrivée et le message du Chef) : bannière du niveau.</summary>
+        // Quand la partie démarre vraiment (après l'arrivée et le message du Chef) : bannière du niveau.
         private void UpdateLevelStart()
         {
             if (_levelBannerShown) return;
@@ -930,7 +925,7 @@ namespace Topiaire.UI
             return s;
         }
 
-        /// <summary>Tutoriel : niveau 1-1, tant qu'il n'a jamais été réussi.</summary>
+        // Tutoriel : niveau 1-1, tant qu'il n'a jamais été réussi.
         private void StartCoachIfNeeded()
         {
             LevelData lvl = session.Level;
@@ -1004,7 +999,7 @@ namespace Topiaire.UI
             }
         }
 
-        // ---------- Utilitaires ----------
+        // ---- Utilitaires ----
 
         private void SetScreenVisibility(bool hud = false, bool title = false, bool levelSelect = false,
                                          bool pause = false, bool victory = false, bool defeat = false)

@@ -4,10 +4,10 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Formes de test, toutes arrondies sur la grille (comme le serait toute sortie d'opération).</summary>
+    // Formes de test, toutes arrondies sur la grille (comme le serait toute sortie d'opération).
     internal static class TestShapes
     {
-        /// <summary>Polygone à partir de coordonnées x0, y0, x1, y1…, arrondies sur la grille.</summary>
+        // Polygone à partir de coordonnées x0, y0, x1, y1..., arrondies sur la grille.
         public static List<Vector2d> Poly(params double[] xy)
         {
             var list = new List<Vector2d>(xy.Length / 2);
@@ -18,10 +18,10 @@ namespace Topiaire.Tests.EditMode
 
         public static List<Vector2d> Square(double size = 1) => Poly(0, 0, size, 0, size, size, 0, size);
 
-        /// <summary>L concave : 6 sommets, 1 sommet rentrant.</summary>
+        // L concave : 6 sommets, 1 sommet rentrant.
         public static List<Vector2d> LShape() => Poly(0, 0, 2, 0, 2, 1, 1, 1, 1, 2, 0, 2);
 
-        /// <summary>Étoile à <paramref name="points"/> branches (2 × points sommets), sens anti-horaire.</summary>
+        // Étoile à points branches (2 x points sommets), sens anti-horaire.
         public static List<Vector2d> Star(int points, double rOut = 3, double rIn = 1.5)
         {
             int n = points * 2;
@@ -35,7 +35,7 @@ namespace Topiaire.Tests.EditMode
             return list;
         }
 
-        /// <summary>Peigne : <paramref name="teeth"/> dents profondes vers le haut, encoches étroites.</summary>
+        // Peigne : teeth dents profondes vers le haut, encoches étroites.
         public static List<Vector2d> Comb(int teeth)
         {
             var list = new List<Vector2d> { new Vector2d(0, 0), new Vector2d(teeth * 2 - 1, 0) };
@@ -54,10 +54,7 @@ namespace Topiaire.Tests.EditMode
             return list;
         }
 
-        /// <summary>
-        /// Polygone étoilé aléatoire autour de l'origine (angles triés, rayons aléatoires).
-        /// Peut être invalide après arrondi (arête trop courte, colinéarité) : l'appelant filtre avec Validate.
-        /// </summary>
+        // Polygone étoilé aléatoire autour de l'origine (angles triés, rayons aléatoires).
         public static List<Vector2d> RandomStar(Random rng, int n, double rMin = 1, double rMax = 5)
         {
             var angles = new double[n];

@@ -2,10 +2,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Enemies
 {
-    /// <summary>
-    /// Rôdeur : marche vers le robot où qu'il soit sur la planète ; à portée, il se cabre et rugit (alerte) puis charge
-    /// en accélérant. Plus lent que le robot : on le sème, on le saute, ou on l'attire dans l'axe d'un forage.
-    /// </summary>
+    // Rôdeur : marche vers le robot où qu'il soit sur la planète ; à portée, il se cabre et rugit (alerte) puis
+    // charge en accélérant.
     [DisallowMultipleComponent]
     public sealed class CrabEnemy : EnemyBase
     {

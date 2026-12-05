@@ -4,13 +4,13 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>CdC §1.1 : Arc (arcs cycliques) et Clean (soudure, colinéaires, arêtes dégénérées).</summary>
+    // Tests de Arc (arcs cycliques) et Clean (soudure, colinéaires, arêtes dégénérées).
     public class ArcAndCleanTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
         private readonly List<Vector2d> _out = new List<Vector2d>();
 
-        // ---------- Arc ----------
+        // ---- Arc ----
 
         [Test]
         public void Arc_CollectsTheVerticesBetweenTwoCrossings()
@@ -25,7 +25,7 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void Arc_WrapsThroughIndexZero()
         {
-            // Test dédié exigé par le CdC §1.4 : l'arc passe par l'indice 0.
+            // Test dédié exigé par le : l'arc passe par l'indice 0.
             var sq = TestShapes.Square(4);
             var from = new Crossing(2, V(2, 4));   // arête 2 : (4,4) -> (0,4)
             var to = new Crossing(0, V(2, 0));     // arête 0 : (0,0) -> (4,0)
@@ -49,7 +49,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(_out, Is.EqualTo(new[] { V(0, 2), V(0, 0), V(2, 0) }));
         }
 
-        // ---------- Clean ----------
+        // ---- Clean ----
 
         [Test]
         public void Clean_LeavesAValidPolygonUnchanged()
@@ -153,7 +153,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(_out.Count, Is.LessThan(3), "un contour plat disparaît ; Validate le refusera");
         }
 
-        // ---------- Utilitaires de forage ----------
+        // ---- Utilitaires de forage ----
 
         [Test]
         public void InwardNormal_PointsInsideACounterClockwiseContour()

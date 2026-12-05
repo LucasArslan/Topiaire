@@ -2,11 +2,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Cosmonaute qui flotte à droite de l'écran titre. Placé dans l'image (et non dans le monde), il reste à droite
-    /// quel que soit le format de l'écran. Il fait un tour sur lui-même quand on change sa combinaison.
-    /// Purement visuel : affiché et masqué par l'interface.
-    /// </summary>
+    // Cosmonaute qui flotte à droite de l'écran titre. Placé dans l'image (et non dans le monde), il reste à droite
+    // quel que soit le format de l'écran.
     [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public sealed class TitleAstronaut : MonoBehaviour
@@ -56,7 +53,7 @@ namespace Topiaire.Gameplay
             if (visible) Pose();
         }
 
-        /// <summary>Un tour sur lui-même, pour montrer la nouvelle combinaison.</summary>
+        // Un tour sur lui-même, pour montrer la nouvelle combinaison.
         public void Spin() => _spin = 0f;
 
         private void LateUpdate()

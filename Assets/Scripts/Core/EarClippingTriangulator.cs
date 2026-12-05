@@ -2,30 +2,18 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Triangulation par ear clipping, écrite par l'équipe sans bibliothèque (CdC §5.4).
-    /// <list type="number">
-    /// <item>Les sommets sont chaînés dans une liste circulaire (tableaux prev / next).</item>
-    /// <item>Un sommet b, de voisins a et c, est une oreille si le virage a → b → c est convexe
-    /// (Orientation(a, b, c) &gt; 0) et si aucun autre sommet n'est dans le triangle abc (bord compris).</item>
-    /// <item>On émet le triangle (a, b, c), on retire b, et on recommence jusqu'à 3 sommets.</item>
-    /// </list>
-    /// Un polygone simple à n sommets donne exactement n − 2 triangles, tous anti-horaires, de même aire
-    /// totale (théorème des deux oreilles). Coût O(n²) en pratique, O(n³) au pire.
-    /// Les tableaux internes sont réutilisés d'un appel à l'autre (pas d'allocation en régime établi).
-    /// </summary>
+    // Triangulation par ear clipping, écrite par l'équipe sans bibliothèque.
+    // - Les sommets sont chaînés dans une liste circulaire (tableaux prev / next).
+    // - Un sommet b, de voisins a et c, est une oreille si le virage a -> b -> c est convexe (Orientation(a, b, c)
+    // > 0) et si aucun autre sommet n'est dans le triangle abc (bord compris).
+    // - On émet le triangle (a, b, c), on retire b, et on recommence jusqu'à 3 sommets.
     public sealed class EarClippingTriangulator
     {
         private int[] _prev = new int[0];
         private int[] _next = new int[0];
         private Vector2d[] _pts = new Vector2d[0];
 
-        /// <summary>
-        /// Triangule un contour anti-horaire valide (voir <see cref="PolygonUtils.Validate"/>).
-        /// Écrit 3·(n − 2) indices dans <paramref name="triangles"/> (vidée au préalable), chaque triangle
-        /// en sens anti-horaire. Renvoie false, sans exception, si aucune oreille n'est trouvée
-        /// (contour dégénéré ou non simple) ; la liste est alors vide.
-        /// </summary>
+        // Triangule un contour anti-horaire valide (voir Validate).
         public bool Triangulate(IReadOnlyList<Vector2d> p, List<int> triangles)
         {
             triangles.Clear();
@@ -86,10 +74,8 @@ namespace Topiaire.Core
             return true;
         }
 
-        /// <summary>
-        /// b est une oreille si a → b → c tourne à gauche (strictement) et si aucun des autres sommets
-        /// encore présents n'est dans le triangle abc, bord compris.
-        /// </summary>
+        // B est une oreille si a -> b -> c tourne à gauche (strictement) et si aucun des autres sommets encore
+        // présents n'est dans le triangle abc, bord compris.
         private bool IsEar(int b)
         {
             int ia = _prev[b], ic = _next[b];

@@ -4,12 +4,8 @@ using EdgeAnchor = Topiaire.Core.EdgeAnchor;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Foyer de repousse (CdC §4.1) : ancré sur le contour par <see cref="PlanetAnchor"/> (suit les forages, est détruit
-    /// si son morceau est foré ou éjecté). Toutes les <c>interval</c> secondes, après une annonce visuelle de
-    /// <c>growthAnnounceDelay</c>, il fait pousser un bourgeon via <see cref="Planet.TryGrowBud"/>.
-    /// Suspendu quand la partie est en pause ou pendant une séquence de forage (Splitting / Closing).
-    /// </summary>
+    // Foyer de repousse : ancré sur le contour par PlanetAnchor (suit les forages, est détruit si son morceau est
+    // foré ou éjecté).
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlanetAnchor))]
     public sealed class GrowthSource : MonoBehaviour
@@ -72,7 +68,7 @@ namespace Topiaire.Gameplay
             GameSession session = GameSession.Current;
             if (session != null && !session.IsPlaying) return;
 
-            // CdC §4.1 : repousse suspendue pendant le forage / rassemblement (Splitting et Closing).
+            // Repousse suspendue pendant le forage / rassemblement (Splitting et Closing).
             if (_drillSequence != null && _drillSequence.IsBusy) return;
 
             _timer += Time.deltaTime;
@@ -89,7 +85,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Déclenche immédiatement la poussée d'un bourgeon (utilisé par le cycle et par les tests).</summary>
+        // Déclenche immédiatement la poussée d'un bourgeon (utilisé par le cycle et par les tests).
         public bool Sprout()
         {
             if (_planet == null || _planet.Shape == null || _anchor == null || !_anchor.IsAttached) return false;

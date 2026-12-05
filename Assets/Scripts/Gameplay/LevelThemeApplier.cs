@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Applique la palette du niveau (<see cref="LevelTheme"/>) à la scène, au lancement de la partie. Travaille sur des
-    /// copies des matériaux : les matériaux du projet ne sont jamais modifiés.
-    /// </summary>
+    // Applique la palette du niveau (LevelTheme) à la scène, au lancement de la partie.
     [DisallowMultipleComponent]
     public sealed class LevelThemeApplier : MonoBehaviour
     {

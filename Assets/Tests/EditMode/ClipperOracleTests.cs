@@ -9,15 +9,11 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// CdC §1.5, étape 4 : Clipper2 sert d'oracle, dans les tests uniquement. Pour chaque forage réussi, on refait
-    /// le calcul avec Clipper2 et on compare :
-    /// <list type="bullet">
-    /// <item>A = P ∩ {t &lt; −w/2} et B = P ∩ {t &gt; +w/2} (repère de forage) : mêmes aires, un seul morceau chacun ;</item>
-    /// <item>fusion = union(A + w/2·t̂, B − w/2·t̂) : un seul contour, et aire(XOR avec notre résultat) ≤ périmètre × grille
-    /// (chaque sommet arrondi se déplace d'au plus ½·grille·√2 ; le nettoyage sous ε reste en dessous de cette borne).</item>
-    /// </list>
-    /// </summary>
+    // Clipper2 sert d'oracle, dans les tests uniquement.
+    // - A = P ∩ {t &lt.
+    // - fusion = union(A + w/2·t̂, B - w/2·t̂) : un seul contour, et aire(XOR avec notre résultat) <= périmètre x
+    // grille (chaque sommet arrondi se déplace d'au plus ½·grille·√2 ; le nettoyage sous ε reste en dessous de cette
+    // borne).
     public class ClipperOracleTests
     {
         private const int Precision = 6; // Clipper2 en double : 6 décimales, plus fin que la grille de 0,001.
@@ -60,7 +56,7 @@ namespace Topiaire.Tests.EditMode
             public double MaxPieceAreaError, MaxXorOverBound, MaxXorRelative;
         }
 
-        /// <summary>Compare un forage à l'oracle. Renvoie false si notre forage est refusé (rien à comparer).</summary>
+        // Compare un forage à l'oracle. Renvoie false si notre forage est refusé (rien à comparer).
         private bool CompareWithOracle(Polygon p, Vector2d entry, Vector2d direction, double w, OracleStats st)
         {
             st.Drills++;
@@ -109,11 +105,7 @@ namespace Topiaire.Tests.EditMode
             return true;
         }
 
-        /// <summary>
-        /// Oracle des cas complexes (GeneralCut, entailles, éjections) : Clipper2 calcule M* (composante de P ∩ bande
-        /// qui contient le milieu de la galerie), puis P − M*. Mêmes aires détruites, même nombre de morceaux, mêmes
-        /// aires de morceaux (gardés + éjectés), triées.
-        /// </summary>
+        // Oracle des cas complexes (GeneralCut, entailles, éjections).
         private static void CompareGeneral(CutResult cut, PathsD subject, List<Vector2d> local, double w, double big, OracleStats st)
         {
             st.GeneralCompared++;
@@ -145,7 +137,7 @@ namespace Topiaire.Tests.EditMode
 
             // M* et P partagent des bords (le bord d'entrée, par exemple) : l'arrondi de Clipper2 à 1e-6 peut y laisser un
             // pont d'épaisseur nulle qui relie deux morceaux. On dilate M* de 1e-5 avant la différence pour l'éviter ;
-            // les aires bougent alors d'au plus 1e-5 × longueur des cordes, couvert par la tolérance.
+            // les aires bougent alors d'au plus 1e-5 x longueur des cordes, couvert par la tolérance.
             PathsD grown = Clipper.InflatePaths(One(mStar), 1e-5, JoinType.Miter, EndType.Polygon, 2, Precision);
             PathsD rest = Clipper.Difference(subject, grown, FillRule.NonZero, Precision);
             var theirs = new List<double>();

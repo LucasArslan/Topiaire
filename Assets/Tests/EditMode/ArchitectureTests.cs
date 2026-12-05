@@ -5,11 +5,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Vérifie que l'assembly de géométrie respecte les interdits du CdC
-    /// (§0.2 : C# pur sans UnityEngine ; §1.2 : aucune bibliothèque externe pour le cas simple).
-    /// Les asmdef l'imposent déjà à la compilation ; ces tests documentent et verrouillent la règle.
-    /// </summary>
+    // Vérifie que l'assembly de géométrie respecte les interdits du CdC.
     public class ArchitectureTests
     {
         private static readonly string[] AllowedPrefixes = { "mscorlib", "netstandard", "System" };
@@ -40,7 +36,7 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void GeometryConstants_MatchTheSpecification()
         {
-            // Valeurs imposées par le CdC §1.4.
+            // Valeurs imposées par le
             Assert.That(GeometryConstants.Epsilon, Is.EqualTo(0.002));
             Assert.That(GeometryConstants.SnapGrid, Is.EqualTo(0.001));
             Assert.That(GeometryConstants.AreaTolerance, Is.EqualTo(1e-4));

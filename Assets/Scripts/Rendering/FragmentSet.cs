@@ -3,19 +3,16 @@ using Topiaire.Core;
 
 namespace Topiaire.Rendering
 {
-    /// <summary>Un fragment de face : une partie de la matière qui garde son propre décalage de texture.</summary>
+    // Un fragment de face : une partie de la matière qui garde son propre décalage de texture.
     public readonly struct Fragment
     {
-        /// <summary>Contour anti-horaire, repère de la planète.</summary>
+        // Contour anti-horaire, repère de la planète.
         public readonly Polygon Shape;
 
-        /// <summary>uv = (position + UvOffset) × échelle (CdC §5.4).</summary>
+        // Uv = (position + UvOffset) x échelle.
         public readonly Vector2d UvOffset;
 
-        /// <summary>
-        /// Triangulation de <see cref="Shape"/> (indices, triangles anti-horaires), ou null si pas encore calculée.
-        /// Une translation ne la change pas : un fragment que le forage ne coupe pas la garde (performance, CdC §10).
-        /// </summary>
+        // Triangulation de Shape (indices, triangles anti-horaires), ou null si pas encore calculée.
         public readonly int[] Triangles;
 
         public Fragment(Polygon shape, Vector2d uvOffset, int[] triangles = null)
@@ -26,7 +23,7 @@ namespace Topiaire.Rendering
         }
     }
 
-    /// <summary>Segment de cicatrice (ligne de greffe), repère de la planète.</summary>
+    // Segment de cicatrice (ligne de greffe), repère de la planète.
     public readonly struct Scar
     {
         public readonly Vector2d A, B;
@@ -38,20 +35,13 @@ namespace Topiaire.Rendering
         }
     }
 
-    /// <summary>
-    /// Fragments de la face de la planète (CdC §5.4). Avec des UV calculées depuis la position, la texture glisserait
-    /// à chaque rassemblement : chaque fragment garde son uvOffset, et quand il se translate de Δ, uvOffset −= Δ.
-    /// <list type="bullet">
-    /// <item>À chaque forage, chaque fragment est découpé par les droites t = −w/2 et t = +w/2
-    /// (<see cref="LineSplitter"/>, code de la section 1). Chaque partie suit la translation de son morceau
-    /// (<see cref="DrillOutcome.Locate"/>) ; ce qui est dans la galerie ou dans un morceau éjecté disparaît.</item>
-    /// <item>Parties de moins de <c>minArea</c> supprimées.</item>
-    /// <item>Au-delà de <c>maxCount</c> fragments, ou après une union du repli (ResolveOverlap), consolidation : un
-    /// seul fragment, le nouveau contour, avec l'uvOffset du plus grand fragment (V1, voir DECISIONS.md).</item>
-    /// <item>Cicatrice : la partie commune des deux cordes, sur t = 0 après rassemblement. Les cicatrices suivent les
-    /// forages suivants comme la matière (leur milieu décide).</item>
-    /// </list>
-    /// </summary>
+    // Fragments de la face de la planète.
+    // - À chaque forage, chaque fragment est découpé par les droites t = -w/2 et t = +w/2 (LineSplitter, code de la
+    // section 1).
+    // - Parties de moins de minArea supprimées.
+    // - Au-delà de maxCount fragments, ou après une union du repli (ResolveOverlap), consolidation : un seul
+    // fragment, le nouveau contour, avec l'uvOffset du plus grand fragment (V1, voir DECISIONS.md).
+    // - Cicatrice : la partie commune des deux cordes, sur t = 0 après rassemblement.
     public sealed class FragmentSet
     {
         private readonly List<Fragment> _fragments = new List<Fragment>(16);
@@ -82,19 +72,17 @@ namespace Topiaire.Rendering
         public IReadOnlyList<Fragment> Fragments => _fragments;
         public IReadOnlyList<Scar> Scars => _scars;
 
-        /// <summary>
-        /// Translation reçue par chaque fragment au dernier forage (même ordre que <see cref="Fragments"/>) : sert à
-        /// regrouper les fragments par morceau pour l'animation. Vide après une consolidation ou un Reset.
-        /// </summary>
+        // Translation reçue par chaque fragment au dernier forage (même ordre que Fragments) : sert à regrouper les
+        // fragments par morceau pour l'animation.
         public IReadOnlyList<Vector2d> LastShifts => _lastShifts;
 
-        /// <summary>Nombre de consolidations effectuées (statistique).</summary>
+        // Nombre de consolidations effectuées (statistique).
         public int Consolidations { get; private set; }
 
-        /// <summary>Cause de la dernière consolidation du dernier forage, ou null s'il n'y en a pas eu.</summary>
+        // Cause de la dernière consolidation du dernier forage, ou null s'il n'y en a pas eu.
         public string LastConsolidationReason { get; private set; }
 
-        /// <summary>Repart d'un seul fragment : le contour, sans décalage.</summary>
+        // Repart d'un seul fragment : le contour, sans décalage.
         public void Reset(Polygon contour)
         {
             _fragments.Clear();
@@ -103,7 +91,7 @@ namespace Topiaire.Rendering
             _fragments.Add(new Fragment(contour, new Vector2d(0, 0)));
         }
 
-        /// <summary>Copie indépendante (fragments et cicatrices ; les polygones sont immuables et partagés).</summary>
+        // Copie indépendante (fragments et cicatrices ; les polygones sont immuables et partagés).
         public FragmentSet Clone()
         {
             var copy = new FragmentSet();
@@ -112,7 +100,7 @@ namespace Topiaire.Rendering
             return copy;
         }
 
-        /// <summary>Redevient une copie de <paramref name="other"/>.</summary>
+        // Redevient une copie de other.
         public void CopyFrom(FragmentSet other)
         {
             _fragments.Clear();
@@ -123,7 +111,7 @@ namespace Topiaire.Rendering
             _lastShifts.AddRange(other._lastShifts);
         }
 
-        /// <summary>Remplace les fragments (sans cicatrice) : morceaux temporaires de l'animation.</summary>
+        // Remplace les fragments (sans cicatrice) : morceaux temporaires de l'animation.
         public void Assign(IEnumerable<Fragment> fragments)
         {
             _fragments.Clear();
@@ -132,7 +120,7 @@ namespace Topiaire.Rendering
             _fragments.AddRange(fragments);
         }
 
-        /// <summary>Applique un forage réussi. <paramref name="newContour"/> est le contour final (Merge).</summary>
+        // Applique un forage réussi. newContour est le contour final (Merge).
         public void ApplyDrill(CutResult cut, MergeResult merge, Polygon newContour, double minArea, int maxCount)
         {
             EnsureScratch();
@@ -163,12 +151,12 @@ namespace Topiaire.Rendering
                 _below.Clear();
                 _notBelow.Clear();
                 _parts.Clear();
-                failed |= !_splitter.Split(_local, -h, true, _below);    // t < −w/2
+                failed |= !_splitter.Split(_local, -h, true, _below);    // t < -w/2
                 failed |= !_splitter.Split(_local, -h, false, _notBelow);
                 foreach (Polygon q in _notBelow)
                 {
-                    failed |= !_splitter.Split(q, h, true, _parts);      // −w/2 ≤ t < +w/2
-                    failed |= !_splitter.Split(q, h, false, _parts);     // t ≥ +w/2
+                    failed |= !_splitter.Split(q, h, true, _parts);      // -w/2 <= t < +w/2
+                    failed |= !_splitter.Split(q, h, false, _parts);     // t >= +w/2
                 }
                 _parts.AddRange(_below);
                 foreach (Polygon raw in _parts)
@@ -204,11 +192,9 @@ namespace Topiaire.Rendering
             }
         }
 
-        /// <summary>
-        /// Applique une repousse (CdC §4.1) : la matière existante n'a pas translaté, ses fragments et leur
-        /// triangulation restent intacts ; chaque lobe ajouté (B \ P) devient un nouveau fragment, sauf dépassement
-        /// de <paramref name="maxCount"/> où l'on consolide.
-        /// </summary>
+        // Applique une repousse : la matière existante n'a pas translaté, ses fragments et leur triangulation restent
+        // intacts ; chaque lobe ajouté (B \ P) devient un nouveau fragment, sauf dépassement de maxCount où l'on
+        // consolide.
         public void ApplyGrowth(IReadOnlyList<Polygon> addedLobes, Polygon newContour, double minArea, int maxCount)
         {
             _lastShifts.Clear();
@@ -260,7 +246,7 @@ namespace Topiaire.Rendering
             return bestOffset;
         }
 
-        /// <summary>Un seul fragment : le contour, avec l'uvOffset du plus grand fragment (V1).</summary>
+        // Un seul fragment : le contour, avec l'uvOffset du plus grand fragment (V1).
         private void Consolidate(Polygon contour, List<Fragment> candidates)
         {
             Vector2d offset = new Vector2d(0, 0);
@@ -289,7 +275,7 @@ namespace Topiaire.Rendering
             }
         }
 
-        /// <summary>Cicatrice du rassemblement : [max(a0, b0), min(a1, b1)] sur t = 0 (repère de forage).</summary>
+        // Cicatrice du rassemblement : [max(a0, b0), min(a1, b1)] sur t = 0 (repère de forage).
         private void AddSeam(CutResult cut)
         {
             double a0 = cut.ArcA[0].X, a1 = cut.ArcA[cut.ArcA.Count - 1].X;
@@ -299,10 +285,8 @@ namespace Topiaire.Rendering
             _scars.Add(new Scar(cut.Frame.ToWorld(new Vector2d(from, 0)), cut.Frame.ToWorld(new Vector2d(to, 0))));
         }
 
-        /// <summary>
-        /// Le fragment (repère de forage) est-il strictement d'un seul côté de chacune des droites t = ±w/2, avec une
-        /// marge ε ? Sinon il est découpé (un contact à moins de ε passe aussi par la découpe, qui sait le traiter).
-        /// </summary>
+        // Le fragment (repère de forage) est-il strictement d'un seul côté de chacune des droites t = ±w/2, avec une
+        // marge ε ?
         private static bool Untouched(List<Vector2d> local, double h)
         {
             double min = double.MaxValue, max = double.MinValue;
@@ -315,7 +299,7 @@ namespace Topiaire.Rendering
             return max < -h - eps || (min > -h + eps && max < h - eps) || min > h + eps;
         }
 
-        /// <summary>Triangulation (ear clipping), ou null si elle échoue.</summary>
+        // Triangulation (ear clipping), ou null si elle échoue.
         private int[] Triangulate(IReadOnlyList<Vector2d> p)
         {
             _triangulator ??= new EarClippingTriangulator();

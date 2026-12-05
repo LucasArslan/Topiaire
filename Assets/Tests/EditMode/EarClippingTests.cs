@@ -5,7 +5,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>CdC §5.4 et §10 : n − 2 triangles, même aire totale, tous anti-horaires.</summary>
+    // Triangulation : n - 2 triangles, même aire totale, tous anti-horaires.
     public class EarClippingTests
     {
         private readonly EarClippingTriangulator _tri = new EarClippingTriangulator();

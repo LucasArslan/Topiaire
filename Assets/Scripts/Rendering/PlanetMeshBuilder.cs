@@ -5,18 +5,11 @@ using UnityEngine.Rendering;
 
 namespace Topiaire.Rendering
 {
-    /// <summary>
-    /// Construit le Mesh de la planète depuis son contour (CdC §5.4). C'est la frontière Unity :
-    /// seule conversion double → float du projet.
-    /// <list type="bullet">
-    /// <item>Sous-mesh 0 (face, z = 0) : triangles de l'ear clipping, ordre des indices inversé car Unity
-    /// considère les triangles horaires comme faces avant ; UV = (position + uvOffset) × échelle.</item>
-    /// <item>Sous-mesh 1 (parois, de z = 0 à z = h, vers l'arrière) : par arête [p, q], 4 sommets non
-    /// partagés (arêtes nettes) et 2 triangles ; UV = (abscisse curviligne, profondeur) × échelle.</item>
-    /// </list>
-    /// Le même objet Mesh est réutilisé, toutes les listes sont pré-allouées et réutilisées.
-    /// J3 : fragments à uvOffset propre (<see cref="FragmentSet"/>) et cicatrices (sous-mesh 2).
-    /// </summary>
+    // Construit le Mesh de la planète depuis son contour.
+    // - Sous-mesh 0 (face, z = 0) : triangles de l'ear clipping, ordre des indices inversé car Unity considère les
+    // triangles horaires comme faces avant.
+    // - Sous-mesh 1 (parois, de z = 0 à z = h, vers l'arrière) : par arête [p, q], 4 sommets non partagés (arêtes
+    // nettes) et 2 triangles.
     public sealed class PlanetMeshBuilder
     {
         private readonly EarClippingTriangulator _triangulator = new EarClippingTriangulator();
@@ -28,10 +21,10 @@ namespace Topiaire.Rendering
         private readonly List<int> _scarIndices = new List<int>(256);
         private readonly List<int> _fragmentTriangles = new List<int>(1536);
 
-        /// <summary>Triangles du dernier contour construit, en indices de contour (pour les Gizmos).</summary>
+        // Triangles du dernier contour construit, en indices de contour (pour les Gizmos).
         public IReadOnlyList<int> LastTriangles => _contourTriangles;
 
-        /// <summary>Crée un Mesh destiné à être reconstruit souvent (MarkDynamic), non sauvegardé avec la scène.</summary>
+        // Crée un Mesh destiné à être reconstruit souvent (MarkDynamic), non sauvegardé avec la scène.
         public static Mesh CreateDynamicMesh(string name)
         {
             var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
@@ -41,10 +34,8 @@ namespace Topiaire.Rendering
 
         public static Vector2 ToVector2(Vector2d v) => new Vector2((float)v.X, (float)v.Y);
 
-        /// <summary>
-        /// Reconstruit <paramref name="mesh"/> depuis un contour anti-horaire valide.
-        /// Renvoie false (mesh inchangé) si la triangulation échoue.
-        /// </summary>
+        // Reconstruit mesh depuis un contour anti-horaire valide. Renvoie false (mesh inchangé) si la triangulation
+        // échoue.
         public bool Build(Mesh mesh, IReadOnlyList<Vector2d> contour, Vector2 uvOffset, float uvScale, float wallDepth)
         {
             if (!_triangulator.Triangulate(contour, _contourTriangles)) return false;
@@ -69,12 +60,9 @@ namespace Topiaire.Rendering
             return true;
         }
 
-        /// <summary>
-        /// Reconstruit <paramref name="mesh"/> depuis les fragments (face, sous-mesh 0, chaque fragment avec son
-        /// uvOffset : sommets dupliqués le long des coutures car leurs UV diffèrent), le contour (parois, sous-mesh 1)
-        /// et les cicatrices (sous-mesh 2 : bandes de largeur <paramref name="scarWidth"/>, juste devant la face).
-        /// Un fragment qui ne se triangule pas est ignoré et compté dans <see cref="LastSkippedFragments"/>.
-        /// </summary>
+        // Reconstruit mesh depuis les fragments (face, sous-mesh 0, chaque fragment avec son uvOffset : sommets
+        // dupliqués le long des coutures car leurs UV diffèrent), le contour (parois, sous-mesh 1) et les cicatrices
+        // (sous-mesh 2 : bandes de largeur scarWidth, juste devant la face).
         public bool Build(Mesh mesh, FragmentSet fragments, IReadOnlyList<Vector2d> contour, float uvScale, float wallDepth, float scarWidth)
         {
             _vertices.Clear();
@@ -140,24 +128,20 @@ namespace Topiaire.Rendering
             return true;
         }
 
-        /// <summary>
-        /// Ombre de bord (sous-mesh 3, transparent, couleurs de sommets) : dégradé sombre du contour vers l'intérieur
-        /// sur <see cref="EdgeShadeWidth"/>, pour l'effet « coussin » d'un buisson bombé. 0 = désactivée.
-        /// </summary>
+        // Ombre de bord (sous-mesh 3, transparent, couleurs de sommets) : dégradé sombre du contour vers l'intérieur
+        // sur EdgeShadeWidth, pour l'effet " coussin " d'un buisson bombé. 0 = désactivée.
         public float EdgeShadeWidth { get; set; }
 
-        /// <summary>Opacité de l'ombre de bord au contour (0-1).</summary>
+        // Opacité de l'ombre de bord au contour (0-1).
         public float EdgeShadeAlpha { get; set; } = 0.55f;
 
         private readonly List<int> _shadeIndices = new List<int>(2048);
         private readonly List<Color32> _shadeColors = new List<Color32>(2048);
         private readonly List<Color32> _colors = new List<Color32>(4096);
 
-        /// <summary>
-        /// Anneau intérieur : sommet i décalé de −m·d·onglet, où d = min(largeur, 0,4 × épaisseur locale) ; l'épaisseur
-        /// locale est la distance au contour le long de −m (rayon contre les arêtes proches, via une grille uniforme :
-        /// O(n) en pratique au lieu de O(n²)) : l'ombre ne déborde pas de l'autre côté d'une partie fine.
-        /// </summary>
+        // Anneau intérieur : sommet i décalé de -m·d·onglet, où d = min(largeur, 0,4 x épaisseur locale) ;
+        // l'épaisseur locale est la distance au contour le long de -m (rayon contre les arêtes proches, via une
+        // grille uniforme.
         private void AddEdgeShade(IReadOnlyList<Vector2d> contour)
         {
             _shadeIndices.Clear();
@@ -167,7 +151,7 @@ namespace Topiaire.Rendering
             int start = _vertices.Count;
             const float z = -0.004f;
             byte edgeAlpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(EdgeShadeAlpha) * 255f);
-            // Portée maximale du rayon : onglet ≤ 2 (1 / max(0,5 ; m·n)).
+            // Portée maximale du rayon : onglet <= 2 (1 / max(0,5 ; m·n)).
             _edgeGrid.Build(contour, 2.5 * EdgeShadeWidth * 2.0);
             for (int i = 0; i <= n; i++)
             {
@@ -190,7 +174,7 @@ namespace Topiaire.Rendering
             for (int i = 0; i < n; i++)
             {
                 int a = start + 2 * i, b = a + 2;
-                // Vu depuis −z : (contour i, intérieur i+1, contour i+1) puis (contour i, intérieur i, intérieur i+1).
+                // Vu depuis -z : (contour i, intérieur i+1, contour i+1) puis (contour i, intérieur i, intérieur i+1).
                 _shadeIndices.Add(a);
                 _shadeIndices.Add(b + 1);
                 _shadeIndices.Add(b);
@@ -202,12 +186,7 @@ namespace Topiaire.Rendering
 
         private readonly EdgeGrid _edgeGrid = new EdgeGrid();
 
-        /// <summary>
-        /// Grille uniforme des arêtes du contour, réutilisée d'un Build à l'autre. Une arête est inscrite dans toutes les
-        /// cellules que touche sa boîte englobante ; un rayon de portée L ne teste que les arêtes des cellules de sa
-        /// propre boîte. Exact : un point d'intersection à distance ≤ L est dans la boîte du rayon et sur l'arête,
-        /// donc la boîte de l'arête partage cette cellule.
-        /// </summary>
+        // Grille uniforme des arêtes du contour, réutilisée d'un Build à l'autre.
         private sealed class EdgeGrid
         {
             private const int BucketMask = 2047; // table de hachage plate 2048 entrées, zéro allocation
@@ -281,7 +260,7 @@ namespace Topiaire.Rendering
                 }
             }
 
-            /// <summary>Distance de <paramref name="o"/> au contour le long de <paramref name="dir"/> (arêtes voisines exclues).</summary>
+            // Distance de o au contour le long de dir (arêtes voisines exclues).
             public float RayToContour(IReadOnlyList<Vector2d> c, Vector2d o, Vector2d dir, int vertex, double maxDist)
             {
                 int n = c.Count;
@@ -317,7 +296,7 @@ namespace Topiaire.Rendering
             }
         }
 
-        /// <summary>Fragments ignorés au dernier Build (triangulation impossible) : doit rester 0.</summary>
+        // Fragments ignorés au dernier Build (triangulation impossible) : doit rester 0.
         public int LastSkippedFragments { get; private set; }
 
         private void AddScars(IReadOnlyList<Scar> scars, float width)
@@ -338,7 +317,7 @@ namespace Topiaire.Rendering
                 _uvs.Add(new Vector2(1, 0));
                 _uvs.Add(new Vector2(1, 1));
                 _uvs.Add(new Vector2(0, 1));
-                // Même convention que la face : indices inversés pour être vus depuis −z.
+                // Même convention que la face : indices inversés pour être vus depuis -z.
                 _scarIndices.Add(i);
                 _scarIndices.Add(i + 2);
                 _scarIndices.Add(i + 1);
@@ -357,7 +336,7 @@ namespace Topiaire.Rendering
                 _uvs.Add((p + uvOffset) * uvScale);
             }
 
-            // Triangle anti-horaire (a, b, c) → (a, c, b) : horaire, face avant pour Unity vue depuis −z.
+            // Triangle anti-horaire (a, b, c) -> (a, c, b) : horaire, face avant pour Unity vue depuis -z.
             for (int k = 0; k < _contourTriangles.Count; k += 3)
             {
                 _faceIndices.Add(_contourTriangles[k]);
@@ -366,22 +345,17 @@ namespace Topiaire.Rendering
             }
         }
 
-        /// <summary>
-        /// Largeur du bord arrondi (unités) : 0 = parois droites (J1). Au-delà, un quart de cercle relie la face
-        /// (normale vers la caméra) à la paroi (normale sortante), avec des normales lissées par sommet : la planète
-        /// paraît bombée sous la lumière. Le bord déborde du contour de cette largeur, derrière la face (z ≥ 0) :
-        /// purement visuel, le contour et le collider ne changent pas.
-        /// </summary>
+        // Largeur du bord arrondi (unités) : 0 = parois droites (J1).
         public float BevelWidth { get; set; }
 
-        /// <summary>Nombre de segments du quart de cercle du bord arrondi.</summary>
+        // Nombre de segments du quart de cercle du bord arrondi.
         public int BevelSegments { get; set; } = 4;
 
         private readonly List<Vector3> _normalsBuffer = new List<Vector3>(4096);
         private readonly List<Vector3> _rimNormals = new List<Vector3>(2048);
         private int _rimStart = -1;
 
-        /// <summary>Normales : calculées, puis celles du bord arrondi remplacées ; tangentes pour les normal maps.</summary>
+        // Normales : calculées, puis celles du bord arrondi remplacées ; tangentes pour les normal maps.
         private void FinishNormals(Mesh mesh)
         {
             if (_rimStart < 0)
@@ -391,7 +365,7 @@ namespace Topiaire.Rendering
                 return;
             }
             // Bord arrondi présent : normales et tangentes écrites directement (Recalculate* coûtait ~6 ms sur 500 sommets).
-            // Hors bord, tout est plan face à la caméra : n = −z, tangente +x (UV planaire), w = −1 pour une bitangente +y.
+            // Hors bord, tout est plan face à la caméra : n = -z, tangente +x (UV planaire), w = -1 pour une bitangente +y.
             int count = _vertices.Count;
             _normalsBuffer.Clear();
             _tangentsBuffer.Clear();
@@ -411,12 +385,7 @@ namespace Topiaire.Rendering
         private readonly List<Vector4> _tangentsBuffer = new List<Vector4>(4096);
         private readonly List<Vector4> _rimTangents = new List<Vector4>(2048);
 
-        /// <summary>
-        /// Bord arrondi puis paroi, en anneaux de n + 1 sommets (le dernier répète le premier pour l'UV).
-        /// Normale sortante lissée au sommet i : m = normalise(nₑ(i−1) + nₑ(i)) ; décalage en onglet b·m / max(0,35 ; m·nₑ).
-        /// Anneau k (θ = k/K · π/2) : décalage b·sin θ, profondeur b·(1 − cos θ), normale m·sin θ − z·cos θ.
-        /// UV : (abscisse curviligne, longueur parcourue sur le profil) × échelle.
-        /// </summary>
+        // Bord arrondi puis paroi, en anneaux de n + 1 sommets (le dernier répète le premier pour l'UV).
         private Vector2[] _edgeNormals = new Vector2[0];
         private Vector2[] _miterDir = new Vector2[0];
         private float[] _miterScale = new float[0];
@@ -463,7 +432,7 @@ namespace Topiaire.Rendering
             for (int r = 0; r < rings; r++)
             {
                 float offset, z;
-                Vector3 normalPart; // (m·a, −b) : composantes sortante et vers la caméra
+                Vector3 normalPart; // (m·a, -b) : composantes sortante et vers la caméra
                 if (r <= segments)
                 {
                     float theta = r * Mathf.PI * 0.5f / segments;
@@ -542,7 +511,7 @@ namespace Topiaire.Rendering
                 _uvs.Add(new Vector2(s1, d));
                 _uvs.Add(new Vector2(s0, d));
 
-                // Normale = (q − p) × (h·z) = h·(dy, −dx, 0) : vers l'extérieur d'un contour anti-horaire.
+                // Normale = (q - p) x (h·z) = h·(dy, -dx, 0) : vers l'extérieur d'un contour anti-horaire.
                 _wallIndices.Add(b);
                 _wallIndices.Add(b + 1);
                 _wallIndices.Add(b + 2);

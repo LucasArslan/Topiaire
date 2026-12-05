@@ -2,7 +2,7 @@ using System;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>Bruitages du jeu.</summary>
+    // Bruitages du jeu.
     public enum SfxId
     {
         Drill,
@@ -20,17 +20,14 @@ namespace Topiaire.Gameplay
         Bonus,
     }
 
-    /// <summary>
-    /// Bruitages synthétisés (aucun fichier audio) : formes d'onde simples, enveloppes, bruit pseudo-aléatoire à
-    /// graine fixe (rendu identique à chaque appel). Chaque son est normalisé à son niveau crête puis adouci au début
-    /// et à la fin (aucun clic).
-    /// </summary>
+    // Bruitages synthétisés (aucun fichier audio) : formes d'onde simples, enveloppes, bruit pseudo-aléatoire à
+    // graine fixe (rendu identique à chaque appel).
     public static class SfxSynth
     {
         public const int SampleRate = 44100;
         private const double TwoPi = Math.PI * 2.0;
 
-        /// <summary>Échantillons mono, dans [−1, 1], à <see cref="SampleRate"/> Hz.</summary>
+        // Échantillons mono, dans [-1, 1], à SampleRate Hz.
         public static float[] Render(SfxId id)
         {
             switch (id)
@@ -52,9 +49,9 @@ namespace Topiaire.Gameplay
             }
         }
 
-        // ---------- Sons ----------
+        // ---- Sons ----
 
-        /// <summary>Foreuse : grondement qui descend (150 → 70 Hz), bruit grave et vrombissement.</summary>
+        // Foreuse : grondement qui descend (150 -> 70 Hz), bruit grave et vrombissement.
         private static float[] Drill()
         {
             const double duration = 0.42;
@@ -74,7 +71,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Impact de fermeture : coup sourd (100 → 45 Hz) et craquement bref.</summary>
+        // Impact de fermeture : coup sourd (100 -> 45 Hz) et craquement bref.
         private static float[] Impact()
         {
             var s = new float[Len(0.38)];
@@ -90,7 +87,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Alien avalé : « bloup » montant (260 → 820 Hz).</summary>
+        // Alien avalé : " bloup " montant (260 -> 820 Hz).
         private static float[] Swallow()
         {
             var s = new float[Len(0.22)];
@@ -105,7 +102,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Gemme : tintement en trois notes (mi, si, mi aigus).</summary>
+        // Gemme : tintement en trois notes (mi, si, mi aigus).
         private static float[] Gem()
         {
             var s = new float[Len(0.55)];
@@ -117,7 +114,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Saut-fusée : souffle qui s'éclaircit et petite note montante.</summary>
+        // Saut-fusée : souffle qui s'éclaircit et petite note montante.
         private static float[] Jump()
         {
             const double duration = 0.34;
@@ -137,7 +134,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Dégât : onde saturée qui chute (420 → 160 Hz) avec vibrato.</summary>
+        // Dégât : onde saturée qui chute (420 -> 160 Hz) avec vibrato.
         private static float[] Hurt()
         {
             const double duration = 0.36;
@@ -153,7 +150,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Forage refusé : deux bourdonnements graves et dissonants.</summary>
+        // Forage refusé : deux bourdonnements graves et dissonants.
         private static float[] Refuse()
         {
             var s = new float[Len(0.27)];
@@ -169,7 +166,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Clic d'interface.</summary>
+        // Clic d'interface.
         private static float[] Click()
         {
             var s = new float[Len(0.05)];
@@ -181,7 +178,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Tic du chrono (dernières secondes).</summary>
+        // Tic du chrono (dernières secondes).
         private static float[] Tick()
         {
             var s = new float[Len(0.07)];
@@ -194,7 +191,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Victoire : arpège majeur do-mi-sol-do.</summary>
+        // Victoire : arpège majeur do-mi-sol-do.
         private static float[] Victory()
         {
             double[] f = { 523.25, 659.25, 783.99, 1046.50 };
@@ -208,7 +205,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Défaite : trois notes descendantes (sol, mi bémol, do).</summary>
+        // Défaite : trois notes descendantes (sol, mi bémol, do).
         private static float[] Defeat()
         {
             double[] f = { 392.00, 311.13, 261.63 };
@@ -222,7 +219,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Combo : carillon montant rapide.</summary>
+        // Combo : carillon montant rapide.
         private static float[] Combo()
         {
             var s = new float[Len(0.4)];
@@ -234,7 +231,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Bonus (tous les aliens éliminés) : petite fanfare.</summary>
+        // Bonus (tous les aliens éliminés) : petite fanfare.
         private static float[] Bonus()
         {
             double[] f = { 783.99, 1046.50, 1318.51, 1567.98 };
@@ -248,13 +245,13 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        // ---------- Briques ----------
+        // ---- Briques ----
 
         private static int Len(double seconds) => (int)(seconds * SampleRate);
 
         private static double Time(int i) => (double)i / SampleRate;
 
-        /// <summary>Note pincée (fondamentale + 2 harmoniques) qui démarre à <paramref name="start"/>.</summary>
+        // Note pincée (fondamentale + 2 harmoniques) qui démarre à start.
         private static double Pluck(double t, double start, double freq, double tau)
         {
             double u = t - start;
@@ -264,7 +261,7 @@ namespace Topiaire.Gameplay
             return (Math.Sin(ph) + 0.25 * Math.Sin(2 * ph) + 0.1 * Math.Sin(3 * ph)) * env;
         }
 
-        /// <summary>Clochette : fondamentale + harmonique 3, attaque très courte.</summary>
+        // Clochette : fondamentale + harmonique 3, attaque très courte.
         private static double Bell(double t, double start, double freq, double tau)
         {
             double u = t - start;
@@ -274,14 +271,14 @@ namespace Topiaire.Gameplay
             return (Math.Sin(ph) + 0.2 * Math.Sin(3 * ph)) * env;
         }
 
-        /// <summary>Porte trapézoïdale (rampes de 5 ms) ouverte entre <paramref name="a"/> et <paramref name="b"/>.</summary>
+        // Porte trapézoïdale (rampes de 5 ms) ouverte entre a et b.
         private static double Gate(double t, double a, double b)
         {
             if (t < a || t > b) return 0;
             return Math.Min(1, Math.Min((t - a) / 0.005, (b - t) / 0.005));
         }
 
-        /// <summary>Normalise au niveau crête voulu, puis fondus d'entrée (3 ms) et de sortie (10 ms).</summary>
+        // Normalise au niveau crête voulu, puis fondus d'entrée (3 ms) et de sortie (10 ms).
         private static float[] Finish(float[] s, float peak)
         {
             float max = 0f;
@@ -300,7 +297,7 @@ namespace Topiaire.Gameplay
             return s;
         }
 
-        /// <summary>Bruit blanc pseudo-aléatoire (générateur congruentiel) dans [−1, 1].</summary>
+        // Bruit blanc pseudo-aléatoire (générateur congruentiel) dans [-1, 1].
         private struct Noise
         {
             private uint _state;

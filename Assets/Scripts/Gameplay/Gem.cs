@@ -4,15 +4,13 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Gemme posée sur le contour (<c>LevelData.gems</c>) : elle flotte au-dessus de la surface, plus haut que la tête
-    /// du robot (il faut un saut-fusée pour l'attraper), et suit le contour après chaque forage (<see cref="ContourBody"/>) ;
-    /// un forage qui l'emporte la ramasse aussi. Modèle procédural : pierre taillée qui tourne, halo de lumière.
-    /// </summary>
+    // Gemme posée sur le contour (LevelData.gems) : elle flotte au-dessus de la surface, plus haut que la tête du
+    // robot (il faut un saut-fusée pour l'attraper), et suit le contour après chaque forage (ContourBody) ; un forage
+    // qui l'emporte la ramasse aussi.
     [DisallowMultipleComponent]
     public sealed class Gem : ContourBody
     {
-        /// <summary>Hauteur du corps du robot (des pieds au haut du casque), pour le ramassage.</summary>
+        // Hauteur du corps du robot (des pieds au haut du casque), pour le ramassage.
         private const float PlayerBodyHeight = 0.95f;
         private const float FlyDuration = 0.25f;
 
@@ -32,7 +30,7 @@ namespace Topiaire.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _sharedMesh = null;
 
-        /// <summary>Pose la gemme à l'abscisse curviligne donnée et construit son modèle.</summary>
+        // Pose la gemme à l'abscisse curviligne donnée et construit son modèle.
         public void Setup(Planet target, double arcLength, float hoverHeight, float collectRadius, Material material)
         {
             Height = hoverHeight;
@@ -97,7 +95,7 @@ namespace Topiaire.Gameplay
             GameSession.Current?.GemCollected(transform.position);
         }
 
-        /// <summary>Ramassée : la gemme file vers le robot en rétrécissant, puis disparaît.</summary>
+        // Ramassée : la gemme file vers le robot en rétrécissant, puis disparaît.
         private void Fly()
         {
             _flyTime += Time.deltaTime;
@@ -112,7 +110,7 @@ namespace Topiaire.Gameplay
 
         protected override bool OnDrilledOverride(DrillPlan plan) => !_collected;
 
-        /// <summary>Le forage emporte la gemme : elle est ramassée.</summary>
+        // Le forage emporte la gemme : elle est ramassée.
         protected override void OnSwallowed() => Collect();
 
         private static float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
@@ -123,7 +121,7 @@ namespace Topiaire.Gameplay
             return Vector3.Distance(p, a + ab * t);
         }
 
-        /// <summary>Pierre taillée à facettes (table, couronne, pavillon), partagée par toutes les gemmes.</summary>
+        // Pierre taillée à facettes (table, couronne, pavillon), partagée par toutes les gemmes.
         private static Mesh SharedMesh
         {
             get

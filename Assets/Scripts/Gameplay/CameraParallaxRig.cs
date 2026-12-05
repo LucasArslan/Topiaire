@@ -2,11 +2,9 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Pivot parent de la caméra principale : incline et décale doucement le point de vue en 3D selon la position du
-    /// robot sur la planète (et respire lentement sur l'écran titre), révélant le biseau, les parois coupées, le
-    /// parallaxe du feuillage et la couronne de feuilles 3D sans gêner <see cref="CameraShake"/> sur l'enfant.
-    /// </summary>
+    // Pivot parent de la caméra principale : incline et décale doucement le point de vue en 3D selon la position du
+    // robot sur la planète (et respire lentement sur l'écran titre), révélant le biseau, les parois coupées, le
+    // parallaxe du feuillage et la couronne de feuilles 3D sans gêner CameraShake sur l'enfant.
     [DisallowMultipleComponent]
     public sealed class CameraParallaxRig : MonoBehaviour
     {

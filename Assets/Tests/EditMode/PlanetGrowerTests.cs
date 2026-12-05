@@ -5,10 +5,8 @@ using Topiaire.Core.Boolean;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Repousse par bourgeons (CdC §4.1) : géométrie dans Core, sans Clipper2, avec revalidation et test de 100
-    /// repousses enchaînées.
-    /// </summary>
+    // Repousse par bourgeons : géométrie dans Core, sans Clipper2, avec revalidation et test de 100 repousses
+    // enchaînées.
     public class PlanetGrowerTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -33,7 +31,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(r.IsSuccess, Is.True);
             Assert.That(PolygonUtils.Validate(r.Polygon).IsValid, Is.True);
             double after = Predicates.SignedArea(r.Polygon);
-            // Demi-octogone de rayon 0,4 : aire ajoutée ≈ ½ · 2√2 · 0,4² ≈ 0,226.
+            // Demi-octogone de rayon 0,4 : aire ajoutée ~ ½ · 2√2 · 0,4² ~ 0,226.
             Assert.That(after - before, Is.EqualTo(System.Math.Sqrt(2) * 0.16).Within(0.02));
             Assert.That(r.AddedLobes.Count, Is.EqualTo(1));
             Assert.That(PolygonUtils.Validate(r.AddedLobes[0]).IsValid, Is.True);

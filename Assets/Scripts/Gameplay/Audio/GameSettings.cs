@@ -3,16 +3,14 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Réglages du joueur (menu Options), conservés dans les PlayerPrefs : volumes de la musique et des bruitages
-    /// (multiplicateurs de 0 à 1 appliqués aux volumes de <c>GameConfig</c>), secousses de caméra, combinaison du cosmonaute.
-    /// </summary>
+    // Réglages du joueur (menu Options), conservés dans les PlayerPrefs : volumes de la musique et des bruitages
+    // (multiplicateurs de 0 à 1 appliqués aux volumes de GameConfig), secousses de caméra, combinaison du cosmonaute.
     public static class GameSettings
     {
-        /// <summary>Volume de la musique et des bruitages tant que le joueur n'a rien réglé.</summary>
+        // Volume de la musique et des bruitages tant que le joueur n'a rien réglé.
         public const float DefaultVolume = 0.25f;
 
-        // « Level » : les réglages enregistrés avant le passage à 25 % (clés « Volume ») sont ignorés.
+        // " Level " : les réglages enregistrés avant le passage à 25 % (clés " Volume ") sont ignorés.
         private const string MusicKey = "Topiaire.MusicLevel";
         private const string SfxKey = "Topiaire.SfxLevel";
         private const string ShakeKey = "Topiaire.ScreenShake";
@@ -25,7 +23,7 @@ namespace Topiaire.Gameplay
         private static bool _shake = true;
         private static string _suit = "";
 
-        /// <summary>Un réglage a changé.</summary>
+        // Un réglage a changé.
         public static event Action Changed;
 
         public static float MusicVolume
@@ -64,7 +62,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Identifiant de la combinaison choisie (<c>SuitPalette</c>) ; vide : celle par défaut.</summary>
+        // Identifiant de la combinaison choisie (SuitPalette) ; vide : celle par défaut.
         public static string SuitId
         {
             get { Load(); return _suit; }
@@ -77,7 +75,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Écrit les réglages sur le disque (à la fermeture du menu Options).</summary>
+        // Écrit les réglages sur le disque (à la fermeture du menu Options).
         public static void Save() => PlayerPrefs.Save();
 
         private static void Load()

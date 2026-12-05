@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>Intersection du contour avec une droite t = c, exprimée dans le repère de forage.</summary>
+    // Intersection du contour avec une droite t = c, exprimée dans le repère de forage.
     public readonly struct Crossing
     {
-        /// <summary>Arête traversée : du sommet Edge au sommet Edge + 1 (modulo n).</summary>
+        // Arête traversée : du sommet Edge au sommet Edge + 1 (modulo n).
         public readonly int Edge;
 
-        /// <summary>Point d'intersection (s, t) ; t vaut exactement c.</summary>
+        // Point d'intersection (s, t) ; t vaut exactement c.
         public readonly Vector2d Point;
 
         public Crossing(int edge, Vector2d point)
@@ -18,18 +18,14 @@ namespace Topiaire.Core
             Point = point;
         }
 
-        /// <summary>Abscisse du point le long du forage.</summary>
+        // Abscisse du point le long du forage.
         public double S => Point.X;
 
         public override string ToString() => "arête " + Edge + " " + Point;
     }
 
-    /// <summary>
-    /// Repère de forage (CdC §5.2, étape 1). Origine au point d'entrée E ; l'axe s suit la direction d
-    /// (normalisée) ; l'axe t s'en déduit par rotation de +90°. Le repère est direct, donc les aires et le
-    /// sens anti-horaire sont conservés. La découpe devient un calcul sur la seule coordonnée t.
-    /// Local : (s, t) = ((p − E) · ŝ, (p − E) · t̂). Monde : p = E + s·ŝ + t·t̂.
-    /// </summary>
+    // Repère de forage. Origine au point d'entrée E ; l'axe s suit la direction d (normalisée) ; l'axe t s'en déduit
+    // par rotation de +90°.
     public readonly struct DrillFrame
     {
         public readonly Vector2d Origin;
@@ -54,7 +50,7 @@ namespace Topiaire.Core
 
         public Vector2d ToWorld(Vector2d local) => Origin + S * local.X + T * local.Y;
 
-        /// <summary>Convertit tout un contour dans le repère (s, t). <paramref name="output"/> est vidée d'abord.</summary>
+        // Convertit tout un contour dans le repère (s, t). output est vidée d'abord.
         public void ToLocal(IReadOnlyList<Vector2d> points, List<Vector2d> output)
         {
             output.Clear();
@@ -67,12 +63,8 @@ namespace Topiaire.Core
             for (int i = 0; i < points.Count; i++) output.Add(ToWorld(points[i]));
         }
 
-        /// <summary>
-        /// Sortie du forage (CdC §5.2, étape 2) : rayon depuis E + ε·d, le long de +s, contre chaque arête
-        /// du contour local <paramref name="q"/>. Le plus petit s &gt; ε donne la sortie X.
-        /// Une arête qui traverse l'axe t = 0 (test strict) le coupe en s = sP + k·(sQ − sP), k = −tP / (tQ − tP).
-        /// Renvoie false s'il n'y a aucune sortie (direction sortante, par exemple).
-        /// </summary>
+        // Sortie du forage : rayon depuis E + ε·d, le long de +s, contre chaque arête du contour local q. Le plus
+        // petit s > ε donne la sortie X.
         public bool TryFindExit(IReadOnlyList<Vector2d> q, out double sExit, out int exitEdge)
         {
             sExit = double.PositiveInfinity;
@@ -92,12 +84,8 @@ namespace Topiaire.Core
             return exitEdge >= 0;
         }
 
-        /// <summary>
-        /// Intersections du contour local <paramref name="q"/> avec la droite t = c (CdC §5.2, étapes 3 et 4),
-        /// écrites dans <paramref name="output"/> triées par s croissant (côté entrée d'abord).
-        /// Toute la droite est examinée : le cas simple exige exactement 2 intersections (voir DECISIONS.md).
-        /// Renvoie le nombre d'intersections.
-        /// </summary>
+        // Intersections du contour local q avec la droite t = c, écrites dans output triées par s croissant (côté
+        // entrée d'abord).
         public static int Crossings(IReadOnlyList<Vector2d> q, double c, List<Crossing> output)
         {
             output.Clear();
@@ -121,18 +109,11 @@ namespace Topiaire.Core
             return output.Count;
         }
 
-        /// <summary>
-        /// Test strict (tP &lt; c) != (tQ &lt; c) (CdC §1.4) : un sommet posé exactement sur la droite compte
-        /// du côté t ≥ c, donc une traversée qui passe par ce sommet n'est comptée qu'une fois.
-        /// Une arête posée sur la droite n'est pas une traversée : ses voisines fournissent les points.
-        /// </summary>
+        // Test strict (tP < c) != (tQ < c) : un sommet posé exactement sur la droite compte du côté t >= c,
+        // donc une traversée qui passe par ce sommet n'est comptée qu'une fois.
         private static bool Straddles(double tP, double tQ, double c) => (tP < c) != (tQ < c);
 
-        /// <summary>
-        /// Abscisse s du point de l'arête [p, r] où t = c : s = sP + k·(sR − sP) avec k = (c − tP) / (tR − tP).
-        /// Arête presque parallèle à la droite (|tR − tP| &lt; ε) : aucune division, on prend le milieu de
-        /// l'arête (elle est alors entièrement à moins de ε de la droite).
-        /// </summary>
+        // Abscisse s du point de l'arête [p, r] où t = c : s = sP + k·(sR - sP) avec k = (c - tP) / (tR - tP).
         private static double CrossingS(Vector2d p, Vector2d r, double c)
         {
             double dt = r.Y - p.Y;

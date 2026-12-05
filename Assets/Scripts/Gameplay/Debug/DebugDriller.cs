@@ -5,13 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Topiaire.Gameplay.DebugTools
 {
-    /// <summary>
-    /// Outil de test du forage (J2) : clic gauche sur la planète en jeu = forage au point du contour le plus proche.
-    /// Aperçu de la galerie en Gizmos sous la souris (vert si le forage est accepté, rouge sinon, avec la raison).
-    /// Menu contextuel « Forer au hasard » pour tester en mode édition. À retirer de la scène de jeu en J4.
-    /// J3 : si la planète a une <see cref="DrillSequence"/>, le forage est animé en Play mode ; menu
-    /// « Rejouer le dernier forage » (remet l'état d'avant, journalise les entrées et refait le forage).
-    /// </summary>
+    // Outil de test du forage (J2) : clic gauche sur la planète en jeu = forage au point du contour le plus proche.
     [ExecuteAlways]
     public sealed class DebugDriller : MonoBehaviour
     {
@@ -25,7 +19,7 @@ namespace Topiaire.Gameplay.DebugTools
         private CutResult _preview;
         private System.Random _rng;
 
-        /// <summary>Raison du dernier refus, ou None ; visible dans l'inspecteur via le Debug mode.</summary>
+        // Raison du dernier refus, ou None ; visible dans l'inspecteur via le Debug mode.
         public DrillRefusal LastResult { get; private set; }
 
         public int SuccessfulDrills { get; private set; }
@@ -52,7 +46,7 @@ namespace Topiaire.Gameplay.DebugTools
             if (mouse.leftButton.wasPressedThisFrame) Drill(_pointer);
         }
 
-        /// <summary>Fore depuis un point du monde et journalise le résultat.</summary>
+        // Fore depuis un point du monde et journalise le résultat.
         public DrillRefusal Drill(Vector2 worldPoint)
         {
             if (sequence != null && sequence.IsBusy) return LastResult;
@@ -118,7 +112,7 @@ namespace Topiaire.Gameplay.DebugTools
             DrawGallery(_preview);
         }
 
-        /// <summary>Rectangle de la galerie, de E à la sortie X, de largeur w (repère de la planète).</summary>
+        // Rectangle de la galerie, de E à la sortie X, de largeur w (repère de la planète).
         private void DrawGallery(CutResult c)
         {
             double length = c.SExit > 0 ? c.SExit : 2 * c.Width;

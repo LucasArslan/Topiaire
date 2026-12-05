@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Vérifie le chargement UXML/USS et toutes les vues du contrôleur UI Toolkit (HUD et 5 menus).</summary>
+    // Vérifie le chargement UXML/USS et toutes les vues du contrôleur UI Toolkit (HUD et 5 menus).
     public class TopiaireUITests
     {
         [Test]

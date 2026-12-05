@@ -4,13 +4,10 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Config
 {
-    /// <summary>
-    /// Traduit les objectifs d'un <see cref="LevelData"/> en objectifs de Core (CdC §3) : le niveau se modifie sans
-    /// toucher au code. L'objectif Silhouette (§3.3) arrive en J6 : il est ignoré, avec un avertissement.
-    /// </summary>
+    // Traduit les objectifs d'un LevelData en objectifs de Core : le niveau se modifie sans toucher au code.
     public static class LevelObjectives
     {
-        /// <summary>Objectif par défaut d'un niveau qui n'en déclare aucun utilisable.</summary>
+        // Objectif par défaut d'un niveau qui n'en déclare aucun utilisable.
         public const float DefaultTargetPercent = 40f;
 
         public static ObjectiveSet Build(LevelData level, GameConfig config)

@@ -2,11 +2,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Secousse de caméra (impact de fin de forage, CdC §5.6) : décalage aléatoire dans le plan, amplitude
-    /// décroissante linéairement jusqu'à zéro, puis retour exact à la position de repos.
-    /// À placer sur la caméra ; un autre script qui déplace la caméra doit agir sur un parent.
-    /// </summary>
+    // Secousse de caméra (impact de fin de forage) : décalage aléatoire dans le plan, amplitude décroissante
+    // linéairement jusqu'à zéro, puis retour exact à la position de repos.
     [DisallowMultipleComponent]
     public sealed class CameraShake : MonoBehaviour
     {
@@ -16,7 +13,7 @@ namespace Topiaire.Gameplay
 
         public bool IsShaking => _active;
 
-        /// <summary>Lance (ou relance, si plus forte) une secousse.</summary>
+        // Lance (ou relance, si plus forte) une secousse.
         public void Shake(float amplitude, float duration)
         {
             if (amplitude <= 0f || duration <= 0f || !GameSettings.ScreenShake) return;

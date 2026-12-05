@@ -6,20 +6,15 @@ using EdgeAnchor = Topiaire.Core.EdgeAnchor;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Objet posé sur la planète (gemme, ennemi, source, CdC §5.6). Il est ancré par (arête, t) s'il est sur le
-    /// contour, ou par une position locale s'il est à l'intérieur (zone, noyau). Après chaque forage, il reçoit la
-    /// translation de son côté et il est reprojeté sur le nouveau contour ; s'il était dans la galerie ou dans un
-    /// morceau éjecté, il est détruit (<see cref="Destroyed"/>, puis l'objet est désactivé).
-    /// </summary>
+    // Objet posé sur la planète (gemme, ennemi, source).
     [DisallowMultipleComponent]
     public sealed class PlanetAnchor : MonoBehaviour
     {
         public enum Mode
         {
-            /// <summary>Sur le contour : (arête, t), orienté selon la normale sortante.</summary>
+            // Sur le contour : (arête, t), orienté selon la normale sortante.
             OnContour,
-            /// <summary>À l'intérieur : position locale.</summary>
+            // À l'intérieur : position locale.
             Inside,
         }
 
@@ -39,7 +34,7 @@ namespace Topiaire.Gameplay
         public EdgeAnchor Edge => _edge;
         public bool IsAttached => _attached;
 
-        /// <summary>L'objet était dans la galerie ou dans un morceau éjecté.</summary>
+        // L'objet était dans la galerie ou dans un morceau éjecté.
         public event Action<PlanetAnchor> Destroyed;
 
         private void OnEnable()
@@ -60,7 +55,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Ancre l'objet sur la planète, au point le plus proche de sa position actuelle.</summary>
+        // Ancre l'objet sur la planète, au point le plus proche de sa position actuelle.
         public void Attach(Planet target, Mode anchorMode)
         {
             if (planet != null)
@@ -80,7 +75,7 @@ namespace Topiaire.Gameplay
             AttachHere();
         }
 
-        /// <summary>Ancre l'objet à une arête donnée (données de niveau).</summary>
+        // Ancre l'objet à une arête donnée (données de niveau).
         public void Attach(Planet target, EdgeAnchor anchor)
         {
             Attach(target, Mode.OnContour);
@@ -139,7 +134,7 @@ namespace Topiaire.Gameplay
             Place();
         }
 
-        /// <summary>Place l'objet depuis son ancre (repère de la planète vers le monde).</summary>
+        // Place l'objet depuis son ancre (repère de la planète vers le monde).
         private void Place()
         {
             Transform pt = planet.transform;

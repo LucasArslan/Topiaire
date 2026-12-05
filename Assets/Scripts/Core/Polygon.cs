@@ -4,17 +4,12 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Polygone immuable : liste ordonnée de sommets (en principe anti-horaire, repère local).
-    /// Les opérations ne modifient jamais leur entrée et renvoient un nouveau polygone (CdC §1.4),
-    /// ce qui permet d'annuler un forage invalide en gardant simplement l'ancien.
-    /// La validité (CdC §5.1) n'est pas imposée ici : voir <see cref="PolygonUtils.Validate"/>.
-    /// </summary>
+    // Polygone immuable : liste ordonnée de sommets (en principe anti-horaire, repère local).
     public sealed class Polygon : IReadOnlyList<Vector2d>
     {
         private readonly Vector2d[] _vertices;
 
-        /// <summary>Copie les sommets : le polygone ne partage pas la liste de l'appelant.</summary>
+        // Copie les sommets : le polygone ne partage pas la liste de l'appelant.
         public Polygon(IReadOnlyList<Vector2d> vertices)
         {
             if (vertices == null) throw new ArgumentNullException(nameof(vertices));
@@ -26,10 +21,10 @@ namespace Topiaire.Core
 
         public Vector2d this[int index] => _vertices[index];
 
-        /// <summary>Accès cyclique : indice pris modulo n, y compris négatif (CdC §1.4, arcs cycliques).</summary>
+        // Accès cyclique : indice pris modulo n, y compris négatif.
         public Vector2d At(int index) => _vertices[Mod(index, _vertices.Length)];
 
-        /// <summary>i mod n dans [0, n), y compris pour i négatif.</summary>
+        // I mod n dans [0, n), y compris pour i négatif.
         public static int Mod(int i, int n)
         {
             int r = i % n;

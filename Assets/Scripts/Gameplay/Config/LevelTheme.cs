@@ -3,10 +3,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Config
 {
-    /// <summary>
-    /// Palette d'un niveau : feuillage, écorce, ciel, lumières et accent de l'interface. Les valeurs par défaut sont
-    /// celles des matériaux d'origine (buisson vert). Appliquée par <see cref="LevelThemeApplier"/>.
-    /// </summary>
+    // Palette d'un niveau : feuillage, écorce, ciel, lumières et accent de l'interface.
     [Serializable]
     public sealed class LevelTheme
     {

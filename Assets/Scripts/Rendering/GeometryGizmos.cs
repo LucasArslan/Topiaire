@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Rendering
 {
-    /// <summary>Que dessiner dans le mode debug (CdC §10).</summary>
+    // Que dessiner dans le mode debug.
     [System.Serializable]
     public struct GizmoOptions
     {
@@ -17,10 +17,8 @@ namespace Topiaire.Rendering
         public static GizmoOptions Default => new GizmoOptions { contour = true, vertices = true };
     }
 
-    /// <summary>
-    /// Mode debug géométrique : sommets, indices, normales sortantes et triangles, dessinés avec les Gizmos
-    /// dans le repère de l'objet. La galerie et le rejeu du dernier forage s'ajoutent en J2 et J3.
-    /// </summary>
+    // Mode debug géométrique : sommets, indices, normales sortantes et triangles, dessinés avec les Gizmos dans le
+    // repère de l'objet.
     public static class GeometryGizmos
     {
         private static readonly Color ContourColor = new Color(1f, 0.85f, 0.1f);
@@ -64,7 +62,7 @@ namespace Topiaire.Rendering
                 }
                 if (o.normals)
                 {
-                    // Normale sortante d'une arête anti-horaire [p, q] : (dy, −dx) normalisé.
+                    // Normale sortante d'une arête anti-horaire [p, q] : (dy, -dx) normalisé.
                     Vector3 d = q - p;
                     Vector3 normal = new Vector3(d.y, -d.x, 0f).normalized;
                     Vector3 mid = (p + q) * 0.5f;

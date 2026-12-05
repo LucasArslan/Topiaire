@@ -2,87 +2,83 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Config
 {
-    /// <summary>
-    /// Paramètres globaux du jeu, communs à tous les niveaux (CdC §0.7).
-    /// Les paramètres propres à un niveau sont dans <see cref="LevelData"/>.
-    /// Toutes les valeurs sont des valeurs de départ, à régler au playtest.
-    /// </summary>
+    // Paramètres globaux du jeu, communs à tous les niveaux. Les paramètres propres à un niveau sont dans LevelData.
     [CreateAssetMenu(fileName = "GameConfig", menuName = "Topiaire/Game Config")]
     public sealed class GameConfig : ScriptableObject
     {
         [Header("Joueur")]
-        [Tooltip("Vitesse de marche le long du contour (unités/s). Absente du CdC, voir DECISIONS.md.")]
+        [Tooltip("Vitesse de marche le long du contour (unités/s).")]
         [Min(0.01f)] public float walkSpeed = 3f;
 
-        [Tooltip("Invulnérabilité après un dégât (s). CdC §4.2.")]
+        [Tooltip("Invulnérabilité après un dégât (s).")]
         [Min(0f)] public float invulnerabilityDuration = 1.5f;
 
         [Header("Forage")]
-        [Tooltip("Durée du glissement des deux morceaux en phase Closing (s). CdC §5.6.")]
+        [Tooltip("Durée du glissement des deux morceaux en phase Closing (s).")]
         [Min(0.01f)] public float closingDuration = 0.25f;
 
-        [Tooltip("Durée de la plongée du robot dans la galerie (s), en attendant le robot (J4). Absente du CdC, voir DECISIONS.md.")]
+        [Tooltip("Durée de la plongée du robot dans la galerie (s), en attendant le robot (J4).")]
         [Min(0f)] public float drillingDuration = 0.3f;
 
-        [Tooltip("Durée de l'explosion de la galerie, morceaux immobiles (s). Absente du CdC, voir DECISIONS.md.")]
+        [Tooltip("Durée de l'explosion de la galerie, morceaux immobiles (s).")]
         [Min(0f)] public float splittingDuration = 0.15f;
 
-        [Tooltip("Un morceau plus petit est un éclat, éjecté et détruit (unités²). CdC §5.5, forage rasant ; valeur absente du CdC.")]
+        [Tooltip("Un morceau plus petit est un éclat, éjecté et détruit (unités²).")]
         [Min(0f)] public float splinterArea = 0.05f;
 
-        [Tooltip("Amplitude de la secousse caméra à l'impact (unités). CdC §5.6 ; valeur absente du CdC.")]
+        [Tooltip("Amplitude de la secousse caméra à l'impact (unités).")]
         [Min(0f)] public float impactShakeAmplitude = 0.12f;
 
-        [Tooltip("Durée de la secousse caméra à l'impact (s). Valeur absente du CdC.")]
+        [Tooltip("Durée de la secousse caméra à l'impact (s).")]
         [Min(0f)] public float impactShakeDuration = 0.15f;
 
         [Header("Noyau")]
-        [Tooltip("Marge de sécurité autour du noyau (unités). CdC §3.2.")]
+        [Tooltip("Marge de sécurité autour du noyau (unités).")]
         [Min(0f)] public float coreMargin = 0.6f;
 
         [Header("Repousse")]
-        [Tooltip("Intervalle entre deux bourgeons d'un foyer (s). CdC §4.1.")]
+        [Tooltip("Intervalle entre deux bourgeons d'un foyer (s).")]
         [Min(0.1f)] public float growthInterval = 8f;
 
-        [Tooltip("Annonce visuelle avant l'apparition d'un bourgeon (s). CdC §4.1.")]
+        [Tooltip("Annonce visuelle avant l'apparition d'un bourgeon (s).")]
         [Min(0f)] public float growthAnnounceDelay = 1f;
 
-        [Tooltip("Taille d'un bourgeon (unités). CdC §4.1.")]
+        [Tooltip("Taille d'un bourgeon (unités).")]
         [Min(0.01f)] public float budSize = 0.4f;
 
-        [Tooltip("Gonflement de la repousse diffuse (unités). CdC §4.1.")]
+        [Tooltip("Gonflement de la repousse diffuse (unités).")]
         [Min(0f)] public float diffuseGrowthDelta = 0.05f;
 
         [Header("Rendu")]
-        [Tooltip("Profondeur des parois extrudées h (unités). Absente du CdC, voir DECISIONS.md.")]
+        [Tooltip("Profondeur des parois extrudées h (unités).")]
         [Min(0.01f)] public float wallDepth = 1f;
 
-        [Tooltip("Bord arrondi de la planète (unités), purement visuel : 0 = parois droites. Absent du CdC, voir DECISIONS.md.")]
+        [Tooltip("Bord arrondi de la planète (unités), purement visuel : 0 = parois droites.")]
         [Min(0f)] public float bevelWidth = 0.22f;
 
         [Tooltip("Segments du bord arrondi.")]
         [Range(1, 8)] public int bevelSegments = 4;
 
-        [Tooltip("Ombre de bord vers l'intérieur de la face (unités), effet bombé. 0 = aucune. Visuel, absent du CdC.")]
+        [Tooltip("Ombre de bord vers l'intérieur de la face (unités), effet bombé. 0 = aucune. Visuel.")]
         [Min(0f)] public float edgeShadeWidth = 0.7f;
 
         [Tooltip("Opacité de l'ombre de bord au contour.")]
         [Range(0f, 1f)] public float edgeShadeAlpha = 0.6f;
 
-        [Tooltip("Échelle des UV : uv = (position + uvOffset) × échelle. Absente du CdC, voir DECISIONS.md.")]
+        [Tooltip("Échelle des UV : uv = (position + uvOffset) × échelle.")]
         [Min(0.001f)] public float textureScale = 0.5f;
 
-        [Tooltip("Aire en dessous de laquelle un fragment est supprimé (unités²). CdC §5.4.")]
+        [Tooltip("Aire en dessous de laquelle un fragment est supprimé (unités²).")]
         [Min(0f)] public float minFragmentArea = 0.01f;
 
-        [Tooltip("Nombre de fragments au-delà duquel on consolide. CdC §5.4.")]
+        [Tooltip("Nombre de fragments au-delà duquel on consolide.")]
         [Min(1)] public int maxFragments = 150;
 
-        [Tooltip("Largeur de la ligne de cicatrice le long de la greffe (unités). CdC §5.4 ; valeur absente du CdC.")]
+        [Tooltip("Largeur de la ligne de cicatrice le long de la greffe (unités).")]
         [Min(0f)] public float scarWidth = 0.05f;
 
         [Header("Vies")]
-        [Tooltip("Vies par défaut, si le niveau n'en précise pas. CdC §2.")]
+        [Tooltip("Vies par défaut, si le niveau n'en précise pas.")]
         [Min(1)] public int defaultLives = 3;
 
         [Header("Ennemis : poursuite du robot")]

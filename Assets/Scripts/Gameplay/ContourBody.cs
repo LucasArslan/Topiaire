@@ -4,20 +4,15 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Corps qui se déplace sur le contour de la planète en abscisse curviligne, sans physique (CdC §2) :
-    /// robot, crabes. Position = point d'abscisse <see cref="ArcLength"/> + <see cref="Height"/> × normale sortante,
-    /// axe Y local orienté selon la normale. Après chaque forage, il reçoit la translation de son côté et il est
-    /// reprojeté (<see cref="AnchorTransfer"/>) ; s'il était dans la galerie, <see cref="OnSwallowed"/> est appelé.
-    /// </summary>
+    // Corps qui se déplace sur le contour de la planète en abscisse curviligne, sans physique : robot, crabes.
     public abstract class ContourBody : MonoBehaviour
     {
         [SerializeField] protected Planet planet;
 
-        /// <summary>Abscisse curviligne sur le contour courant (repère de la planète).</summary>
+        // Abscisse curviligne sur le contour courant (repère de la planète).
         public double ArcLength { get; protected set; }
 
-        /// <summary>Hauteur au-dessus de la surface, le long de la normale sortante (saut-fusée).</summary>
+        // Hauteur au-dessus de la surface, le long de la normale sortante (saut-fusée).
         public float Height { get; protected set; }
 
         public Planet Planet => planet;
@@ -42,7 +37,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>Pose le corps sur la planète, à l'abscisse donnée.</summary>
+        // Pose le corps sur la planète, à l'abscisse donnée.
         public void Place(Planet target, double arcLength)
         {
             if (isActiveAndEnabled && planet != null)
@@ -68,7 +63,7 @@ namespace Topiaire.Gameplay
             UpdateTransform();
         }
 
-        /// <summary>Position locale (repère de la planète) du point du contour sous le corps.</summary>
+        // Position locale (repère de la planète) du point du contour sous le corps.
         public Vector2d SurfacePoint(out Vector2d outward)
         {
             Polygon c = planet.Shape.Contour;
@@ -124,10 +119,10 @@ namespace Topiaire.Gameplay
             else OnSwallowed();
         }
 
-        /// <summary>Renvoie false si le corps gère lui-même ce forage (le robot qui fore).</summary>
+        // Renvoie false si le corps gère lui-même ce forage (le robot qui fore).
         protected virtual bool OnDrilledOverride(DrillPlan plan) => true;
 
-        /// <summary>Le corps était dans la galerie ou dans un morceau éjecté.</summary>
+        // Le corps était dans la galerie ou dans un morceau éjecté.
         protected abstract void OnSwallowed();
     }
 }

@@ -5,12 +5,8 @@ using UnityEngine.InputSystem;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Robot-jardinier (CdC §2) : marche sur le contour en abscisse curviligne (droite = sens horaire, vu du robot),
-    /// fore selon la normale entrante sous ses pieds, saut-fusée vertical (retour sur la même planète, V1).
-    /// Pendant le forage, il plonge dans la galerie jusqu'à la sortie X, puis il est reprojeté au point du nouveau
-    /// contour le plus proche de X.
-    /// </summary>
+    // Robot-jardinier : marche sur le contour en abscisse curviligne (droite = sens horaire, vu du robot), fore selon
+    // la normale entrante sous ses pieds, saut-fusée vertical (retour sur la même planète, V1).
     [DisallowMultipleComponent]
     public sealed class PlayerController : ContourBody
     {
@@ -35,7 +31,8 @@ namespace Topiaire.Gameplay
         public double StartArcLength => startArcLength;
         public bool IsDrilling => sequence != null && sequence.IsBusy;
 
-        /// <summary>Forage qui serait déclenché maintenant (aperçu), recalculé seulement si le robot ou l'état de la planète a changé.</summary>
+        // Forage qui serait déclenché maintenant (aperçu), recalculé seulement si le robot ou l'état de la planète a
+        // changé.
         public DrillPlan CurrentPlan
         {
             get
@@ -151,7 +148,7 @@ namespace Topiaire.Gameplay
         private float _knockSpeed;
         private Renderer[] _renderers;
 
-        /// <summary>Dégât : le robot est repoussé le long du contour, à l'opposé de l'ennemi, avec un petit bond.</summary>
+        // Dégât : le robot est repoussé le long du contour, à l'opposé de l'ennemi, avec un petit bond.
         public void Knockback(Vector3 from)
         {
             // Droite du robot = sens horaire = s décroissante.
@@ -160,7 +157,7 @@ namespace Topiaire.Gameplay
             if (!IsJumping) _jumpTime = jumpDuration * 0.85f; // fin de saut : petit bond
         }
 
-        /// <summary>Clignotement pendant l'invulnérabilité (10 Hz).</summary>
+        // Clignotement pendant l'invulnérabilité (10 Hz).
         private void Blink(bool on)
         {
             _renderers ??= GetComponentsInChildren<Renderer>(true);
@@ -168,7 +165,7 @@ namespace Topiaire.Gameplay
             foreach (Renderer r in _renderers) r.enabled = visible;
         }
 
-        /// <summary>Plongée : de E à X pendant Drilling, puis immobile en X.</summary>
+        // Plongée : de E à X pendant Drilling, puis immobile en X.
         private void FollowDrill()
         {
             DrillPlan plan = sequence.Machine.Plan;

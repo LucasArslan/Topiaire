@@ -7,12 +7,12 @@ using UnityEngine;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>J4 : abscisse curviligne et sort des corps posés sur (ou sous) la planète après un forage.</summary>
+    // J4 : abscisse curviligne et sort des corps posés sur (ou sous) la planète après un forage.
     public class EnemyTests
     {
         private readonly List<Object> _owned = new List<Object>();
 
-        /// <summary>Corps de test : accès à la hauteur, et note s'il a été pris par le forage.</summary>
+        // Corps de test : accès à la hauteur, et note s'il a été pris par le forage.
         private sealed class TestBody : ContourBody
         {
             public bool Swallowed;
@@ -53,7 +53,7 @@ namespace Topiaire.Tests.EditMode
             return b;
         }
 
-        // ---------- ContourPath ----------
+        // ---- ContourPath ----
 
         [Test]
         public void ContourPath_PointAtAndArcLengthAreInverse()
@@ -76,9 +76,9 @@ namespace Topiaire.Tests.EditMode
             Assert.That(ContourPath.Wrap(-0.5, 16), Is.EqualTo(15.5).Within(1e-12));
         }
 
-        // ---------- Forage : corps en surface et sous la surface ----------
+        // ---- Forage : corps en surface et sous la surface ----
 
-        // Carré 4×4, forage vertical en x = 2, w = 1 : la moitié droite recule de 0,5 vers la gauche.
+        // Carré 4x4, forage vertical en x = 2, w = 1 : la moitié droite recule de 0,5 vers la gauche.
 
         [Test]
         public void SurfaceBody_FollowsItsSideOrIsSwallowed()

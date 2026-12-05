@@ -6,10 +6,8 @@ using UnityEngine.InputSystem;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Sauvegarde JSON des niveaux débloqués et des étoiles (J5, Application.persistentDataPath) et présence des
-    /// bindings clavier + manette dans Topiaire.inputactions.
-    /// </summary>
+    // Sauvegarde JSON des niveaux débloqués et des étoiles (J5, Application.persistentDataPath) et présence des
+    // bindings clavier + manette dans Topiaire.inputactions.
     public class SaveAndInputTests
     {
         private string _tempFile;

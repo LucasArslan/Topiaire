@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Vérifie la machine à états de la séquence d'arrivée du vaisseau en début de manche (DropshipIntro).</summary>
+    // Vérifie la machine à états de la séquence d'arrivée du vaisseau en début de manche (DropshipIntro).
     public class DropshipIntroTests
     {
         [Test]

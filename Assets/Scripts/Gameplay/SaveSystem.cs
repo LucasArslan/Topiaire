@@ -20,10 +20,7 @@ namespace Topiaire.Gameplay
         public List<LevelSaveEntry> completedLevels = new List<LevelSaveEntry>();
     }
 
-    /// <summary>
-    /// Progression du joueur en mémoire : niveaux débloqués, meilleures étoiles (1..3) et meilleur score par niveau.
-    /// Le niveau "1-1" est toujours débloqué par défaut.
-    /// </summary>
+    // Progression du joueur en mémoire : niveaux débloqués, meilleures étoiles (1..3) et meilleur score par niveau.
     public sealed class PlayerProgress
     {
         public const string FirstLevelId = "1-1";
@@ -102,10 +99,8 @@ namespace Topiaire.Gameplay
         }
     }
 
-    /// <summary>
-    /// Sauvegarde et chargement JSON dans <see cref="Application.persistentDataPath"/> (CdC §8 / J5).
-    /// Tolère un fichier absent ou corrompu sans lever d'exception.
-    /// </summary>
+    // Sauvegarde et chargement JSON dans persistentDataPath. Tolère un fichier absent ou corrompu sans lever
+    // d'exception.
     public static class SaveSystem
     {
         public static string DefaultPath => Path.Combine(Application.persistentDataPath, "topiaire_save.json");

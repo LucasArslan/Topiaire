@@ -10,10 +10,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Un forage calculé d'un seul coup (CdC §5.6 : « la géométrie finale est calculée d'un seul coup à la fin du
-    /// forage ; l'animation ne fait que la montrer »). Contient le contour d'avant, les entrées et les résultats.
-    /// </summary>
+    // Un forage calculé d'un seul coup. Contient le contour d'avant, les entrées et les résultats.
     public sealed class DrillPlan
     {
         public Polygon Before;
@@ -24,18 +21,13 @@ namespace Topiaire.Gameplay
         public DrillRefusal Refusal;
         public bool IsAccepted => Refusal == DrillRefusal.None;
 
-        /// <summary>État d'avant le forage (rejouer en debug) : noyau, et fragments au moment de l'application.</summary>
+        // État d'avant le forage (rejouer en debug) : noyau, et fragments au moment de l'application.
         public Vector2d? CoreBefore;
         public FragmentSet FragmentsBefore;
     }
 
-    /// <summary>
-    /// La planète-buisson : possède la forme (<see cref="PlanetShape"/>, seule source de vérité) et
-    /// reconstruit le Mesh et le PolygonCollider2D depuis elle, jamais l'inverse (CdC §0.4, §5.1).
-    /// Fonctionne aussi en mode édition pour voir la forme du niveau sans lancer le jeu.
-    /// J3 : fragments de texture, cicatrices, forage en deux temps (<see cref="PlanDrill(Vector2)"/> puis
-    /// <see cref="ApplyDrill"/>) pour l'animation, objets ancrés prévenus par <see cref="Drilled"/>.
-    /// </summary>
+    // La planète-buisson : possède la forme (PlanetShape, seule source de vérité) et reconstruit le Mesh et le
+    // PolygonCollider2D depuis elle, jamais l'inverse.
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(PolygonCollider2D))]
@@ -70,7 +62,7 @@ namespace Topiaire.Gameplay
         private readonly List<HazardZoneTrack> _hazardZones = new List<HazardZoneTrack>();
         private readonly List<ContourArcZone> _armoredZones = new List<ContourArcZone>();
 
-        /// <summary>État courant d'une zone mortelle portée par la planète (CdC §4.2).</summary>
+        // État courant d'une zone mortelle portée par la planète.
         public sealed class HazardZoneTrack
         {
             public HazardZoneCycle Cycle;
@@ -80,10 +72,10 @@ namespace Topiaire.Gameplay
             public bool Alive = true;
         }
 
-        /// <summary>Forme courante ; null tant qu'aucun contour valide n'a été chargé.</summary>
+        // Forme courante ; null tant qu'aucun contour valide n'a été chargé.
         public PlanetShape Shape { get; private set; }
 
-        /// <summary>Incrémenté quand le contour ou l'état d'une zone mortelle change (invalidation d'aperçu).</summary>
+        // Incrémenté quand le contour ou l'état d'une zone mortelle change (invalidation d'aperçu).
         public int StateVersion { get; private set; }
 
         public IReadOnlyList<HazardZoneTrack> HazardZones => _hazardZones;
@@ -93,31 +85,29 @@ namespace Topiaire.Gameplay
         public LevelData Level => level;
         public FragmentSet Fragments => _fragments;
 
-        /// <summary>Position courante du noyau (repère de la planète), si le niveau en a un. Suit les forages.</summary>
+        // Position courante du noyau (repère de la planète), si le niveau en a un. Suit les forages.
         public Vector2d? CorePoint { get; private set; }
 
-        /// <summary>Le niveau avait un noyau et il a été détruit par un forage (objectif Cœur perdu).</summary>
+        // Le niveau avait un noyau et il a été détruit par un forage (objectif Cœur perdu).
         public bool CoreLost { get; private set; }
 
-        /// <summary>Objectifs du niveau (CdC §3), reconstruits à chaque chargement du niveau.</summary>
+        // Objectifs du niveau, reconstruits à chaque chargement du niveau.
         public ObjectiveSet Objectives { get; private set; }
 
-        /// <summary>
-        /// Repli booléen (CdC §1.3, étape 3). Null dans le jeu tant que Clipper2 n'est pas validé par l'enseignant :
-        /// les cas concernés sont alors refusés. Les tests et l'éditeur peuvent le fournir.
-        /// </summary>
+        // Repli booléen. Null dans le jeu tant que Clipper2 n'est pas validé par l'enseignant : les cas concernés
+        // sont alors refusés.
         public IPolygonBooleanOps BooleanOps { get; set; }
 
-        /// <summary>Dernier forage accepté (rejouable en debug).</summary>
+        // Dernier forage accepté (rejouable en debug).
         public DrillPlan LastDrill { get; private set; }
 
-        /// <summary>Après chaque forage appliqué : les objets ancrés se transfèrent sur le nouveau contour.</summary>
+        // Après chaque forage appliqué : les objets ancrés se transfèrent sur le nouveau contour.
         public event Action<DrillPlan> Drilled;
 
-        /// <summary>Après chaque repousse appliquée : (ancien contour, nouveau contour).</summary>
+        // Après chaque repousse appliquée : (ancien contour, nouveau contour).
         public event Action<Polygon, Polygon> ContourGrew;
 
-        /// <summary>Après chaque reconstruction du mesh (édition et jeu).</summary>
+        // Après chaque reconstruction du mesh (édition et jeu).
         public event Action Rebuilt;
 
         private void OnEnable()
@@ -140,7 +130,7 @@ namespace Topiaire.Gameplay
             _mesh = null;
         }
 
-        /// <summary>Assigne la configuration et le niveau, puis charge le contour initial.</summary>
+        // Assigne la configuration et le niveau, puis charge le contour initial.
         public bool Configure(GameConfig gameConfig, LevelData levelData)
         {
             config = gameConfig;
@@ -148,10 +138,7 @@ namespace Topiaire.Gameplay
             return LoadFromLevel();
         }
 
-        /// <summary>
-        /// Charge le contour initial du niveau : conversion float → double, arrondi sur la grille, validation.
-        /// Un contour invalide est refusé avec un message d'erreur (le niveau est à corriger, pas le code).
-        /// </summary>
+        // Charge le contour initial du niveau : conversion float -> double, arrondi sur la grille, validation.
         public bool LoadFromLevel()
         {
             if (config == null || level == null)
@@ -195,7 +182,7 @@ namespace Topiaire.Gameplay
             StateVersion++;
         }
 
-        /// <summary>Avance le cycle de toutes les zones mortelles au temps <paramref name="time"/> (s).</summary>
+        // Avance le cycle de toutes les zones mortelles au temps time (s).
         public void SetHazardTime(double time)
         {
             bool changed = false;
@@ -210,7 +197,7 @@ namespace Topiaire.Gameplay
             if (changed) StateVersion++;
         }
 
-        /// <summary>Vrai si l'abscisse <paramref name="arcLength"/> se trouve dans une zone mortelle actuellement Active.</summary>
+        // Vrai si l'abscisse arcLength se trouve dans une zone mortelle actuellement Active.
         public bool IsInActiveHazard(double arcLength)
         {
             for (int i = 0; i < _hazardZones.Count; i++)
@@ -244,10 +231,7 @@ namespace Topiaire.Gameplay
             return false;
         }
 
-        /// <summary>
-        /// Remplace le contour s'il est valide et reconstruit mesh et collider ; les fragments repartent d'un seul.
-        /// Sinon : message d'erreur, ancien contour conservé, renvoie false.
-        /// </summary>
+        // Remplace le contour s'il est valide et reconstruit mesh et collider ; les fragments repartent d'un seul.
         public bool TrySetContour(Polygon contour)
         {
             ValidationResult r = PolygonUtils.Validate(contour);
@@ -264,12 +248,10 @@ namespace Topiaire.Gameplay
             return true;
         }
 
-        // ---------- Forage ----------
+        // ---- Forage ----
 
-        /// <summary>
-        /// Point d'entrée et direction d'un forage depuis un point du monde : point du contour le plus proche,
-        /// normale entrante de cette arête (CdC §5.2).
-        /// </summary>
+        // Point d'entrée et direction d'un forage depuis un point du monde : point du contour le plus proche, normale
+        // entrante de cette arête.
         public bool EntryFromWorld(Vector2 worldPoint, out Vector2d entry, out Vector2d direction)
         {
             entry = direction = default;
@@ -281,17 +263,15 @@ namespace Topiaire.Gameplay
             return true;
         }
 
-        /// <summary>Calcule un forage depuis un point du monde, sans rien modifier.</summary>
+        // Calcule un forage depuis un point du monde, sans rien modifier.
         public DrillPlan PlanDrill(Vector2 worldPoint)
         {
             if (!EntryFromWorld(worldPoint, out Vector2d entry, out Vector2d direction) || level == null) return null;
             return PlanDrill(entry, direction, level.drillWidth);
         }
 
-        /// <summary>
-        /// Calcule un forage complet (coupe et rassemblement) sans rien modifier. Un résultat invalide est journalisé
-        /// avec ses entrées, pour être rejoué en test (CdC §5.5).
-        /// </summary>
+        // Calcule un forage complet (coupe et rassemblement) sans rien modifier. Un résultat invalide est journalisé
+        // avec ses entrées, pour être rejoué en test.
         public DrillPlan PlanDrill(Vector2d entry, Vector2d direction, double width)
         {
             if (Shape == null) return null;
@@ -329,10 +309,8 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>
-        /// Applique un forage accepté : nouveau contour, fragments, mesh, collider, noyau ; puis prévient les objets
-        /// ancrés (<see cref="Drilled"/>). Renvoie false si le plan n'est pas applicable (refusé, ou contour changé).
-        /// </summary>
+        // Applique un forage accepté : nouveau contour, fragments, mesh, collider, noyau ; puis prévient les objets
+        // ancrés (Drilled).
         public bool ApplyDrill(DrillPlan plan)
         {
             if (plan == null || !plan.IsAccepted || Shape == null || !ReferenceEquals(plan.Before, Shape.Contour)) return false;
@@ -378,10 +356,8 @@ namespace Topiaire.Gameplay
             }
         }
 
-        /// <summary>
-        /// Repousse d'un bourgeon en <paramref name="origin"/> selon <paramref name="outwardNormal"/> (CdC §4.1).
-        /// Renvoie false et conserve l'ancien contour si l'union échoue ou invalide un invariant.
-        /// </summary>
+        // Repousse d'un bourgeon en origin selon outwardNormal. Renvoie false et conserve l'ancien contour si l'union
+        // échoue ou invalide un invariant.
         public bool TryGrowBud(Vector2d origin, Vector2d outwardNormal, double budSize)
         {
             if (Shape == null || config == null) return false;
@@ -402,10 +378,8 @@ namespace Topiaire.Gameplay
             return true;
         }
 
-        /// <summary>
-        /// Debug : remet la planète dans l'état d'avant <paramref name="plan"/> (contour, fragments, noyau), pour
-        /// rejouer ce forage. Les objets ancrés ne sont pas restaurés.
-        /// </summary>
+        // Debug : remet la planète dans l'état d'avant plan (contour, fragments, noyau), pour rejouer ce forage. Les
+        // objets ancrés ne sont pas restaurés.
         public bool Restore(DrillPlan plan)
         {
             if (plan == null || !TrySetContour(plan.Before)) return false;
@@ -416,7 +390,7 @@ namespace Topiaire.Gameplay
             return true;
         }
 
-        /// <summary>Forage immédiat, sans animation (debug, tests). Renvoie la raison du refus, ou None.</summary>
+        // Forage immédiat, sans animation (debug, tests). Renvoie la raison du refus, ou None.
         public DrillRefusal TryDrill(Vector2 worldPoint)
         {
             DrillPlan plan = PlanDrill(worldPoint);
@@ -425,7 +399,7 @@ namespace Topiaire.Gameplay
             return plan.Refusal;
         }
 
-        /// <summary>Aperçu de la galerie (Gizmos de debug) : la coupe seule.</summary>
+        // Aperçu de la galerie (Gizmos de debug) : la coupe seule.
         public CutResult PreviewCut(Vector2 worldPoint)
         {
             if (!EntryFromWorld(worldPoint, out Vector2d entry, out Vector2d direction) || level == null) return null;
@@ -436,7 +410,7 @@ namespace Topiaire.Gameplay
             return _cutter.Cut(Shape.Contour, entry, direction, level.drillWidth, _settings);
         }
 
-        /// <summary>Entrées d'un forage, rejouables : « w=… E=x,y d=x,y P=x,y,x,y… » (culture invariante).</summary>
+        // Entrées d'un forage, rejouables : " w=... E=x,y d=x,y P=x,y,x,y... " (culture invariante).
         public static string Describe(DrillPlan plan)
         {
             CultureInfo inv = CultureInfo.InvariantCulture;

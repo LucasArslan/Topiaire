@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>Résultat typé d'une repousse de bourgeon (<see cref="PlanetGrower.GrowBud"/>).</summary>
+    // Résultat typé d'une repousse de bourgeon (GrowBud).
     public sealed class GrowResult
     {
         private static readonly IReadOnlyList<Polygon> EmptyLobes = new Polygon[0];
@@ -12,7 +12,7 @@ namespace Topiaire.Core
         public Polygon Polygon { get; private set; }
         public Polygon Bud { get; private set; }
 
-        /// <summary>Parties du bourgeon situées hors de l'ancien contour (B \ P), pour compléter les fragments UV.</summary>
+        // Parties du bourgeon situées hors de l'ancien contour (B \ P), pour compléter les fragments UV.
         public IReadOnlyList<Polygon> AddedLobes { get; private set; } = EmptyLobes;
 
         public bool UsedFallback { get; private set; }
@@ -30,22 +30,7 @@ namespace Topiaire.Core
             };
     }
 
-    /// <summary>
-    /// Repousse du feuillage par bourgeons (CdC §4.1) en C# pur dans <c>Topiaire.Core</c>, sans Clipper2.
-    ///
-    /// <para><b>Algorithme d'union maison (contour extérieur de P ∪ B et lobes B \ P).</b> Le bourgeon B est un
-    /// polygone convexe régulier centré sur le point d'ancrage du contour de P. Après micro-décalage sous la grille
-    /// (≤ 10⁻⁵ ≪ pas de grille 10⁻³) pour écarter tout sommet posé sur une arête, toutes les intersections entre P et B
-    /// sont franches : dP × dB &gt; 0 signifie que P sort de B (et B entre dans P) ; dP × dB &lt; 0 signifie que B sort
-    /// de P (et P entre dans B). Les cycles alternants (sortie sur B → entrée sur B → sortie sur P → …) donnent toutes
-    /// les composantes du bord de P ∪ B : l'unique cycle d'aire signée positive maximale est le contour extérieur
-    /// (toute poche fermée éventuelle a une aire signée négative et se trouve comblée, CdC §5.5 ligne 7). Les cycles
-    /// marchant vers l'avant sur B et à rebours sur P donnent B \ P.</para>
-    ///
-    /// Le résultat est arrondi sur la grille (<see cref="PolygonUtils.Snap"/>), nettoyé (<see cref="PolygonUtils.Clean"/>)
-    /// et validé (<see cref="PolygonUtils.Validate"/>). En cas d'échec d'un invariant, la repousse est annulée et
-    /// l'ancien contour est conservé intact.
-    /// </summary>
+    // Repousse du feuillage par bourgeons en C# pur dans Topiaire.Core, sans Clipper2.
     public sealed class PlanetGrower
     {
         private const int DefaultSides = 8;
@@ -55,7 +40,7 @@ namespace Topiaire.Core
             public Vector2d Point;
             public int EdgeA, EdgeB;
             public double UA, UB;
-            public int Sign; // +1 : A sort de B (B entre dans A) ; −1 : B sort de A (A entre dans B)
+            public int Sign; // +1 : A sort de B (B entre dans A) ; -1 : B sort de A (A entre dans B)
             public int OrderInA, OrderInB;
         }
 
@@ -65,7 +50,7 @@ namespace Topiaire.Core
         private readonly List<Vector2d> _raw = new List<Vector2d>(256);
         private readonly List<Vector2d> _cleaned = new List<Vector2d>(256);
 
-        /// <summary>Crée un bourgeon régulier anti-horaire centré en <paramref name="origin"/>, orienté selon <paramref name="outwardNormal"/>.</summary>
+        // Crée un bourgeon régulier anti-horaire centré en origin, orienté selon outwardNormal.
         public static Polygon CreateBud(Vector2d origin, Vector2d outwardNormal, double budSize, int sides = DefaultSides)
         {
             if (sides < 5) sides = DefaultSides;
@@ -83,11 +68,7 @@ namespace Topiaire.Core
             return new Polygon(pts);
         }
 
-        /// <summary>
-        /// Fait pousser un bourgeon de rayon <paramref name="budSize"/> en <paramref name="origin"/> sur <paramref name="contour"/>.
-        /// Renvoie <see cref="GrowResult.Cancelled"/> si le bourgeon ne touche pas la planète ou si le contour résultant
-        /// échoue à la validation.
-        /// </summary>
+        // Fait pousser un bourgeon de rayon budSize en origin sur contour.
         public GrowResult GrowBud(Polygon contour, Vector2d origin, Vector2d outwardNormal, double budSize,
                                   IPolygonBooleanOps fallback = null)
         {
@@ -269,7 +250,7 @@ namespace Topiaire.Core
                 if (_crossings[_orderB[pos]].Sign == _crossings[_orderB[(pos + 1) % k]].Sign) return false;
             }
 
-            // 1. Cycles du bord de A ∪ B : depuis chaque sortie de B hors de A (Sign == −1), avancer sur B puis sur A.
+            // 1. Cycles du bord de A ∪ B : depuis chaque sortie de B hors de A (Sign == -1), avancer sur B puis sur A.
             var visitedUnion = new bool[k];
             double bestArea = double.NegativeInfinity;
             int positiveCycles = 0;

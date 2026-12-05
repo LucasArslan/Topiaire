@@ -3,19 +3,10 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Découpe d'un polygone simple par une droite horizontale t = c, en plusieurs morceaux si besoin (CdC §5.4 :
-    /// « l'intersection d'un fragment avec la région A ou B est réalisée avec le code de la section 1 »).
-    /// Même méthode que GeneralCut : on suit le contour du côté gardé ; quand il sort, on longe la droite jusqu'à
-    /// l'intersection appariée. Le long de la droite, l'intérieur est formé des intervalles [c0, c1], [c2, c3]…
-    /// des intersections triées par s (test strict, même convention que <see cref="DrillFrame.Crossings"/>).
-    /// <list type="bullet">
-    /// <item>Côté t &lt; c gardé : le contour sort en montant ; on longe la droite vers −s (intérieur à gauche),
-    /// donc de c(2k+1) à c(2k).</item>
-    /// <item>Côté t ≥ c gardé : le contour sort en descendant ; on longe vers +s, de c(2k) à c(2k+1).</item>
-    /// </list>
-    /// Coût O(n + k log k). Les coordonnées sont celles du repère de forage (Y = t).
-    /// </summary>
+    // Découpe d'un polygone simple par une droite horizontale t = c, en plusieurs morceaux si besoin.
+    // - Côté t < c gardé : le contour sort en montant ; on longe la droite vers -s (intérieur à gauche), donc de
+    // c(2k+1) à c(2k).
+    // - Côté t >= c gardé : le contour sort en descendant ; on longe vers +s, de c(2k) à c(2k+1).
     public sealed class LineSplitter
     {
         private readonly List<Crossing> _crossings = new List<Crossing>(16);
@@ -24,10 +15,8 @@ namespace Topiaire.Core
         private readonly List<Vector2d> _loop = new List<Vector2d>(128);
         private int[] _edgeIndex = new int[0];
 
-        /// <summary>
-        /// Ajoute à <paramref name="output"/> les morceaux de <paramref name="p"/> du côté t &lt; c
-        /// (<paramref name="keepBelow"/>) ou t ≥ c. Renvoie false si le parcours est incohérent (rien n'est ajouté).
-        /// </summary>
+        // Ajoute à output les morceaux de p du côté t < c (keepBelow) ou t >= c. Renvoie false si le parcours est
+        // incohérent (rien n'est ajouté).
         public bool Split(IReadOnlyList<Vector2d> p, double c, bool keepBelow, List<Polygon> output)
         {
             int n = p.Count;
@@ -73,7 +62,7 @@ namespace Topiaire.Core
             return true;
         }
 
-        /// <summary>Le contour entre-t-il dans le côté gardé à l'intersection k ?</summary>
+        // Le contour entre-t-il dans le côté gardé à l'intersection k ?
         private bool EntersKept(IReadOnlyList<Vector2d> p, int k, double c, bool keepBelow)
         {
             Vector2d end = p[(_crossings[k].Edge + 1) % p.Count];
@@ -122,23 +111,21 @@ namespace Topiaire.Core
         }
     }
 
-    /// <summary>Ce que devient un point de la planète après un forage (CdC §5.6, ancrage).</summary>
+    // Ce que devient un point de la planète après un forage.
     public enum PointFate
     {
-        /// <summary>Dans la galerie ou dans un morceau éjecté : l'objet est détruit.</summary>
+        // Dans la galerie ou dans un morceau éjecté : l'objet est détruit.
         Destroyed,
-        /// <summary>Dans un morceau conservé ; il reçoit la translation de ce morceau (éventuellement nulle).</summary>
+        // Dans un morceau conservé ; il reçoit la translation de ce morceau (éventuellement nulle).
         Kept,
     }
 
-    /// <summary>Localisation d'un point après un forage réussi : morceau d'appartenance et translation reçue.</summary>
+    // Localisation d'un point après un forage réussi : morceau d'appartenance et translation reçue.
     public static class DrillOutcome
     {
-        /// <summary>
-        /// <paramref name="point"/> est dans le repère du contour et doit être à l'intérieur de la matière (pour un
-        /// objet posé sur le bord, le décaler d'abord un peu vers l'intérieur). <paramref name="shift"/> reçoit la
-        /// translation à appliquer : +w/2·t̂ (A rassemblé), −w/2·t̂ (B rassemblé) ou zéro (entaille, morceau resté seul).
-        /// </summary>
+        // Point est dans le repère du contour et doit être à l'intérieur de la matière (pour un objet posé sur le
+        // bord, le décaler d'abord un peu vers l'intérieur). shift reçoit la translation à appliquer : +w/2·t̂ (A
+        // rassemblé), -w/2·t̂ (B rassemblé) ou zéro (entaille, morceau resté seul).
         public static PointFate Locate(CutResult c, MergeResult m, Vector2d point, out Vector2d shift)
         {
             shift = new Vector2d(0, 0);

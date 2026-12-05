@@ -5,11 +5,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Couronne 3D de feuilles qui dépassent de la silhouette de la planète (bonus visuel 3D) : génère deux rangées
-    /// de feuilles 3D pliées en V le long du contour et du biseau, animées au vent par le shader <c>Topiaire/Leaf3D</c>.
-    /// Purement visuel : n'affecte ni <see cref="PlanetShape"/> ni le collider ni le test de performance sans couronne.
-    /// </summary>
+    // Couronne 3D de feuilles qui dépassent de la silhouette de la planète (bonus visuel 3D) : génère deux rangées de
+    // feuilles 3D pliées en V le long du contour et du biseau, animées au vent par le shader Topiaire/Leaf3D.
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -86,7 +83,7 @@ namespace Topiaire.Gameplay
             LeafCutBurstEffect.Spawn(planet.transform, plan.Cut, _myRenderer != null ? _myRenderer.sharedMaterial : null, PaletteOf(planet));
         }
 
-        /// <summary>Variantes de couleur des feuilles du niveau (LevelTheme), ou celles d'origine.</summary>
+        // Variantes de couleur des feuilles du niveau (LevelTheme), ou celles d'origine.
         private static Color32[] PaletteOf(Planet planet)
         {
             Color[] tints = planet.Level != null && planet.Level.theme != null ? planet.Level.theme.leafTints : null;
@@ -182,14 +179,14 @@ namespace Topiaire.Gameplay
 
             float len = leafLength * lengthScale * (0.82f + 0.42f * r3);
             float wid = leafWidth * (0.80f + 0.40f * r1);
-            // Légèrement enracinée sous la surface (−0.07) pour ne jamais flotter hors du buisson.
+            // Légèrement enracinée sous la surface (-0.07) pour ne jamais flotter hors du buisson.
             Vector3 stem = new Vector3(pos2D.x - out2D.x * 0.07f, pos2D.y - out2D.y * 0.07f, zBase + (r2 - 0.5f) * 0.08f);
             Color32 col = _palette[seed % (uint)_palette.Length];
 
             AddFoldedLeaf3D(stem, forward, right, leafUp, len, wid, col);
         }
 
-        /// <summary>Feuille 3D pliée en V (5 sommets, 4 triangles) : deux pans inclinés qui accrochent différemment la lumière.</summary>
+        // Feuille 3D pliée en V (5 sommets, 4 triangles) : deux pans inclinés qui accrochent différemment la lumière.
         public static void AddFoldedLeaf3D(Vector3 stem, Vector3 forward, Vector3 right, Vector3 up,
                                            float len, float width, Color32 color,
                                            List<Vector3> verts, List<Vector3> norms, List<Vector2> uvs,
@@ -226,7 +223,7 @@ namespace Topiaire.Gameplay
                                      float len, float width, Color32 color) =>
             AddFoldedLeaf3D(stem, forward, right, up, len, width, color, _vertices, _normals, _uvs, _colors, _indices);
 
-        /// <summary>Touffes de feuilles 3D émergeant de la face avant pour casser la planéité et projeter des micro-ombres.</summary>
+        // Touffes de feuilles 3D émergeant de la face avant pour casser la planéité et projeter des micro-ombres.
         private void AddInteriorSurfaceTufts(Polygon contour)
         {
             double minX = double.MaxValue, maxX = double.MinValue, minY = double.MaxValue, maxY = double.MinValue;
@@ -257,7 +254,7 @@ namespace Topiaire.Gameplay
                 Vector2 radial = (pos - center) / radius;
                 Vector2 radialDir = radial.sqrMagnitude > 1e-4f ? radial.normalized : Vector2.up;
 
-                // 2 feuilles croisées orientées en dôme vers la caméra (−Z) et vers l'extérieur.
+                // 2 feuilles croisées orientées en dôme vers la caméra (-Z) et vers l'extérieur.
                 for (int leaf = 0; leaf < 2; leaf++)
                 {
                     float angle = Rand01(ref seed) * Mathf.PI * 2f;

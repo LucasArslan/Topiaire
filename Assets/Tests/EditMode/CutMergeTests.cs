@@ -5,7 +5,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>CdC §5.2 et §5.3, cas simple : Cut (séparation) puis Merge (soudure).</summary>
+    // Cas simple : Cut (séparation) puis Merge (soudure).
     public class CutMergeTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -19,7 +19,7 @@ namespace Topiaire.Tests.EditMode
             return false;
         }
 
-        // ---------- Cut ----------
+        // ---- Cut ----
 
         [Test]
         public void Cut_SquareGivesTwoRectangles()
@@ -32,7 +32,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(c.AreaB, Is.EqualTo(6).Within(1e-9));
             Assert.That(c.DestroyedArea, Is.EqualTo(4).Within(1e-9));
 
-            // Arc A : de a0 (côté entrée) à a1 (côté sortie), sur t = −w/2 aux extrémités.
+            // Arc A : de a0 (côté entrée) à a1 (côté sortie), sur t = -w/2 aux extrémités.
             Assert.That(c.ArcA[0].X, Is.EqualTo(0).Within(1e-12));
             Assert.That(c.ArcA[c.ArcA.Count - 1].X, Is.EqualTo(4).Within(1e-12));
             Assert.That(c.ArcA[0].Y, Is.EqualTo(-0.5));
@@ -84,7 +84,7 @@ namespace Topiaire.Tests.EditMode
             Assert.Throws<ArgumentOutOfRangeException>(() => _cutter.Cut(sq, V(0, 2), V(1, 0), double.NaN));
         }
 
-        // ---------- Merge ----------
+        // ---- Merge ----
 
         [Test]
         public void Merge_SquareGivesARectangleOfAreaAPlusB()
@@ -167,7 +167,8 @@ namespace Topiaire.Tests.EditMode
             foreach (var v in a) Assert.That(v.Y, Is.LessThanOrEqualTo(1.5 + 1e-9));
         }
 
-        /// <summary>Régression trouvée par DrillRandomTests. Étoile, sortie où a1 et b1 sont à 0,001 l'un de l'autre : la pointe très fine se touchait après arrondi.</summary>
+        // Régression trouvée par DrillRandomTests. Étoile, sortie où a1 et b1 sont à 0,001 l'un de l'autre : la
+        // pointe très fine se touchait après arrondi.
         [Test]
         public void Merge_ThinTipAtTheExitSurvivesRounding()
         {
@@ -181,7 +182,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(m.RawRelativeAreaError, Is.LessThan(GeometryConstants.AreaTolerance));
         }
 
-        /// <summary>Régression trouvée par DrillRandomTests. Arête posée exactement sur la droite t = −w/2 près de l'entrée : pic sur la jonction, qui se touchait après arrondi.</summary>
+        // Régression trouvée par DrillRandomTests.
         [Test]
         public void Merge_EdgeLyingOnTheCutLineSurvivesRounding()
         {

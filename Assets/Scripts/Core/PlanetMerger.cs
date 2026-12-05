@@ -3,31 +3,19 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Rassemblement : translation rigide des deux morceaux et soudure en un seul contour (CdC §5.3, §5.5).
-    /// Code de l'équipe, sans bibliothèque (CdC §1.2) ; union du repli booléen seulement pour ResolveOverlap
-    /// (CdC §1.3, étape 3). Ne modifie jamais son entrée.
-    /// </summary>
+    // Rassemblement : translation rigide des deux morceaux et soudure en un seul contour.
     public sealed class PlanetMerger
     {
         private readonly List<Vector2d> _loop = new List<Vector2d>(1024);
         private readonly List<Vector2d> _shifted = new List<Vector2d>(512);
         private readonly List<Vector2d> _cleaned = new List<Vector2d>(1024);
 
-        /// <summary>
-        /// Termine un forage réussi.
-        /// <list type="bullet">
-        /// <item>Entaille (Notch) : le morceau restant ne bouge pas ; il est arrondi, nettoyé, validé.</item>
-        /// <item>Split : A translaté de +w/2 selon t, B de −w/2. Les deux cordes arrivent sur t = 0. Leur partie
-        /// commune [max(a0, b0), min(a1, b1)] devient intérieure ; seuls les deux décrochements restent.
-        /// Contour = arc de A (a0 → a1), segment a1 → b1, arc de B (b1 → b0), segment b0 → a0 (segments implicites).
-        /// Contrôle avant arrondi : aire(fusion) = aire(A) + aire(B) (les jonctions sur t = 0 ne comptent pas dans
-        /// la formule du lacet). Puis Clean local, retour au repère du contour, Snap, Clean, Validate.</item>
-        /// <item>Partie commune ≤ ε : les morceaux ne se touchent plus ; le plus grand reste, l'autre est éjecté
-        /// (refus si le noyau y est).</item>
-        /// <item>Chevauchement (croisement après translation, ou morceaux à plusieurs cordes) : ResolveOverlap.</item>
-        /// </list>
-        /// </summary>
+        // Termine un forage réussi.
+        // - Entaille (Notch) : le morceau restant ne bouge pas ; il est arrondi, nettoyé, validé.
+        // - Split : A translaté de +w/2 selon t, B de -w/2. Les deux cordes arrivent sur t = 0.
+        // - Partie commune <= ε : les morceaux ne se touchent plus ; le plus grand reste, l'autre est éjecté (refus
+        // si le noyau y est).
+        // - Chevauchement (croisement après translation, ou morceaux à plusieurs cordes) : ResolveOverlap.
         public MergeResult Merge(CutResult c)
         {
             if (c == null) throw new ArgumentNullException(nameof(c));
@@ -47,7 +35,7 @@ namespace Topiaire.Core
             double common = Math.Min(a1, b1) - Math.Max(a0, b0);
             if (common <= GeometryConstants.Epsilon)
             {
-                // Morceaux qui ne se touchent plus (CdC §5.5) : garder le plus grand, éjecter l'autre.
+                // Morceaux qui ne se touchent plus : garder le plus grand, éjecter l'autre.
                 bool keepA = c.AreaA >= c.AreaB;
                 Polygon kept = keepA ? c.PieceA : c.PieceB, lost = keepA ? c.PieceB : c.PieceA;
                 if (PlanetCutter.Ejects(c.Frame, c.Settings, lost))
@@ -61,7 +49,7 @@ namespace Topiaire.Core
             Shift(c.ArcA, 0, +half, _shifted);
             _loop.AddRange(_shifted);
             Shift(c.ArcB, 0, -half, _shifted);
-            _loop.AddRange(_shifted); // jonctions a1 → b1 et b0 → a0 implicites
+            _loop.AddRange(_shifted); // jonctions a1 -> b1 et b0 -> a0 implicites
 
             double rawArea = Predicates.SignedArea(_loop);
             if (Math.Abs(rawArea - expected) > GeometryConstants.AreaTolerance * expected)
@@ -78,7 +66,7 @@ namespace Topiaire.Core
                                    ejected, rejoined: true, usedFallback: c.UsedFallback);
         }
 
-        /// <summary>Un seul morceau conservé, sans translation : arrondi, nettoyage, validation.</summary>
+        // Un seul morceau conservé, sans translation : arrondi, nettoyage, validation.
         private MergeResult Finish(CutResult c, Polygon local, double expected, List<Polygon> ejected, bool rejoined, bool usedFallback)
         {
             _loop.Clear();
@@ -91,12 +79,8 @@ namespace Topiaire.Core
                                    ejected, rejoined, usedFallback);
         }
 
-        /// <summary>
-        /// Clean dans le repère de forage (avant arrondi : jonction plus courte que ε soudée, pic ou aiguille sur une
-        /// droite de coupe retiré), retour au repère du contour, Snap (seule sortie de l'opération), Clean, Validate.
-        /// Sans le premier Clean, l'arrondi peut faire se toucher les deux bords d'une pointe très fine
-        /// (voir DECISIONS.md). Résultat dans _cleaned.
-        /// </summary>
+        // Clean dans le repère de forage (avant arrondi : jonction plus courte que ε soudée, pic ou aiguille sur une
+        // droite de coupe retiré), retour au repère du contour, Snap (seule sortie de l'opération), Clean, Validate.
         private bool SnapAndClean(DrillFrame frame, List<Vector2d> localLoop, out ValidationResult v)
         {
             PolygonUtils.Clean(localLoop, GeometryConstants.Epsilon, _cleaned);
@@ -107,10 +91,8 @@ namespace Topiaire.Core
             return v.IsValid;
         }
 
-        /// <summary>
-        /// Translation rigide d'un arc dans le repère de forage : (s, t) → (s + ds, t + dt).
-        /// <paramref name="output"/> est vidée d'abord.
-        /// </summary>
+        // Translation rigide d'un arc dans le repère de forage : (s, t) -> (s + ds, t + dt). output est vidée
+        // d'abord.
         public static void Shift(IReadOnlyList<Vector2d> arc, double ds, double dt, List<Vector2d> output)
         {
             output.Clear();
@@ -118,13 +100,8 @@ namespace Topiaire.Core
             for (int i = 0; i < arc.Count; i++) output.Add(arc[i] + delta);
         }
 
-        /// <summary>
-        /// Chevauchement après translation (CdC §5.5) : on garde le contour extérieur de l'union des deux morceaux
-        /// translatés ; l'aire en trop n'est pas comptée et une poche fermée est comblée (V1). Une union générale
-        /// n'est pas « simple » à écrire de façon robuste : c'est le repli booléen (CdC §1.3, étape 3, voir
-        /// DECISIONS.md). Sans repli : refus Overlap. S'il reste plusieurs contours extérieurs, le plus grand est
-        /// gardé et les autres sont éjectés.
-        /// </summary>
+        // Chevauchement après translation : on garde le contour extérieur de l'union des deux morceaux translatés ;
+        // l'aire en trop n'est pas comptée et une poche fermée est comblée (V1).
         private MergeResult ResolveOverlap(CutResult c, List<Polygon> ejected)
         {
             double expected = c.AreaA + c.AreaB;
@@ -171,10 +148,8 @@ namespace Topiaire.Core
                                    ejected, rejoined: true, usedFallback: true);
         }
 
-        /// <summary>
-        /// Position du noyau après le rassemblement, dans le repère de forage : il suit la translation de son morceau
-        /// (+w/2 s'il est dans A, −w/2 dans B). Null s'il n'y a pas de noyau ou s'il n'est dans aucun des deux.
-        /// </summary>
+        // Position du noyau après le rassemblement, dans le repère de forage : il suit la translation de son morceau
+        // (+w/2 s'il est dans A, -w/2 dans B).
         private static Vector2d? ShiftedCore(CutResult c, double half)
         {
             if (!c.Settings.ProtectedPoint.HasValue) return null;

@@ -4,11 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Décor : petite lune cratérisée en orbite autour de la planète. Orbite circulaire dans un plan incliné : elle
-    /// passe derrière le haut de la planète (partiellement cachée) puis sous le bas de l'écran, sans masquer le terrain.
-    /// Purement visuel : pas de collider, aucune interaction avec le gameplay. Maillage procédural (icosphère + cratères).
-    /// </summary>
+    // Décor : petite lune cratérisée en orbite autour de la planète.
     [ExecuteAlways]
     [DisallowMultipleComponent]
     public sealed class MoonOrbit : MonoBehaviour
@@ -98,7 +94,7 @@ namespace Topiaire.Gameplay
             if (moonMaterial != null && renderer.sharedMaterial != moonMaterial) renderer.sharedMaterial = moonMaterial;
         }
 
-        /// <summary>Icosphère subdivisée, creusée de cratères (cuvette + rebord surélevé) et légèrement bosselée.</summary>
+        // Icosphère subdivisée, creusée de cratères (cuvette + rebord surélevé) et légèrement bosselée.
         private static Mesh BuildMoonMesh(float radius, int seed)
         {
             var verts = new List<Vector3>();

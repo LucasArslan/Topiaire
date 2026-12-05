@@ -3,10 +3,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Musique de fond persistante (<c>DontDestroyOnLoad</c>) : joue en boucle en fondu d'entrée sans se couper lors
-    /// des rechargements de scène (recommencer, passage au niveau suivant, retour au titre).
-    /// </summary>
+    // Musique de fond persistante (DontDestroyOnLoad) : joue en boucle en fondu d'entrée sans se couper lors des
+    // rechargements de scène (recommencer, passage au niveau suivant, retour au titre).
     [DisallowMultipleComponent]
     [RequireComponent(typeof(AudioSource))]
     public sealed class MusicPlayer : MonoBehaviour

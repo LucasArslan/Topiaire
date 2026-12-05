@@ -4,11 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Config
 {
-    /// <summary>
-    /// Description complète d'un niveau (CdC §6). Créer ou modifier un niveau
-    /// ne doit jamais demander de modifier du code.
-    /// Squelette J0 : les champs sont en place, ils seront consommés à partir de J4.
-    /// </summary>
+    // Description complète d'un niveau. Créer ou modifier un niveau ne doit jamais demander de modifier du code.
     [CreateAssetMenu(fileName = "Level_", menuName = "Topiaire/Level Data")]
     public sealed class LevelData : ScriptableObject
     {
@@ -60,7 +56,7 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Niveau proposé après la victoire (Entrée). Vide : dernier niveau.")]
         public LevelData nextLevel;
 
-        [Header("Étoiles (CdC §2)")]
+        [Header("Étoiles")]
         [Tooltip("3e étoile : réussir en au plus N forages (0 = critère non utilisé).")]
         [Min(0)] public int starMaxDrills;
         [Tooltip("3e étoile : réussir sous ce temps en secondes (0 = critère non utilisé).")]
@@ -69,7 +65,7 @@ namespace Topiaire.Gameplay.Config
 
     public enum ObjectiveType { Percent, Core, Shape }
 
-    /// <summary>Paramètres d'un objectif (CdC §3). Seuls les champs de son type sont lus.</summary>
+    // Paramètres d'un objectif. Seuls les champs de son type sont lus.
     [Serializable]
     public sealed class ObjectiveDefinition
     {
@@ -78,14 +74,14 @@ namespace Topiaire.Gameplay.Config
         [Tooltip("Percent / Core : pourcentage de l'aire initiale à détruire (0-100).")]
         [Range(0f, 100f)] public float targetDestroyedPercent = 40f;
 
-        [Tooltip("Shape : IoU minimale (CdC §3.3).")]
+        [Tooltip("Shape : IoU minimale.")]
         [Range(0f, 1f)] public float iouThreshold = 0.9f;
 
         [Tooltip("Shape : durée de maintien de l'IoU (s).")]
         [Min(0f)] public float holdSeconds = 3f;
     }
 
-    /// <summary>Ancrage d'un objet sur une arête du contour (CdC §5.6).</summary>
+    // Ancrage d'un objet sur une arête du contour.
     [Serializable]
     public struct EdgeAnchor
     {
@@ -101,7 +97,7 @@ namespace Topiaire.Gameplay.Config
         [Min(0f)] public float intervalOverride;
     }
 
-    /// <summary>Zone mortelle intermittente, en abscisse curviligne (CdC §4.2).</summary>
+    // Zone mortelle intermittente, en abscisse curviligne.
     [Serializable]
     public sealed class HazardZoneDefinition
     {
@@ -114,7 +110,7 @@ namespace Topiaire.Gameplay.Config
         [Min(0f)] public float phaseOffset;
     }
 
-    /// <summary>Zone blindée, en abscisse curviligne (CdC §4.3).</summary>
+    // Zone blindée, en abscisse curviligne.
     [Serializable]
     public sealed class ArmoredZoneDefinition
     {
@@ -129,7 +125,7 @@ namespace Topiaire.Gameplay.Config
     {
         public EnemyKind kind = EnemyKind.SlowCrab;
         public EdgeAnchor anchor;
-        [Tooltip("Ennemi sous la surface (CdC niveau 1-2).")]
+        [Tooltip("Ennemi sous la surface.")]
         public bool underground;
         [Min(0f)] public float speed = 1f;
     }

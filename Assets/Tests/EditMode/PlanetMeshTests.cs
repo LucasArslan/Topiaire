@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>CdC §5.4 : face (sous-mesh 0), parois extrudées (sous-mesh 1), collider copié du contour.</summary>
+    // Mesh : face (sous-mesh 0), parois extrudées (sous-mesh 1), collider copié du contour.
     public class PlanetMeshTests
     {
         private Mesh _mesh;
@@ -135,7 +135,7 @@ namespace Topiaire.Tests.EditMode
 
                 var col = go.GetComponent<PolygonCollider2D>();
                 Assert.That(col.pathCount, Is.EqualTo(1));
-                Assert.That(col.GetPath(0).Length, Is.EqualTo(20), "le collider copie le contour (CdC §5.1)");
+                Assert.That(col.GetPath(0).Length, Is.EqualTo(20), "le collider copie le contour");
                 var mesh = go.GetComponent<MeshFilter>().sharedMesh;
                 Assert.That(mesh.GetTriangles(0).Length, Is.EqualTo(3 * 18));
                 Assert.That(planet.Shape.Contour.Count, Is.EqualTo(20));

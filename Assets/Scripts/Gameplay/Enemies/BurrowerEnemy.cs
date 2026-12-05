@@ -2,12 +2,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Enemies
 {
-    /// <summary>
-    /// Fouisseur (CdC §6, niveau 1-2 : « ennemis sur et sous la surface »). Il suit le robot sous la surface, invisible
-    /// et inoffensif, trahi par une bosse de terre. Arrivé près de lui, la bosse tremble (alerte), puis il surgit et le
-    /// poursuit un moment en surface avant de replonger. Sous terre, seul un forage peut l'atteindre (le point intérieur
-    /// décide).
-    /// </summary>
+    // Fouisseur. Il suit le robot sous la surface, invisible et inoffensif, trahi par une bosse de terre.
     [DisallowMultipleComponent]
     public sealed class BurrowerEnemy : EnemyBase
     {
@@ -22,7 +17,7 @@ namespace Topiaire.Gameplay.Enemies
         [SerializeField] private Transform mound;
 
         private Phase _phase = Phase.Underground;
-        /// <summary>Durée de la plongée, gardée en réserve même s'il est sonné (s).</summary>
+        // Durée de la plongée, gardée en réserve même s'il est sonné (s).
         public const float SinkDuration = 0.3f;
 
         // Décompte (et non une date) : il se fige avec le jeu, pendant un forage ou une pause.
@@ -34,10 +29,10 @@ namespace Topiaire.Gameplay.Enemies
         public bool IsAlerting => _phase == Phase.Alert;
         public bool IsEmerged => _phase == Phase.Emerged;
 
-        /// <summary>Secondes restantes dans la phase courante.</summary>
+        // Secondes restantes dans la phase courante.
         public float PhaseRemaining => _phaseLeft;
 
-        /// <summary>Bosse de terre visible sous la surface.</summary>
+        // Bosse de terre visible sous la surface.
         public Transform Mound => mound;
 
         protected override void Start()

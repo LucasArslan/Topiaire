@@ -5,10 +5,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Rendu procédural 3D éclairé en un seul Mesh dynamique des zones mortelles (pyramides d'épines 3D Dormant → Alerte
-    /// → Actif, CdC §4.2), des plaques blindées 3D (CdC §4.3) et du cristal octaédrique rotatif du noyau (CdC §3.2).
-    /// </summary>
+    // Rendu procédural 3D éclairé en un seul Mesh dynamique des zones mortelles (pyramides d'épines 3D Dormant ->
+    // Alerte -> Actif), des plaques blindées 3D et du cristal octaédrique rotatif du noyau.
     [DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class HazardZoneRenderer : MonoBehaviour

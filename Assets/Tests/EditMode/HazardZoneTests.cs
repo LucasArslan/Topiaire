@@ -6,10 +6,8 @@ using UnityEngine;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Zones mortelles intermittentes (CdC §4.2) : cycle Dormant → Alerte → Actif, arc curviligne, transfert après
-    /// forage, et refus d'un forage dont l'entrée ou la sortie tombe en zone Active.
-    /// </summary>
+    // Zones mortelles intermittentes : cycle Dormant -> Alerte -> Actif, arc curviligne, transfert après forage, et
+    // refus d'un forage dont l'entrée ou la sortie tombe en zone Active.
     public class HazardZoneTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -31,7 +29,7 @@ namespace Topiaire.Tests.EditMode
         public void Cycle_AppliesPhaseOffset()
         {
             var cycle = new HazardZoneCycle(2.0, 0.8, 1.5, 2.9);
-            // À t = 0, phase = 2,9 ∈ [2,8 ; 4,3[ → déjà Active.
+            // À t = 0, phase = 2,9 ∈ [2,8 ; 4,3[ -> déjà Active.
             Assert.That(cycle.StateAt(0.0), Is.EqualTo(HazardState.Active));
             Assert.That(cycle.StateAt(1.5), Is.EqualTo(HazardState.Dormant));
         }
@@ -56,7 +54,7 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void ArcZone_ContainsContourPointChecksBothSurfaceProximityAndArc()
         {
-            var sq = new Polygon(TestShapes.Square(4)); // arête 0 : (0,0) → (4,0), longueur 4 ; périmètre 16
+            var sq = new Polygon(TestShapes.Square(4)); // arête 0 : (0,0) -> (4,0), longueur 4 ; périmètre 16
             var zone = new ContourArcZone(1.0, 3.0, 16.0);
             Assert.That(zone.ContainsContourPoint(sq, V(2, 0)), Is.True);
             Assert.That(zone.ContainsContourPoint(sq, V(0.5, 0)), Is.False);
@@ -67,7 +65,7 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void ArcZone_TransferAfterDrill_ShortensZoneSplitByGalleryAndDestroysSwallowedZone()
         {
-            var sq = new Polygon(TestShapes.Square(6)); // arête 0 : (0,0) → (6,0)
+            var sq = new Polygon(TestShapes.Square(6)); // arête 0 : (0,0) -> (6,0)
             var cutter = new PlanetCutter();
             var merger = new PlanetMerger();
 
@@ -90,7 +88,7 @@ namespace Topiaire.Tests.EditMode
             var go = new GameObject("PlanetHazardTest");
             var cfg = ScriptableObject.CreateInstance<GameConfig>();
             var lvl = ScriptableObject.CreateInstance<LevelData>();
-            // Carré 6×6 : arête basse [0,6] (s ∈ [0,6]), arête haute (6,6)→(0,6) (s ∈ [12,18]).
+            // Carré 6x6 : arête basse [0,6] (s ∈ [0,6]), arête haute (6,6)->(0,6) (s ∈ [12,18]).
             lvl.initialContour.AddRange(new[] { new Vector2(0, 0), new Vector2(6, 0), new Vector2(6, 6), new Vector2(0, 6) });
             lvl.drillWidth = 0.5f;
             // Zone mortelle sur l'arête haute autour de x = 3 (s = 15) : [14, 16].
@@ -111,7 +109,7 @@ namespace Topiaire.Tests.EditMode
                 planet.SetHazardTime(2.5f);
                 Assert.That(planet.PlanDrill(V(3, 0), V(0, 1), 0.5).IsAccepted, Is.True, "Alerte : autorisé");
 
-                // En Actif (t = 3,5) : sortie (3, 6) en zone Active → refusé ; entrée (3, 6) en zone Active → refusé.
+                // En Actif (t = 3,5) : sortie (3, 6) en zone Active -> refusé ; entrée (3, 6) en zone Active -> refusé.
                 planet.SetHazardTime(3.5f);
                 DrillPlan exitBlocked = planet.PlanDrill(V(3, 0), V(0, 1), 0.5);
                 Assert.That(exitBlocked.Refusal, Is.EqualTo(DrillRefusal.ActiveHazardZone), "sortie en zone Active");
@@ -119,7 +117,7 @@ namespace Topiaire.Tests.EditMode
                 DrillPlan entryBlocked = planet.PlanDrill(V(3, 6), V(0, -1), 0.5);
                 Assert.That(entryBlocked.Refusal, Is.EqualTo(DrillRefusal.ActiveHazardZone), "entrée en zone Active");
 
-                // À côté de la zone (x = 1 → sortie (1, 6), s = 17 ∉ [14, 16]) : accepté même quand la zone est Active.
+                // À côté de la zone (x = 1 -> sortie (1, 6), s = 17 ∉ [14, 16]) : accepté même quand la zone est Active.
                 DrillPlan clear = planet.PlanDrill(V(1, 0), V(0, 1), 0.5);
                 Assert.That(clear.IsAccepted, Is.True, "hors zone : autorisé");
             }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Valeurs de départ des ScriptableObject conformes au CdC.</summary>
+    // Valeurs de départ des ScriptableObject conformes au CdC.
     public class ConfigTests
     {
         [Test]

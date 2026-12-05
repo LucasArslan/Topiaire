@@ -3,39 +3,17 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// GeneralCut : cas complexes du CdC §5.5 (plus de 2 intersections, droite rasante, 3 morceaux ou plus),
-    /// solution maison (CdC §1.3, étape 2). Tout se passe dans le repère de forage.
-    ///
-    /// <para><b>Galerie M*.</b> La matière détruite est la composante connexe de P ∩ {|t| ≤ w/2} qui contient l'axe
-    /// du forage [E, X]. On la parcourt en suivant le contour depuis E : tant que le contour reste dans la bande, on
-    /// le suit ; quand il sort par t = −w/2 (vers le bas), on longe cette droite vers +s jusqu'à l'intersection
-    /// suivante, où le contour rentre dans la bande ; quand il sort par t = +w/2 (vers le haut), on longe cette droite
-    /// vers −s. Le long d'une droite, l'intérieur de P est formé des intervalles [c0, c1], [c2, c3]… des intersections
-    /// triées par s : on saute donc de c(2k) à c(2k+1) sur t = −w/2 et de c(2k+1) à c(2k) sur t = +w/2.
-    /// Chaque saut est une <i>corde</i> de M*.</para>
-    ///
-    /// <para><b>Morceaux restants.</b> P \ M* se parcourt sur le contour de P, hors de M*, en reprenant chaque corde
-    /// à l'envers : quand le contour entre dans M* (extrémité d'arrivée d'une corde), on saute au point de départ de
-    /// cette corde. Chaque boucle obtenue est un morceau. Ses cordes disent de quel côté il est : seulement sur
-    /// t = −w/2 (côté A), seulement sur t = +w/2 (côté B), ou les deux (la galerie n'a pas séparé la planète :
-    /// entaille).</para>
-    ///
-    /// <para><b>Limité à la longueur du forage</b> (CdC §5.5) : si M* déborde de s ∈ [−w, sExit + w] (la bande
-    /// continue dans la matière au-delà de la galerie), la solution maison s'arrête : repli booléen s'il est fourni,
-    /// sinon refus.</para>
-    ///
-    /// Coût O(n + k log k), k = nombre d'intersections.
-    /// </summary>
+    // GeneralCut : cas complexes du (plus de 2 intersections, droite rasante, 3 morceaux ou plus), solution maison.
+    // Tout se passe dans le repère de forage.
     public sealed partial class PlanetCutter
     {
         private const int Left = -1, Right = 1;
 
-        // Par arête : indice de son intersection sur chaque droite (−1 si aucune). Par intersection : paramètre u
+        // Par arête : indice de son intersection sur chaque droite (-1 si aucune). Par intersection : paramètre u
         // sur l'arête, rôle dans M* (départ / arrivée de corde) et corde associée.
         private int[] _edgeLeft = new int[0], _edgeRight = new int[0];
         private readonly List<double> _uLeft = new List<double>(), _uRight = new List<double>();
-        private readonly List<int> _chordLeft = new List<int>(), _chordRight = new List<int>();   // arrivée → départ
+        private readonly List<int> _chordLeft = new List<int>(), _chordRight = new List<int>();   // arrivée -> départ
         private readonly List<bool> _leaveLeft = new List<bool>(), _leaveRight = new List<bool>(); // départ de corde
         private readonly List<bool> _visitLeft = new List<bool>(), _visitRight = new List<bool>();
         private readonly List<Vector2d> _gallery = new List<Vector2d>(256);
@@ -73,12 +51,8 @@ namespace Topiaire.Core
             return result;
         }
 
-        /// <summary>
-        /// Choix des morceaux (CdC §5.5) : le plus grand morceau est toujours gardé. S'il touche les deux droites,
-        /// la galerie est une entaille. Sinon on garde le plus grand de chaque côté (« les 2 plus grands de part et
-        /// d'autre ») ; s'il n'y a qu'un éclat de l'autre côté, on garde le seul gros morceau (forage rasant).
-        /// Tout le reste est éjecté. Refus si le noyau est dans un morceau éjecté.
-        /// </summary>
+        // Choix des morceaux : le plus grand morceau est toujours gardé. S'il touche les deux droites, la galerie est
+        // une entaille.
         private static CutResult Classify(DrillFrame frame, double w, double sExit, DrillSettings settings,
                                           double areaBefore, List<Piece> pieces)
         {
@@ -112,7 +86,7 @@ namespace Topiaire.Core
 
             Piece a = pieces[keepA], b = pieces[keepB];
             // Rassemblement maison possible si chaque morceau touche la galerie par une seule corde : le morceau est
-            // alors exactement « arc + corde », comme dans le cas simple. Un morceau peut dépasser de son côté ailleurs
+            // alors exactement " arc + corde ", comme dans le cas simple. Un morceau peut dépasser de son côté ailleurs
             // (autres dents d'un peigne) : si cela crée un croisement après translation, Validate le détecte et
             // PlanetMerger passe à ResolveOverlap.
             bool simpleMerge = a.LeftChords == 1 && b.RightChords == 1;
@@ -121,9 +95,9 @@ namespace Topiaire.Core
             return CutResult.SplitNeedingUnion(frame, w, sExit, a.Shape, b.Shape, areaBefore, a.Area, b.Area).With(settings, debris);
         }
 
-        // ---------- Parcours maison ----------
+        // ---- Parcours maison ----
 
-        /// <summary>Diagnostic : pourquoi la dernière coupe complexe n'a pas pu être traitée par le code maison.</summary>
+        // Diagnostic : pourquoi la dernière coupe complexe n'a pas pu être traitée par le code maison.
         public string LastComplexReason { get; private set; }
 
         private bool Fail(string reason)
@@ -132,7 +106,7 @@ namespace Topiaire.Core
             return false;
         }
 
-        /// <summary>Trace M* puis P \ M*. Faux si la solution maison ne s'applique pas (ou NothingLeft).</summary>
+        // Trace M* puis P \ M*. Faux si la solution maison ne s'applique pas (ou NothingLeft).
         private bool TraceGeneral(double w, double sExit, List<Piece> pieces, out DrillRefusal refusal)
         {
             refusal = DrillRefusal.ComplexCase;
@@ -164,7 +138,7 @@ namespace Topiaire.Core
 
                 if (found)
                 {
-                    // Sortie de la bande : vers le bas sur t = −w/2, vers le haut sur t = +w/2.
+                    // Sortie de la bande : vers le bas sur t = -w/2, vers le haut sur t = +w/2.
                     Vector2d end = _local[(i + 1) % n];
                     bool down = end.Y < cL, up = !(end.Y < cR);
                     if (line == Left ? !down : !up) return Fail("galerie : sens de sortie incohérent");
@@ -224,7 +198,7 @@ namespace Topiaire.Core
             return true;
         }
 
-        /// <summary>Parcourt un morceau de P \ M* à partir du point de départ d'une corde de M*.</summary>
+        // Parcourt un morceau de P \ M* à partir du point de départ d'une corde de M*.
         private bool TracePiece(int startLine, int startK, out Piece piece)
         {
             piece = default;
@@ -272,11 +246,7 @@ namespace Topiaire.Core
             return true;
         }
 
-        /// <summary>
-        /// Prochaine intersection sur l'arête <paramref name="i"/> après le paramètre <paramref name="u0"/>
-        /// (inclus si l'on part d'un sommet). La droite d'où l'on vient est exclue (une arête coupe une droite au plus
-        /// une fois). <paramref name="onlyEnter"/> : seulement les arrivées de cordes de M*.
-        /// </summary>
+        // Prochaine intersection sur l'arête i après le paramètre u0 (inclus si l'on part d'un sommet).
         private bool NextEvent(int i, double u0, int from, bool atVertex, bool onlyEnter,
                                out int line, out int k, out double u)
         {
@@ -302,7 +272,7 @@ namespace Topiaire.Core
             return k >= 0;
         }
 
-        /// <summary>Prépare les index d'une droite t = c : arête → intersection, paramètre u, rôles.</summary>
+        // Prépare les index d'une droite t = c : arête -> intersection, paramètre u, rôles.
         private void Index(double c, List<Crossing> list, List<double> uList, ref int[] edgeIndex,
                            List<int> chordOf, List<bool> leave, List<bool> visit)
         {
@@ -319,7 +289,7 @@ namespace Topiaire.Core
                 edgeIndex[e] = k;
                 Vector2d p = _local[e], r = _local[(e + 1) % n];
                 double dt = r.Y - p.Y;
-                // Même convention que DrillFrame.CrossingS : arête presque parallèle → milieu.
+                // Même convention que DrillFrame.CrossingS : arête presque parallèle -> milieu.
                 uList.Add(Math.Abs(dt) < GeometryConstants.Epsilon ? 0.5 : (c - p.Y) / dt);
                 chordOf.Add(-1);
                 leave.Add(false);
@@ -327,13 +297,9 @@ namespace Topiaire.Core
             }
         }
 
-        // ---------- Repli booléen (CdC §1.3, étape 3) ----------
+        // ---- Repli booléen ----
 
-        /// <summary>
-        /// Repli : P − rectangle de galerie [−w/2, sExit + w/2] × [−w/2, +w/2] par l'opération booléenne fournie.
-        /// Les morceaux n'ont pas d'information de corde : leur côté est donné par le signe de t de leur centre ;
-        /// un morceau à cheval sur l'axe est traité comme touchant les deux côtés.
-        /// </summary>
+        // Repli : P - rectangle de galerie [-w/2, sExit + w/2] x [-w/2, +w/2] par l'opération booléenne fournie.
         private bool FallbackPieces(IPolygonBooleanOps ops, double w, double sExit, List<Piece> pieces)
         {
             pieces.Clear();
@@ -345,7 +311,7 @@ namespace Topiaire.Core
             {
                 double area = Predicates.SignedArea(path);
                 if (!(area > 0)) continue; // trou : impossible ici (la galerie touche le bord), ignoré
-                // Côté : le morceau touche-t-il le bord bas (t = −w/2) ou haut (t = +w/2) de la galerie ?
+                // Côté : le morceau touche-t-il le bord bas (t = -w/2) ou haut (t = +w/2) de la galerie ?
                 // Tolérance 1e-5 : l'opération booléenne arrondit à 1e-6.
                 bool touchesLeft = false, touchesRight = false;
                 foreach (Vector2d v in path)

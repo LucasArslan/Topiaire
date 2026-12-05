@@ -9,10 +9,8 @@ using EdgeAnchor = Topiaire.Core.EdgeAnchor;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// J3 : découpe par une droite (fragments), fragments de texture et cicatrices (CdC §5.4), ancrage des objets
-    /// posés (CdC §5.6), forage en deux temps de la planète.
-    /// </summary>
+    // J3 : découpe par une droite (fragments), fragments de texture et cicatrices, ancrage des objets posés, forage
+    // en deux temps de la planète.
     public class FragmentAnchorTests
     {
         private static Vector2d V(double x, double y) => new Vector2d(x, y);
@@ -36,7 +34,7 @@ namespace Topiaire.Tests.EditMode
             return output;
         }
 
-        // ---------- LineSplitter ----------
+        // ---- LineSplitter ----
 
         [Test]
         public void LineSplitter_SquareInTwoHalves()
@@ -92,7 +90,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(Split(sq, -1, false).Count, Is.EqualTo(1));
         }
 
-        // ---------- Forage de référence : carré 4×4 coupé verticalement en x = 2, w = 1 ----------
+        // ---- Forage de référence : carré 4x4 coupé verticalement en x = 2, w = 1 ----
 
         private void SquareDrill(out CutResult cut, out MergeResult merge)
         {
@@ -114,7 +112,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(left.Y, Is.EqualTo(0).Within(1e-12));
         }
 
-        // ---------- FragmentSet ----------
+        // ---- FragmentSet ----
 
         [Test]
         public void Fragments_FollowTheirPieceAndCompensateTheirUv()
@@ -210,14 +208,14 @@ namespace Topiaire.Tests.EditMode
             Assert.That(set.Fragments[0].Shape, Is.SameAs(m.Polygon));
         }
 
-        // ---------- AnchorTransfer ----------
+        // ---- AnchorTransfer ----
 
         [Test]
         public void Anchor_OnTheEdgeIsShiftedAndReprojected()
         {
             SquareDrill(out CutResult c, out MergeResult m);
             var old = new Polygon(TestShapes.Square(4));
-            // Arête du haut (4,4) → (0,4) : t = 0,125 donne (3,5 ; 4).
+            // Arête du haut (4,4) -> (0,4) : t = 0,125 donne (3,5 ; 4).
             var anchor = new EdgeAnchor(2, 0.125);
             Assert.That(AnchorTransfer.Transfer(old, anchor, c, m, m.Polygon, out EdgeAnchor moved), Is.True);
             Vector2d p = moved.PointOn(m.Polygon);
@@ -242,7 +240,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(AnchorTransfer.Transfer(V(2, 2), c, m, out _), Is.False);
         }
 
-        // ---------- Planet : forage en deux temps ----------
+        // ---- Planet : forage en deux temps ----
 
         [Test]
         public void Planet_PlanThenApplyMovesCoreFragmentsAndScars()
@@ -286,13 +284,11 @@ namespace Topiaire.Tests.EditMode
                 Object.DestroyImmediate(level);
             }
         }
-            // ---------- Endurance : forages enchaînés avec fragments ----------
+            // ---- Endurance : forages enchaînés avec fragments ----
 
-        /// <summary>
-        /// 3 000 forages enchaînés (repli Clipper fourni, comme dans les tests de géométrie) : les fragments pavent
-        /// le contour (écart d'aire dû seulement à l'arrondi du contour et aux miettes supprimées), restent sous la
-        /// limite, et se triangulent tous.
-        /// </summary>
+        // 3 000 forages enchaînés (repli Clipper fourni, comme dans les tests de géométrie) : les fragments pavent le
+        // contour (écart d'aire dû seulement à l'arrondi du contour et aux miettes supprimées), restent sous la
+        // limite, et se triangulent tous.
         [Test]
         public void Fragments_ChainedDrillsKeepTilingTheContour()
         {

@@ -3,9 +3,7 @@ using System.Collections.Generic;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// État de la partie lu par les objectifs : aire initiale A0, aire courante A, présence du noyau.
-    /// </summary>
+    // État de la partie lu par les objectifs : aire initiale A0, aire courante A, présence du noyau.
     public readonly struct ObjectiveState
     {
         public readonly double InitialArea;
@@ -19,29 +17,27 @@ namespace Topiaire.Core
             CorePresent = corePresent;
         }
 
-        /// <summary>Pourcentage de A0 détruit : 100 · (A0 − A) / A0 (peut baisser avec la repousse). 0 si A0 ≤ 0.</summary>
+        // Pourcentage de A0 détruit : 100 · (A0 - A) / A0 (peut baisser avec la repousse). 0 si A0 <= 0.
         public double DestroyedPercent => InitialArea > 0 ? 100.0 * (InitialArea - CurrentArea) / InitialArea : 0;
     }
 
-    /// <summary>Objectif d'un niveau (CdC §3). Tous les objectifs d'un niveau doivent être satisfaits.</summary>
+    // Objectif d'un niveau. Tous les objectifs d'un niveau doivent être satisfaits.
     public abstract class LevelObjective
     {
-        /// <summary>Avancement dans [0, 1].</summary>
+        // Avancement dans [0, 1].
         public abstract double Progress(in ObjectiveState state);
 
         public abstract bool IsSatisfied(in ObjectiveState state);
 
-        /// <summary>Vrai si l'objectif ne peut plus être atteint (défaite).</summary>
+        // Vrai si l'objectif ne peut plus être atteint (défaite).
         public virtual bool IsFailed(in ObjectiveState state) => false;
     }
 
-    /// <summary>
-    /// Objectif « % détruit » (CdC §3.1) : Acible = A0 · (1 − p / 100) ; progression = (A0 − A) / (A0 − Acible),
-    /// bornée à [0, 1] ; satisfait quand A ≤ Acible.
-    /// </summary>
+    // Objectif " % détruit " : Acible = A0 · (1 - p / 100) ; progression = (A0 - A) / (A0 - Acible), bornée à [0, 1]
+    // Satisfait quand A <= Acible.
     public class PercentObjective : LevelObjective
     {
-        /// <summary>Pourcentage p de l'aire initiale à détruire, dans [0, 100[.</summary>
+        // Pourcentage p de l'aire initiale à détruire, dans [0, 100[.
         public double TargetPercent { get; }
 
         public PercentObjective(double targetPercent)
@@ -64,14 +60,10 @@ namespace Topiaire.Core
         public override bool IsSatisfied(in ObjectiveState state) => state.CurrentArea <= TargetArea(state.InitialArea);
     }
 
-    /// <summary>
-    /// Objectif « Cœur » (CdC §3.2) : détruire p % de l'aire sans perdre le noyau. Le noyau ne peut pas partir dans
-    /// un morceau éjecté (refus géométrique <see cref="DrillRefusal.CoreEjected"/>) ; en plus, une galerie qui passe
-    /// à moins de <see cref="Margin"/> du noyau est refusée (<see cref="DrillRefusal.CoreTooClose"/>).
-    /// </summary>
+    // Objectif " Cœur " : détruire p % de l'aire sans perdre le noyau.
     public sealed class CoreObjective : PercentObjective
     {
-        /// <summary>Marge de sécurité autour du noyau (unités), GameConfig.coreMargin.</summary>
+        // Marge de sécurité autour du noyau (unités), GameConfig.coreMargin.
         public double Margin { get; }
 
         public CoreObjective(double targetPercent, double margin) : base(targetPercent)
@@ -84,11 +76,8 @@ namespace Topiaire.Core
 
         public override bool IsFailed(in ObjectiveState state) => !state.CorePresent;
 
-        /// <summary>
-        /// Vrai si le noyau C est à au moins <see cref="Margin"/> de la galerie, rectangle s ∈ [0, L], |t| ≤ w/2 dans le
-        /// repère de forage (ŝ = d / ‖d‖, t̂ = ŝ tourné de +90°). Avec (s, t) = ((C − E)·ŝ, (C − E)·t̂) :
-        /// dₛ = max(0, −s, s − L), dₜ = max(0, |t| − w/2), distance = √(dₛ² + dₜ²).
-        /// </summary>
+        // Vrai si le noyau C est à au moins Margin de la galerie, rectangle s ∈ [0, L], |t| <= w/2 dans le repère de
+        // forage (ŝ = d / ‖d‖, t̂ = ŝ tourné de +90°).
         public bool GalleryClearsCore(Vector2d entry, Vector2d direction, double width, double length, Vector2d core)
         {
             double len = direction.Length;
@@ -101,7 +90,7 @@ namespace Topiaire.Core
         }
     }
 
-    /// <summary>Objectifs d'un niveau : satisfaits quand tous le sont, échoués dès que l'un échoue.</summary>
+    // Objectifs d'un niveau : satisfaits quand tous le sont, échoués dès que l'un échoue.
     public sealed class ObjectiveSet
     {
         private readonly LevelObjective[] _objectives;
@@ -118,10 +107,10 @@ namespace Topiaire.Core
 
         public IReadOnlyList<LevelObjective> Objectives => _objectives;
 
-        /// <summary>Premier objectif Cœur, ou null.</summary>
+        // Premier objectif Cœur, ou null.
         public CoreObjective Core { get; }
 
-        /// <summary>Plus grand pourcentage demandé (affichage du HUD). 0 s'il n'y en a pas.</summary>
+        // Plus grand pourcentage demandé (affichage du HUD). 0 s'il n'y en a pas.
         public double TargetPercent { get; }
 
         public bool IsSatisfied(in ObjectiveState state)
@@ -139,7 +128,7 @@ namespace Topiaire.Core
             return false;
         }
 
-        /// <summary>Avancement de l'objectif le moins avancé ; 0 sans objectif.</summary>
+        // Avancement de l'objectif le moins avancé ; 0 sans objectif.
         public double Progress(in ObjectiveState state)
         {
             if (_objectives.Length == 0) return 0;

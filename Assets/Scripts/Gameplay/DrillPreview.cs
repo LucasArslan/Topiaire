@@ -4,10 +4,8 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Aperçu de la galerie en pointillé (CdC §2) : contour du rectangle de forage, blanc si le forage est accepté,
-    /// rouge s'il est refusé. Mesh de tirets reconstruit seulement quand le plan change ; enfant de la planète.
-    /// </summary>
+    // Aperçu de la galerie en pointillé : contour du rectangle de forage, blanc si le forage est accepté, rouge s'il
+    // est refusé.
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class DrillPreview : MonoBehaviour
     {

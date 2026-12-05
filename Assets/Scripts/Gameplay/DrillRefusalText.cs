@@ -2,7 +2,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>Message court affiché dans une bulle rouge quand le joueur tente un forage refusé.</summary>
+    // Message court affiché dans une bulle rouge quand le joueur tente un forage refusé.
     public static class DrillRefusalText
     {
         public static string For(DrillRefusal refusal)

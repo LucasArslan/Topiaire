@@ -4,16 +4,11 @@ using UnityEngine.Rendering;
 
 namespace Topiaire.Gameplay.Enemies
 {
-    /// <summary>
-    /// Monstres 3D animés des ennemis (sous <see cref="EnemyBase.Visual"/>) :
-    /// <list type="bullet">
-    /// <item>rôdeur (<see cref="CrabEnemy"/>) : crâne cornu, mâchoire à crocs, yeux de braise, faux, six pattes d'araignée ;</item>
-    /// <item>broyeur (<see cref="PatrollerEnemy"/>) : boule hérissée d'épines, gueule ronde à trois rangs de crocs ;</item>
-    /// <item>dévoreur (<see cref="BurrowerEnemy"/>) : ver à crête d'os dont la tête s'ouvre en cinq pétales dentés ; sous
-    /// terre, seules ses épines dorsales dépassent de la bosse.</item>
-    /// </list>
-    /// Purement visuel : aucune règle de jeu ici, l'état est lu sur l'ennemi.
-    /// </summary>
+    // Monstres 3D animés des ennemis (sous Visual).
+    // - rôdeur (CrabEnemy) : crâne cornu, mâchoire à crocs, yeux de braise, faux, six pattes d'araignée.
+    // - broyeur (PatrollerEnemy) : boule hérissée d'épines, gueule ronde à trois rangs de crocs.
+    // - dévoreur (BurrowerEnemy) : ver à crête d'os dont la tête s'ouvre en cinq pétales dentés ; sous terre, seules
+    // ses épines dorsales dépassent de la bosse.
     [ExecuteAlways]
     [DisallowMultipleComponent]
     public sealed class Enemy3DVisuals : MonoBehaviour
@@ -68,7 +63,7 @@ namespace Topiaire.Gameplay.Enemies
             if (_enemy != null) _prevArc = _enemy.ArcLength;
         }
 
-        /// <summary>Retire le greybox et reconstruit le modèle (appelé par l'outil d'éditeur).</summary>
+        // Retire le greybox et reconstruit le modèle (appelé par l'outil d'éditeur).
         public void Rebuild()
         {
             _enemy = GetComponent<EnemyBase>();
@@ -112,9 +107,9 @@ namespace Topiaire.Gameplay.Enemies
             Bind();
         }
 
-        // ───────────────────────────── Rôdeur ─────────────────────────────
+        // ---- Rôdeur ----
 
-        /// <summary>Tourné vers +x (sens de marche), pivoté vers la caméra pour montrer sa gueule.</summary>
+        // Tourné vers +x (sens de marche), pivoté vers la caméra pour montrer sa gueule.
         private const float StalkerYaw = 38f;
         private static readonly float[] LegYaw = { 28f, 112f, 156f, -22f, -108f, -154f };
 
@@ -193,7 +188,7 @@ namespace Topiaire.Gameplay.Enemies
             }
         }
 
-        // ───────────────────────────── Broyeur ─────────────────────────────
+        // ---- Broyeur ----
 
         private void BuildGrinder()
         {
@@ -223,7 +218,7 @@ namespace Topiaire.Gameplay.Enemies
             }
         }
 
-        /// <summary>Couronne de crocs pointés vers le centre, relevés vers la caméra de <paramref name="lift"/> degrés.</summary>
+        // Couronne de crocs pointés vers le centre, relevés vers la caméra de lift degrés.
         private void ToothRing(Transform mouth, int count, float radius, float length, float width, float z, float lift)
         {
             for (int i = 0; i < count; i++)
@@ -235,7 +230,7 @@ namespace Topiaire.Gameplay.Enemies
             }
         }
 
-        // ──────────────────────────── Dévoreur ────────────────────────────
+        // ---- Dévoreur ----
 
         private const int WormSegments = 6;
         private const int WormPetals = 5;
@@ -304,7 +299,7 @@ namespace Topiaire.Gameplay.Enemies
                 Part("Fin", Shape.Horn, fins, new Vector3(-0.17f + 0.17f * i, 0.06f, -0.04f), Quaternion.Euler(0f, 180f, -10f), new Vector3(0.11f, 0.20f + (i == 1 ? 0.12f : 0f), 0.08f), bellyMaterial);
         }
 
-        // ──────────────────────────── Liaison ────────────────────────────
+        // ---- Liaison ----
 
         private void Bind()
         {
@@ -357,7 +352,7 @@ namespace Topiaire.Gameplay.Enemies
             }
         }
 
-        // ──────────────────────────── Animation ────────────────────────────
+        // ---- Animation ----
 
         private void LateUpdate()
         {
@@ -503,10 +498,9 @@ namespace Topiaire.Gameplay.Enemies
             return i < y.Length ? y[i] : 0.05f;
         }
 
-        // ──────────────────────────── Maillages ────────────────────────────
+        // ---- Maillages ----
 
-        /// <summary>Formes procédurales, de hauteur ou de diamètre 1. Le nom de la pièce garde la forme (« Fang#Spike ») :
-        /// les maillages ne sont pas enregistrés dans la scène, ils sont remis au chargement.</summary>
+        // Formes procédurales, de hauteur ou de diamètre 1.
         private enum Shape { Spike, Horn, Limb, Lump, Shell }
 
         private static readonly Mesh[] Meshes = new Mesh[5];
@@ -538,7 +532,7 @@ namespace Topiaire.Gameplay.Enemies
             }
         }
 
-        /// <summary>Tube de y = 0 à y = 1, de rayon variable, dont l'axe se courbe vers +x de <paramref name="bend"/>.</summary>
+        // Tube de y = 0 à y = 1, de rayon variable, dont l'axe se courbe vers +x de bend.
         private static Mesh BuildTube(string meshName, int sides, int rings, float bend, System.Func<float, float> radius)
         {
             var verts = new List<Vector3>();
@@ -568,7 +562,7 @@ namespace Topiaire.Gameplay.Enemies
             return Finish(meshName, verts, null, tris);
         }
 
-        /// <summary>Masse organique : sphère cabossée, plis et veines.</summary>
+        // Masse organique : sphère cabossée, plis et veines.
         private static Mesh BuildLump()
         {
             const int lon = 28, lat = 18;
@@ -603,7 +597,7 @@ namespace Topiaire.Gameplay.Enemies
             return m;
         }
 
-        /// <summary>Coque à plaques chevauchantes en dents de scie autour de l'axe de roulis (z).</summary>
+        // Coque à plaques chevauchantes en dents de scie autour de l'axe de roulis (z).
         private static Mesh BuildPlatedShell()
         {
             const int lon = 90, lat = 28, plates = 11;
@@ -619,7 +613,7 @@ namespace Topiaire.Gameplay.Enemies
                 for (int j = 0; j <= lat; j++)
                 {
                     float theta = j * Mathf.PI / lat;
-                    float st = Mathf.Max(0f, Mathf.Sin(theta)), ct = Mathf.Cos(theta); // sin(π) ≈ −1e-7 → NaN avec Pow
+                    float st = Mathf.Max(0f, Mathf.Sin(theta)), ct = Mathf.Cos(theta); // sin(π) ~ -1e-7 -> NaN avec Pow
                     float rim = Mathf.Exp(-Mathf.Pow((st - 0.55f) / 0.08f, 2f)) * 0.03f;
                     float r = radius * (1f + plate * Mathf.Pow(st, 1.5f) + rim);
                     verts.Add(new Vector3(Mathf.Cos(phi) * st * r, Mathf.Sin(phi) * st * r, ct * r * 0.86f));
@@ -647,7 +641,7 @@ namespace Topiaire.Gameplay.Enemies
             return mesh;
         }
 
-        // ──────────────────────────── Outils ────────────────────────────
+        // ---- Outils ----
 
         private void EnsureFallbackMaterials()
         {

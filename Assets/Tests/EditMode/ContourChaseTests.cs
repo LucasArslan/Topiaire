@@ -4,7 +4,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Poursuite du robot par les ennemis : chemin le plus court sur le contour fermé, cap stable, inertie.</summary>
+    // Poursuite du robot par les ennemis : chemin le plus court sur le contour fermé, cap stable, inertie.
     public class ContourChaseTests
     {
         [Test]

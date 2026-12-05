@@ -4,7 +4,7 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Les 5 invariants du CdC §5.1, un test par invariant, plus des formes valides.</summary>
+    // Les 5 invariants du, un test par invariant, plus des formes valides.
     public class ValidateTests
     {
         [Test]
@@ -130,7 +130,7 @@ namespace Topiaire.Tests.EditMode
             var src = TestShapes.Square();
             var poly = new Polygon(src);
             src[0] = new Vector2d(99, 99);
-            Assert.That(poly[0], Is.EqualTo(new Vector2d(0, 0)), "Les opérations ne modifient jamais leur entrée (CdC §1.4).");
+            Assert.That(poly[0], Is.EqualTo(new Vector2d(0, 0)), "Les opérations ne modifient jamais leur entrée.");
             Assert.That(poly.At(-1), Is.EqualTo(poly[3]), "indice cyclique");
             Assert.That(poly.At(4), Is.EqualTo(poly[0]));
         }

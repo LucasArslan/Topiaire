@@ -2,17 +2,13 @@ using System;
 
 namespace Topiaire.Core
 {
-    /// <summary>
-    /// Forme de la planète : seule source de vérité (CdC §0.4 et §5.1).
-    /// Le mesh et le PolygonCollider2D sont toujours reconstruits depuis <see cref="Contour"/>.
-    /// Le contour est toujours valide : remplacer par un contour invalide est une erreur de
-    /// programmation (l'appelant doit valider et refuser le forage avant).
-    /// </summary>
+    // Forme de la planète : seule source de vérité. Le mesh et le PolygonCollider2D sont toujours reconstruits depuis
+    // Contour.
     public sealed class PlanetShape
     {
         public Polygon Contour { get; private set; }
 
-        /// <summary>Incrémenté à chaque remplacement du contour.</summary>
+        // Incrémenté à chaque remplacement du contour.
         public int Revision { get; private set; }
 
         public PlanetShape(Polygon contour)

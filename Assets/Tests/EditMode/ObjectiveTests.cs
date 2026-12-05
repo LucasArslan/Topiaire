@@ -3,12 +3,12 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Objectifs de niveau (CdC §3.1 pourcentage, §3.2 cœur), dans Core.</summary>
+    // Objectifs de niveau, dans Core.
     public class ObjectiveTests
     {
         private const double Eps = 1e-12;
 
-        // ---------- PercentObjective (CdC §3.1 : progression = (A0 − A) / (A0 − Acible)) ----------
+        // ---- PercentObjective ( : progression = (A0 - A) / (A0 - Acible)) ----
 
         [Test]
         public void Percent_TargetAreaIsTheInitialAreaMinusThePercent()
@@ -68,7 +68,7 @@ namespace Topiaire.Tests.EditMode
             Assert.That(new ObjectiveState(0, 0, false).DestroyedPercent, Is.EqualTo(0));
         }
 
-        // ---------- CoreObjective (CdC §3.2) ----------
+        // ---- CoreObjective ----
 
         [Test]
         public void Core_NeedsThePercentAndTheCore()
@@ -91,7 +91,7 @@ namespace Topiaire.Tests.EditMode
         public void Core_GalleryFarFromTheCoreIsAllowed()
         {
             var o = new CoreObjective(50, 0.6);
-            // Galerie de E = (0, 0) vers +x, longueur 4, largeur 1 : bande |y| ≤ 0,5.
+            // Galerie de E = (0, 0) vers +x, longueur 4, largeur 1 : bande |y| <= 0,5.
             Assert.That(o.GalleryClearsCore(new Vector2d(0, 0), new Vector2d(1, 0), 1, 4, new Vector2d(2, 1.2)), Is.True);
             Assert.That(o.GalleryClearsCore(new Vector2d(0, 0), new Vector2d(1, 0), 1, 4, new Vector2d(4.7, 0)), Is.True);
         }
@@ -126,7 +126,7 @@ namespace Topiaire.Tests.EditMode
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new CoreObjective(50, -0.1));
         }
 
-        // ---------- ObjectiveSet : tous les objectifs doivent être satisfaits (LevelData) ----------
+        // ---- ObjectiveSet : tous les objectifs doivent être satisfaits (LevelData) ----
 
         [Test]
         public void Set_IsSatisfiedOnlyWhenEveryObjectiveIs()

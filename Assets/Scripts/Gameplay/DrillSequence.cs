@@ -6,18 +6,11 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Animation du forage (CdC §5.6) : la forme finale est calculée d'un seul coup au départ (<see cref="DrillPlan"/>),
-    /// l'animation ne fait que la montrer, puis la planète l'applique.
-    /// <list type="bullet">
-    /// <item>Drilling : une bande sombre (la galerie) avance de l'entrée E à la sortie X.</item>
-    /// <item>Splitting : la planète est remplacée par ses morceaux (objets temporaires) ; galerie et éclats partent.</item>
-    /// <item>Closing : chaque morceau glisse de ±w/2·t̂ avec un ease-in ; secousse de caméra à l'impact.</item>
-    /// </list>
-    /// Les morceaux sont construits depuis les fragments du forage déjà appliqué sur une copie : la texture des
-    /// morceaux est exactement celle de la planète avant et après (aucun saut au moment de l'application).
-    /// Hors Play mode, <see cref="Drill(Vector2)"/> applique le forage immédiatement.
-    /// </summary>
+    // Animation du forage : la forme finale est calculée d'un seul coup au départ (DrillPlan), l'animation ne fait
+    // que la montrer, puis la planète l'applique.
+    // - Drilling : une bande sombre (la galerie) avance de l'entrée E à la sortie X.
+    // - Splitting : la planète est remplacée par ses morceaux (objets temporaires) ; galerie et éclats partent.
+    // - Closing : chaque morceau glisse de ±w/2·t̂ avec un ease-in ; secousse de caméra à l'impact.
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Planet))]
     public sealed class DrillSequence : MonoBehaviour
@@ -47,7 +40,7 @@ namespace Topiaire.Gameplay
         public DrillState State => _machine?.State ?? DrillState.Walking;
         public bool IsBusy => _machine != null && _machine.IsBusy;
 
-        /// <summary>Raison du dernier refus (None si le dernier forage a été accepté).</summary>
+        // Raison du dernier refus (None si le dernier forage a été accepté).
         public DrillRefusal LastRefusal { get; private set; }
 
         public DrillStateMachine Machine => EnsureMachine();
@@ -70,7 +63,7 @@ namespace Topiaire.Gameplay
             return _machine;
         }
 
-        /// <summary>Fore depuis un point du monde. Renvoie false si un forage est en cours ou si le forage est refusé.</summary>
+        // Fore depuis un point du monde. Renvoie false si un forage est en cours ou si le forage est refusé.
         public bool Drill(Vector2 worldPoint)
         {
             if (IsBusy) return false;
@@ -78,7 +71,7 @@ namespace Topiaire.Gameplay
             return Run(plan);
         }
 
-        /// <summary>Joue un forage déjà calculé (rejouer en debug).</summary>
+        // Joue un forage déjà calculé (rejouer en debug).
         public bool Run(DrillPlan plan)
         {
             if (IsBusy) return false;
@@ -100,7 +93,7 @@ namespace Topiaire.Gameplay
             _machine?.Skip();
         }
 
-        // ---------- États ----------
+        // ---- États ----
 
         private void OnEntered(DrillState state)
         {
@@ -162,7 +155,7 @@ namespace Topiaire.Gameplay
             }
         }
 
-        // ---------- Galerie ----------
+        // ---- Galerie ----
 
         private void CreateGallery(DrillPlan plan)
         {
@@ -184,17 +177,15 @@ namespace Topiaire.Gameplay
             _galleryMesh.Clear();
             _galleryMesh.SetVertices(v);
             _galleryMesh.SetUVs(0, new List<Vector2> { Vector2.zero, Vector2.right, Vector2.one, Vector2.up });
-            // Le repère (s, t) est direct : (0, 1, 2) est anti-horaire, donc (0, 2, 1) est vu depuis −z.
+            // Le repère (s, t) est direct : (0, 1, 2) est anti-horaire, donc (0, 2, 1) est vu depuis -z.
             _galleryMesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
             _galleryMesh.RecalculateBounds();
         }
 
-        // ---------- Morceaux ----------
+        // ---- Morceaux ----
 
-        /// <summary>
-        /// Morceaux temporaires : fragments du forage appliqué sur une copie, regroupés par translation reçue
-        /// (A : +w/2·t̂, B : −w/2·t̂, ou nulle), placés à leur position de départ ; plus les éclats éjectés.
-        /// </summary>
+        // Morceaux temporaires : fragments du forage appliqué sur une copie, regroupés par translation reçue (A :
+        // +w/2·t̂, B.
         private void CreatePieces(DrillPlan plan)
         {
             Cleanup();
@@ -271,9 +262,9 @@ namespace Topiaire.Gameplay
             _pieces.Add(new Piece { Go = go, Mesh = mesh, Ejected = true, Velocity = V3(away, 0f) * DebrisSpeed });
         }
 
-        // ---------- Utilitaires ----------
+        // ---- Utilitaires ----
 
-        /// <summary>Enfant temporaire avec les matériaux de la planète (slot = un seul matériau, −1 = tous).</summary>
+        // Enfant temporaire avec les matériaux de la planète (slot = un seul matériau, -1 = tous).
         private GameObject NewChild(string name, out Mesh mesh, int materialSlot)
         {
             var go = new GameObject(name) { hideFlags = HideFlags.DontSave };

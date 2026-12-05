@@ -5,7 +5,7 @@ using Topiaire.Gameplay;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>Retours au joueur : message de chaque refus de forage, sons de synthèse exploitables.</summary>
+    // Retours au joueur : message de chaque refus de forage, sons de synthèse exploitables.
     public class FeedbackTests
     {
         [Test]

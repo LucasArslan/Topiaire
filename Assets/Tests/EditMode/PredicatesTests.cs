@@ -18,7 +18,7 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void Orientation_GridPointsThatAreCollinearGiveZeroDespiteBinaryRounding()
         {
-            // 0.1, 0.3, 0.7… ne sont pas exacts en binaire : le produit vectoriel brut peut ne pas valoir 0.
+            // 0.1, 0.3, 0.7... ne sont pas exacts en binaire : le produit vectoriel brut peut ne pas valoir 0.
             var a = PolygonUtils.Snap(V(0.1, 0.3));
             var b = PolygonUtils.Snap(V(0.2, 0.5));
             var c = PolygonUtils.Snap(V(0.3, 0.7));

@@ -9,10 +9,8 @@ using Topiaire.Core;
 
 namespace Topiaire.Tests.EditMode
 {
-    /// <summary>
-    /// Tests aléatoires à graine fixe (CdC §1.5 étapes 3 et 7, condition de passage J2).
-    /// Chaque test écrit ses chiffres dans Logs/GeometryStats_*.txt pour GEOMETRY_REPORT.md.
-    /// </summary>
+    // Tests aléatoires à graine fixe. Chaque test écrit ses chiffres dans Logs/GeometryStats_*.txt pour
+    // GEOMETRY_REPORT.md.
     public class DrillRandomTests
     {
         private readonly PlanetCutter _cutter = new PlanetCutter();
@@ -27,7 +25,7 @@ namespace Topiaire.Tests.EditMode
             _statsSuffix = "";
         }
 
-        /// <summary>Statistiques d'une série de forages.</summary>
+        // Statistiques d'une série de forages.
         private sealed class Stats
         {
             public int Attempts, Successes;
@@ -73,7 +71,7 @@ namespace Topiaire.Tests.EditMode
             TestContext.Out.WriteLine(text);
         }
 
-        /// <summary>Enregistre un cas refusé inattendu dans Logs/GeometryFailures.txt, pour le rejouer en test unitaire.</summary>
+        // Enregistre un cas refusé inattendu dans Logs/GeometryFailures.txt, pour le rejouer en test unitaire.
         private static void LogFailure(Polygon p, Vector2d entry, Vector2d direction, double w, DrillRefusal refusal)
         {
             var sb = new StringBuilder();
@@ -87,9 +85,9 @@ namespace Topiaire.Tests.EditMode
             File.AppendAllText(Path.Combine("Logs", "GeometryFailures.txt"), sb.AppendLine().ToString(), Encoding.UTF8);
         }
 
-        // ---------- Générateurs (graine fixe) ----------
+        // ---- Générateurs (graine fixe) ----
 
-        /// <summary>Polygone convexe : points sur un cercle, angles aléatoires triés.</summary>
+        // Polygone convexe : points sur un cercle, angles aléatoires triés.
         private static List<Vector2d> RandomConvex(Random rng, int n, double radius)
         {
             var angles = new double[n];
@@ -108,7 +106,7 @@ namespace Topiaire.Tests.EditMode
             return PolygonUtils.Validate(cleaned).IsValid ? cleaned : null;
         }
 
-        /// <summary>Point d'entrée aléatoire sur une arête (loin des sommets) et normale entrante.</summary>
+        // Point d'entrée aléatoire sur une arête (loin des sommets) et normale entrante.
         private static void RandomEntry(Random rng, Polygon p, out Vector2d entry, out Vector2d direction)
         {
             int e = rng.Next(p.Count);
@@ -118,10 +116,7 @@ namespace Topiaire.Tests.EditMode
             direction = PolygonUtils.InwardNormal(p, e);
         }
 
-        /// <summary>
-        /// Un forage complet. Vérifie tous les invariants d'un succès ; renvoie le nouveau contour ou null.
-        /// Toute exception fait échouer le test (aucun try/catch : CdC §1.5).
-        /// </summary>
+        // Un forage complet. Vérifie tous les invariants d'un succès ; renvoie le nouveau contour ou null.
         private Polygon DrillAndCheck(Polygon p, Vector2d entry, Vector2d direction, double w, Stats s)
         {
             s.Attempts++;
@@ -170,7 +165,7 @@ namespace Topiaire.Tests.EditMode
             return m.Polygon;
         }
 
-        // ---------- Condition de passage J2 ----------
+        // ---- Condition de passage J2 ----
 
         [Test]
         public void J2_HundredDrillsOnConvexShapes()
@@ -221,7 +216,7 @@ namespace Topiaire.Tests.EditMode
                                          "aire finale : " + area.ToString("F3", CultureInfo.InvariantCulture) + " (initiale ≈ 200,7)\n");
         }
 
-        // ---------- CdC §1.5 étape 3 ----------
+        // ---- étape 3 ----
 
         [Test]
         [Category("Long")]
@@ -254,7 +249,7 @@ namespace Topiaire.Tests.EditMode
                                         "chaînes : " + chains + ", plus longue : " + longest + " forages réussis\n");
         }
 
-        // ---------- CdC §1.5 étape 7 (protocole du prototype Python, reconstitué) ----------
+        // ---- étape 7 (protocole du prototype Python, reconstitué) ----
 
         [Test]
         [Category("Long")]
@@ -283,7 +278,7 @@ namespace Topiaire.Tests.EditMode
                                                "formes écartées avant forage (invalides après arrondi) : " + discarded + "\n");
         }
 
-        // ---------- J3 : mêmes séries avec le repli Clipper2 (CdC §1.3, étape 3) ----------
+        // ---- J3 : mêmes séries avec le repli Clipper2 ----
 
         [Test]
         [Category("Long")]
@@ -303,7 +298,7 @@ namespace Topiaire.Tests.EditMode
             PythonProtocol_TwentyThousandConvexOrStarPolygons();
         }
 
-        // ---------- Mesure de temps (indicative ; mesure officielle au Profiler en J3) ----------
+        // ---- Mesure de temps (indicative ; mesure officielle au Profiler en J3) ----
 
         [Test]
         [Category("Performance")]
@@ -337,7 +332,7 @@ namespace Topiaire.Tests.EditMode
             WriteStats("Timing500", "Coupe + fusion (sans mesh), 500 sommets, éditeur, 30 mesures : médiane " +
                                      median.ToString("F3", CultureInfo.InvariantCulture) + " ms, max " +
                                      times[times.Length - 1].ToString("F3", CultureInfo.InvariantCulture) + " ms\n");
-            Assert.That(median, Is.LessThan(4.0), "budget CdC : coupe + fusion + mesh < 4 ms");
+            Assert.That(median, Is.LessThan(4.0), "budget : coupe + fusion + mesh < 4 ms");
         }
     }
 }

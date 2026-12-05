@@ -7,12 +7,10 @@ using UnityEngine.Rendering;
 
 namespace Topiaire.Gameplay
 {
-    /// <summary>
-    /// Séquence d'introduction de début de manche : une navette-serre 3D plonge depuis l'espace, se stabilise au-dessus
-    /// du point d'ancrage initial, dépose le robot-jardinier dans un faisceau tracteur lumineux (le joueur récupère le
-    /// contrôle dès que ses pieds touchent le buisson à 1,25 s, ou immédiatement s'il appuie sur Espace / A), puis la
-    /// navette repart vers les étoiles.
-    /// </summary>
+    // Séquence d'introduction de début de manche : une navette-serre 3D plonge depuis l'espace, se stabilise
+    // au-dessus du point d'ancrage initial, dépose le robot-jardinier dans un faisceau tracteur lumineux (le joueur
+    // récupère le contrôle dès que ses pieds touchent le buisson à 1,25 s, ou immédiatement s'il appuie sur Espace /
+    // A), puis la navette repart vers les étoiles.
     [DefaultExecutionOrder(60)]
     [DisallowMultipleComponent]
     public sealed class DropshipIntro : MonoBehaviour
@@ -77,7 +75,7 @@ namespace Topiaire.Gameplay
             _playerScaleCaptured = true;
         }
 
-        /// <summary>Lance l'arrivée du vaisseau et la dépose du robot au point de départ du niveau.</summary>
+        // Lance l'arrivée du vaisseau et la dépose du robot au point de départ du niveau.
         public void Begin()
         {
             if (planet == null || planet.Shape == null || player == null) return;
@@ -108,7 +106,7 @@ namespace Topiaire.Gameplay
             UpdateVisuals(0f);
         }
 
-        /// <summary>Passe immédiatement à l'atterrissage (touche Espace / Entrée / A pendant la descente).</summary>
+        // Passe immédiatement à l'atterrissage (touche Espace / Entrée / A pendant la descente).
         public void SkipToTouchdown()
         {
             if (!IsDelivering) return;
@@ -130,7 +128,7 @@ namespace Topiaire.Gameplay
             Step(Time.deltaTime);
         }
 
-        /// <summary>Avance l'animation de <paramref name="dt"/> secondes (appelable directement en test unitaire).</summary>
+        // Avance l'animation de dt secondes (appelable directement en test unitaire).
         public void Step(float dt)
         {
             if (_phase == Phase.Idle || _phase == Phase.Done) return;
@@ -285,7 +283,7 @@ namespace Topiaire.Gameplay
             if (_beamLight != null) _beamLight.intensity = k * 2.6f;
         }
 
-        // ---------- Construction procédurale 3D de la navette-serre ----------
+        // ---- Construction procédurale 3D de la navette-serre ----
 
         private void BuildShipIfNeeded()
         {

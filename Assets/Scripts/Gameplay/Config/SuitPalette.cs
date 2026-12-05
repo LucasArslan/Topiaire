@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Topiaire.Gameplay.Config
 {
-    /// <summary>Couleurs de combinaison proposées au joueur sur l'écran titre. La première est celle par défaut.</summary>
+    // Couleurs de combinaison proposées au joueur sur l'écran titre. La première est celle par défaut.
     [CreateAssetMenu(fileName = "SuitPalette", menuName = "Topiaire/Suit Palette")]
     public sealed class SuitPalette : ScriptableObject
     {
@@ -22,7 +22,7 @@ namespace Topiaire.Gameplay.Config
 
         public List<Suit> suits = new List<Suit>();
 
-        /// <summary>La combinaison demandée ; la première si l'identifiant est inconnu ; null si la liste est vide.</summary>
+        // La combinaison demandée ; la première si l'identifiant est inconnu ; null si la liste est vide.
         public Suit Find(string id)
         {
             foreach (Suit s in suits)
