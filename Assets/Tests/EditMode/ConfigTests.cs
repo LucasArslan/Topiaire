@@ -182,8 +182,8 @@ namespace Topiaire.Tests.EditMode
         [Test]
         public void BackgroundMusicClip_ExistsAndIsValid()
         {
-            var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Music/Cok Güzel.mp3");
-            Assert.That(clip, Is.Not.Null, "Assets/Audio/Music/Cok Güzel.mp3 manquant.");
+            var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Music/SongFinal.mp3");
+            Assert.That(clip, Is.Not.Null, "Assets/Audio/Music/SongFinal.mp3 manquant.");
             Assert.That(clip.length, Is.GreaterThan(1f));
         }
     }

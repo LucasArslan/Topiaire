@@ -94,4 +94,4 @@ Test automatisé `DrillSequenceTests.Profiler_DrillOn500Vertices_IsUnder4Ms` sur
 
 - **Fragments UV (`FragmentSet`, `PlanetMeshBuilder`)** : chaque fragment garde son `UvOffset` et sa triangulation ; lors d'un forage, `LineSplitter` découpe les fragments le long des droites de la galerie, décale ceux de A et B de ±w/2·t̂, supprime ceux d'aire < `minFragmentArea` (0,01) et consolide au-delà de `maxFragments` (150). Les coutures sont rendues sur le sous-mesh des cicatrices.
 - **Animation (`DrillStateMachine`, `DrillSequence`)** : la géométrie finale est calculée d'un seul coup au déclenchement ; l'animation traverse `Walking → Drilling → Splitting → Closing (0,25 s, secousse caméra) → Walking` puis applique le contour final et transfère les ancres (`PlanetAnchor`).
-- **Scène jouable** : `Assets/Scenes/Level_1-1.unity` (enchaînement vers `Level_1-2` via `LevelData.nextLevel`), et `DebugDriller` (aperçu et rejeu du dernier forage).
+- **Scène jouable** : `Assets/Scenes/Level_1-1.unity` (enchaînement vers `Level_1-2` via `LevelData.nextLevel`).

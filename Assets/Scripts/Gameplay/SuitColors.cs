@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Topiaire.Gameplay.Config;
 using UnityEngine;
 

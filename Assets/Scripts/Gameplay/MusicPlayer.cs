@@ -18,8 +18,6 @@ namespace Topiaire.Gameplay
         private AudioSource _source;
         private float _fadeTimer;
 
-        public AudioClip Clip => musicClip;
-
         private void Awake()
         {
             if (_instance != null && _instance != this)

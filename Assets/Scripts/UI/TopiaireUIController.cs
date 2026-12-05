@@ -132,7 +132,6 @@ namespace Topiaire.UI
 
         private readonly List<ActivePopup> _popups = new List<ActivePopup>(8);
 
-        public VisualElement Root => _root;
         public ScreenState ActiveScreen => _screen;
 
         private void OnEnable()

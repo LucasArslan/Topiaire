@@ -38,9 +38,6 @@ namespace Topiaire.Gameplay.Enemies
         // Enfant animé (rebond, retournement) qui porte le modèle.
         public Transform Visual => visual;
 
-        // Peut-il blesser le robot en ce moment ? (lecture publique pour l'habillage).
-        public bool IsDangerousNow => IsDangerous;
-
         // Vient de repérer le robot : courte pause qui prévient le joueur.
         public bool IsAlerted => Time.time < _alertUntil;
 

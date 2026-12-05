@@ -30,7 +30,6 @@ namespace Topiaire.Gameplay
         private bool _attached;
 
         public Planet Planet => planet;
-        public Mode AnchorMode => mode;
         public EdgeAnchor Edge => _edge;
         public bool IsAttached => _attached;
 

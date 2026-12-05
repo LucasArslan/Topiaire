@@ -11,8 +11,6 @@ namespace Topiaire.Gameplay
         private float _amplitude, _duration, _time;
         private bool _active;
 
-        public bool IsShaking => _active;
-
         // Lance (ou relance, si plus forte) une secousse.
         public void Shake(float amplitude, float duration)
         {

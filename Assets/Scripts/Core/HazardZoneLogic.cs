@@ -63,8 +63,6 @@ namespace Topiaire.Core
         public readonly double Span;
         public readonly double ContourLength;
 
-        public double EndArc => ContourPath.Wrap(StartArc + Span, ContourLength);
-
         public ContourArcZone(double startArc, double endArc, double contourLength)
         {
             ContourLength = contourLength > 0 ? contourLength : 0;

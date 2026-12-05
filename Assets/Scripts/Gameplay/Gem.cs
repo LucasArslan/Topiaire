@@ -25,8 +25,6 @@ namespace Topiaire.Gameplay
         private float _flyTime;
         private Vector3 _flyFrom;
 
-        public bool IsCollected => _collected;
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _sharedMesh = null;
 

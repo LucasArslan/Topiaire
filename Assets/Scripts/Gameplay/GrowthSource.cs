@@ -23,8 +23,6 @@ namespace Topiaire.Gameplay
         private static readonly Color IdleColor = new Color(0.55f, 0.85f, 0.25f, 1f);
         private static readonly Color AnnounceColor = new Color(1.0f, 0.92f, 0.22f, 1f);
 
-        public bool IsAnnouncing => _interval > 0f && _announceDelay > 0f && _timer >= _interval - _announceDelay;
-
         public void Setup(Planet target, EdgeAnchor edgeAnchor, float intervalOverride)
         {
             _planet = target;
